@@ -1,26 +1,12 @@
-date: 2026-11-22
+date: 2026-11-29
 day: Sunday
 news:
-- title: Ações caem enquanto IPO da Anthropic falha em acalmar temores sobre IA
-  source: Bangkok Post
-  url: https://www.bangkokpost.com/business/general/3358379/stocks-slide-as-anthropic-ipo-fails-to-calm-ai-fears
+- title: Ataque aéreo israelense mata dois funcionários de Médicos Sem Fronteiras em clínica em Gaza.
+  source: NDTV.com
+  url: https://www.ndtv.com/who-said-what/israeli-airstrike-kills-2-doctors-without-borders-staff-in-gaza-clinic-12389236
   good: false
   trending: false
   why: ''
-  cat: BUSINESS
-  visual:
-    type: icon
-  photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Google_server%2C_circa_1999%2C_Computer_History_Museum.jpg/1280px-Google_server%2C_circa_1999%2C_Computer_History_Museum.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: The wub · CC BY-SA 4.0 · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:Google_server,_circa_1999,_Computer_History_Museum.jpg
-    query: computer servers
-- title: Ataque de veículo israelense em Gaza mata três, relatam autoridades de saúde locais
-  source: Al-Monitor
-  url: https://www.al-monitor.com/originals/2026/11/israeli-strike-vehicle-gaza-kills-three-gaza-health-ministry-says
-  good: false
-  trending: false
-  why: A violência no Oriente Médio ameaça a estabilidade regional e a segurança dos civis.
   cat: CONFLICT
   visual:
     type: map
@@ -28,64 +14,95 @@ news:
     place: Gaza
     lat: 31.5
     lon: 34.47
-    span: 3
+    span: 12
   photo:
-    url: https://upload.wikimedia.org/wikipedia/commons/f/f1/Kharkiv_downtown_street_destroyed_by_Russian_bombardment.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled
-    credit: Міністерство внутрішніх справ України · CC BY 4.0 · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:Kharkiv_downtown_street_destroyed_by_Russian_bombardment.jpg
-    query: destroyed street
-  chart_check:
-    result: 'not used: 3 isn''t in the article; 0 isn''t in the article'
-- title: Congresso Mundial Uigur insta ação global contra suposto genocídio na China
-  source: Lokmat Times
-  url: https://www.lokmattimes.com/international/world-uyghur-congress-urges-global-action-against-alleged-genocide-in-china-a001-w01/
+    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Palo_Alto_Medical_Clinic%2C_300_Homer_Ave.%2C_Palo_Alto%2C_CA_5-27-2012_4-21-09_PM.JPG/1280px-Palo_Alto_Medical_Clinic%2C_300_Homer_Ave.%2C_Palo_Alto%2C_CA_5-27-2012_4-21-09_PM.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+    credit: Sanfranman59 · CC BY-SA 3.0 · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:Palo_Alto_Medical_Clinic,_300_Homer_Ave.,_Palo_Alto,_CA_5-27-2012_4-21-09_PM.JPG
+    query: medical clinic building
+- title: Ataques de sabotagem russos pela Europa saltam 16%, mostram dados de inteligência.
+  source: U.S. News & World Report
+  url: https://www.usnews.com/news/world/articles/2026-11-27/russian-sabotage-attacks-in-europe-up-16-iiss-says
   good: false
   trending: false
   why: ''
-  cat: WORLD
+  cat: CONFLICT
+  visual:
+    type: chart
+    chart: bignum
+    unit: '%'
+    prefix: ''
+    decimals: 0
+    source: IISS
+    hedge: false
+    title_en: Russian sabotage incidents in Europe
+    value: 16
+    label_en: Russian sabotage incidents
+    change_unit: '%'
+    change: 16
+    title_pt: Incidentes de sabotagem russa na Europa
+    label_pt: Incidentes de sabotagem russa
+    fallback:
+      type: number
+      number: '16'
+      label: aumento percentual
+  chart_check:
+    result: ok
+    template: bignum
+- title: Político alemão Merz defende ajuda à Ucrânia e alerta que Rússia representa ameaça crescente à Europa.
+  source: U.S. News & World Report
+  url: https://www.usnews.com/news/world/articles/2026-11-25/germanys-merz-defends-aid-for-ukraine-says-russia-poses-growing-threat-to-europe
+  good: false
+  trending: false
+  why: ''
+  cat: POLITICS
   visual:
     type: map
-    country: China
-    place: China
-    lat: 35.8617
-    lon: 104.1954
+    country: Germany
+    place: Alemanha
+    lat: 51.1657
+    lon: 10.4515
     span: 25
-  chart_check:
-    result: 'not used: 3 isn''t in the article; 0 isn''t in the article; a quoted sentence isn''t in the article'
-- title: Papa Leão encerra giro pela América do Sul que atraiu milhões com última grande multidão
-  source: U.S. News & World Report
-  url: https://www.usnews.com/news/world/articles/2026-11-16/pope-leo-ends-south-america-tour-that-drew-millions-with-one-final-vast-crowd
+  photo:
+    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Bundestag_Deutschland_Reichstagsgeb%C3%A4ude_Berlin_Panorama.jpg/1280px-Bundestag_Deutschland_Reichstagsgeb%C3%A4ude_Berlin_Panorama.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+    credit: Norbert Nagel · CC BY-SA 3.0 · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:Bundestag_Deutschland_Reichstagsgeb%C3%A4ude_Berlin_Panorama.jpg
+    query: Bundestag building
+- title: Tragédia com barco de migrantes na costa das Ilhas Canárias deixa pelo menos oito mortos.
+  source: Times Now
+  url: https://www.timesnownews.com/world/us/us-news/migrant-boat-tragedy-spain-canary-islands-death-toll-updates-article-156577595
   good: false
   trending: false
-  why: ''
+  why: Tragédias na fronteira ameaçam a segurança regional e perturbam as políticas de migração humanitária.
   cat: SOCIETY
   visual:
     type: map
-    country: Argentina
-    place: América do Sul
-    lat: -38.4161
-    lon: -63.6167
-    span: 25
-  chart_check:
-    result: 'not used: 0 isn''t in the article; a quoted sentence isn''t in the article'
-- title: Ao menos 24 mortos após barco que levava pessoas a funeral virar na Nigéria
-  source: Times of India
-  url: https://timesofindia.indiatimes.com/india/latest-india-world-news-live-updates-today-breaking-news-november-22-2026/liveblog/136062909.cms
-  good: false
-  trending: false
-  why: ''
-  cat: WORLD
-  visual:
-    type: map
-    country: Nigeria
-    place: Nigéria
-    lat: 9.082
-    lon: 8.6753
+    country: Spain
+    place: Ilhas Canárias
+    lat: 28.2916
+    lon: -16.2902
     span: 12
   photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/Wooden_boat_at_teknaf_beach.jpg/1280px-Wooden_boat_at_teknaf_beach.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: Rocky Masum This work was made by Masum-al-Hasan R · CC BY-SA 4.0 · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:Wooden_boat_at_teknaf_beach.jpg
-    query: wooden boat
-  chart_check:
-    result: 'not used: 0 isn''t in the article'
+    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Pompano_ocean_rescue_%281237883234%29.jpg/1280px-Pompano_ocean_rescue_%281237883234%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+    credit: joiseyshowaa from Freehold, NJ, USA · CC BY-SA 2.0 · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:Pompano_ocean_rescue_(1237883234).jpg
+    query: ocean rescue boat
+- title: Inglaterra enfrenta a Nova Zelândia no Nations Championship em Twickenham.
+  source: Sky Sports
+  url: https://www.skysports.com/rugby-union/live-blog/13617317/england-vs-new-zealand-live-nations-championship-updates-latest-scores-team-news-commentary-from-allianz-stadium-twickenham
+  good: false
+  trending: true
+  why: Grandes eventos esportivos internacionais afetam os transportes e as economias comerciais locais.
+  cat: SPORT
+  visual:
+    type: map
+    country: United Kingdom
+    place: Twickenham
+    lat: 51.446
+    lon: -0.342
+    span: 3
+  photo:
+    url: https://upload.wikimedia.org/wikipedia/commons/6/65/Rugby_pitch_behind_the_Arthur_Miller_Stadium_%28geograph_6448357%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled
+    credit: Stephen Craven · CC BY-SA 2.0 · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:Rugby_pitch_behind_the_Arthur_Miller_Stadium_(geograph_6448357).jpg
+    query: rugby stadium pitch
