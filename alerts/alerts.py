@@ -364,6 +364,8 @@ def send_alert(st, items):
         rows.append([(f"📝 Draft all {len(items)} (review each)", f"ba:{aid}")])
     rows.append([(f"⚡ Auto post all {len(items)} (no review)" if len(items) > 1 else "⚡ Auto post it (no review)",
                   f"bx:{aid}")])
+    rows.append([(f"⚡ Auto post all {len(items)} with Claude" if len(items) > 1 else "⚡ Auto post it with Claude",
+                  f"bc:{aid}")])                               # stage 39: Claude writes them
     rows.append([("✖️ Dismiss", f"d:{aid}")])
     say(text, rows)
     log(f"Alert sent ({len(items)} stories)")
@@ -516,7 +518,7 @@ def handle(st, upd, allow_publish=True):
     if parts[0] == "d":                                              # dismiss an alert
         drop_buttons(msg)
         return None
-    if parts[0] in ("ba", "bx") and len(parts) == 2:                 # 📝 draft all / ⚡ auto post all
+    if parts[0] in ("ba", "bx", "bc") and len(parts) == 2:           # 📝 draft all / ⚡ auto post all (bc: Claude)
         a = st["alerts"].get(parts[1])
         if not a or now() - parse_iso(a["t"]) > timedelta(hours=ALERT_TTL_H):
             say("⌛ That alert has expired — send CHECK for a fresh one.")
@@ -532,7 +534,7 @@ def handle(st, upd, allow_publish=True):
                 draft(st, it["channel"], it["topic"], it["headline"], "gemini")
             return None
         DESK.AUTO.A, DESK.AUTO.D = sys.modules[__name__], DESK
-        return DESK.AUTO.alert_all(st, a["items"])
+        return DESK.AUTO.alert_all(st, a["items"], "claude" if parts[0] == "bc" else "gemini")
     if parts[0] == "s" and len(parts) == 3:                          # story tapped → draft
         a = st["alerts"].get(parts[1])
         if not a or now() - parse_iso(a["t"]) > timedelta(hours=ALERT_TTL_H):

@@ -31,7 +31,8 @@ GRAPH = "https://graph.facebook.com/v21.0"
 
 
 def button(kind):
-    return [("⚡ Auto Post All (just type the topic)", f"au:{kind}")]
+    """Two buttons in one row: Gemini writes it (Claude if it fails) or Claude writes it (Gemini if it fails)."""
+    return [("⚡ Auto post · Gemini", f"au:{kind}"), ("⚡ Auto post · Claude", f"au:{kind}:c")]
 
 
 def used_today(st):
@@ -39,14 +40,14 @@ def used_today(st):
     return [t for t in st.get("auto_log", []) if A.parse_iso(t).astimezone(A.SYD).date() == today]
 
 
-def start(st, kind, msg):
+def start(st, kind, msg, writer="gemini"):
     A.drop_buttons(msg)
     n = len(used_today(st))
     if n >= CAP:
         D.menu(f"⚡ Auto Post All: today's limit is reached ({n} of {CAP}). Use the normal flow (with preview) instead.")
         return None
-    D.start_flow(st, "auto", kind=kind, step="topic", channels=[], langs=list(LANGS))
-    A.say(f"⚡ {KINDS[kind]} — Auto Post All\nType the topic (a few words). I'll pick the channel, write it, make the "
+    D.start_flow(st, "auto", kind=kind, step="topic", channels=[], langs=list(LANGS), writer=writer)
+    A.say(f"⚡ {KINDS[kind]} — Auto Post All, written by {'Claude' if writer == 'claude' else 'Gemini'}\nType the topic (a few words). I'll pick the channel, write it, make the "
           f"videos and post them in {' + '.join(l.upper() for l in LANGS)} without asking.\n"
           f"Today: {n} of {CAP} used. ✖ Cancel stops it.")
     return None
@@ -87,10 +88,11 @@ def check_explainer(y, langs):
     return None
 
 
-def write(kind, ck, topic, langs, headline=None):
-    """(yaml, writer). Gemini first; if the text fails the checks, Claude once. Raises if both fail."""
+def write(kind, ck, topic, langs, headline=None, writer="gemini"):
+    """(yaml, writer). Gemini first (or Claude first when writer is claude); if the text fails the checks, the other
+    one once. Raises if both fail."""
     last = None
-    for prefer in ("gemini", "claude"):
+    for prefer in (("claude", "gemini") if writer == "claude" else ("gemini", "claude")):
         try:
             if kind == "explainer":
                 y, who = D.write_explainer(ck, topic, prefer)     # its system text already says: hedge the unconfirmed
@@ -121,7 +123,7 @@ def got_topic(st, f, topic):
     ck = pick_channel(topic)
     A.say(f"⚡ {D.CH[ck]} · {KINDS[kind]} · {' + '.join(l.upper() for l in langs)}\n✍️ Writing… (about a minute)")
     try:
-        y, who = write(kind, ck, topic, langs)
+        y, who = write(kind, ck, topic, langs, writer=f.get("writer", "gemini"))
     except Exception as e:
         st.pop("desk", None)
         D.menu(f"⚠️ Auto Post All stopped: {str(e)[:150]}. Nothing was posted.")
@@ -152,7 +154,7 @@ def got_topic(st, f, topic):
     return ("post", jid)
 
 
-def alert_all(st, items):
+def alert_all(st, items, writer="gemini"):
     """⚡ Auto post all: every story of a breaking alert, written, made and posted without review (one job)."""
     n = len(used_today(st))
     if n >= CAP:
@@ -165,7 +167,7 @@ def alert_all(st, items):
     for i, it in enumerate(items):
         ck = it["channel"]
         try:
-            y, who = write("breaking", ck, it["topic"], langs, it.get("headline"))
+            y, who = write("breaking", ck, it["topic"], langs, it.get("headline"), writer=writer)
         except Exception as e:
             failed.append(f"{D.CH[ck].split()[0]} {it['topic']} ({str(e)[:60]})")
             continue

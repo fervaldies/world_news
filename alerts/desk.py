@@ -2,7 +2,7 @@
 desk.py — the Telegram control desk: Newsdesk's main options from the phone, run by GitHub.
 
 A menu that stays at the bottom of the chat:
-    🔴 Special edition · 📚 Explainer · 🔎 Fact check · 📊 Charts of the Week · 📰 Daily · 🗓️ Weekly · ℹ️ Status · ✖ Cancel
+    🔴 Special edition · 📚 Explainer · 📈 Create chart · 📊 Charts of the Week · 📰 Daily · 🗓️ Weekly · ℹ️ Status · ✖ Cancel
 Each option asks only what it needs with tap buttons (channels, languages, charts), or asks you to type
 (the topic). Then: draft (Gemini, Claude as fallback) → the videos come to the chat → Post / Cancel →
 posted on YouTube, Instagram and Facebook with the duplicate guard and the news-metrics records.
@@ -27,13 +27,15 @@ import yaml
 import desk_more as MORE                       # stage 4: Your take + Comments
 import desk_auto as AUTO                       # change 4: ⚡ Auto Post All
 import desk_trials as TRIALS                   # change 3: 🧪 Trials makes trial videos
+import desk_chart as CHART                     # stage 39: 📈 Create chart
 
 A = None                                          # alerts module (set by alerts.py)
-MENU = [["🔴 Special edition", "📚 Explainer"], ["🔎 Fact check", "📊 Charts of the Week"],
+MENU = [["🔴 Special edition", "📚 Explainer"], ["📈 Create chart", "📊 Charts of the Week"],
         ["📰 Daily", "🗓️ Weekly"], ["🧪 Trials", "ℹ️ Status"], ["✖ Cancel"]]
 MENU.insert(3, ["🗣️ Your take", "💬 Comments"])     # stage 4
 MENU.insert(0, ["🚨 Breaking check"])                 # breaking news on demand
 FLOW_OF = {"🔴 Special edition": "special", "📚 Explainer": "explainer", "🔎 Fact check": "claim",
+           "📈 Create chart": "chartx",
            "📊 Charts of the Week": "charts", "📰 Daily": "daily", "🗓️ Weekly": "weekly"}
 CH = {"australia": "🇦🇺 Australia", "world": "🌍 World", "europe": "🇪🇺 Europe"}
 NEWS_REPO = {"australia": "aus_news", "world": "world_news", "europe": "europe_news"}
@@ -385,6 +387,7 @@ def route(st, kind, data, obj):
     """Desk part of handle(): returns NOT_MINE (alerts.py handles it), None, or ('post', job_id)."""
     AUTO.A, AUTO.D = A, sys.modules[__name__]
     TRIALS.A, TRIALS.D = A, sys.modules[__name__]
+    CHART.A, CHART.D = A, sys.modules[__name__]
     msg = (obj.get("message") or {}) if kind == "tap" else {}
     if kind == "text":
         t = data.strip()
@@ -421,6 +424,8 @@ def route(st, kind, data, obj):
             return AUTO.got_topic(st, f, t)
         if f and f.get("flow") == "trials" and f.get("step") == "topic":  # 🧪 Trials: the typed topic
             return TRIALS.got_topic(st, f, t)
+        if f and f.get("flow") == "chartx" and f.get("step") == "topic":  # 📈 Create chart: the typed topic
+            return CHART.got_topic(st, f, t)
         if f and f.get("step") == "topic":                      # the typed topic
             return got_topic(st, f, t)
         return NOT_MINE
@@ -429,8 +434,10 @@ def route(st, kind, data, obj):
         return MORE.tap(st, parts, msg)
     if parts[0] == "tb" or (parts[0] == "t" and len(parts) == 2):   # trial batch details (button codes fixed)
         return trial_details(parts[1], msg)
-    if parts[0] == "au" and len(parts) == 2 and parts[1] in AUTO.KINDS:   # ⚡ Auto Post All
-        return AUTO.start(st, parts[1], msg)
+    if parts[0] == "au" and len(parts) in (2, 3) and parts[1] in AUTO.KINDS:   # ⚡ Auto Post All (au:kind:c = Claude)
+        return AUTO.start(st, parts[1], msg, "claude" if parts[2:] == ["c"] else "gemini")
+    if parts[0] == "cx" and len(parts) == 2:                     # 📈 Create chart: toggles / rewrite
+        return CHART.tap(st, parts, msg)
     if parts[0] == "dl" and len(parts) == 4:                     # 🗑 delete an auto post
         return AUTO.delete_tap(st, parts, msg)
     if parts[0] == "tr" and len(parts) in (2, 3):                # 🧪 Trials: accounts / how many / status
@@ -470,7 +477,7 @@ def begin(st, name):
     multi = name in ("special", "daily", "weekly")
     f = start_flow(st, name, channels=[], langs=[], step="channels")
     title = {"special": "🔴 Special edition — which channels?", "explainer": "📚 Explainer — which channel?",
-             "claim": "🔎 Fact check — which channel?", "charts": "📊 Charts of the Week — which channel?",
+             "claim": "🔎 Fact check — which channel?", "chartx": "📈 Create chart — which channel?", "charts": "📊 Charts of the Week — which channel?",
              "daily": "📰 Daily — which channels?", "weekly": "🗓️ Weekly — which channels?"}[name]
     rows = (toggles("c", list(CH.items()), [], allow_all=multi) if multi else
             [[(lab, f"c:{k}")] for k, lab in CH.items()] + [[("✖ Cancel", "x:cancel")]])
@@ -582,6 +589,8 @@ def pick_lang(st, f, k, mid, msg):
             return None
         if f["flow"] == "charts":
             return draft_charts(st, f)
+        if f["flow"] == "chartx":                                # 📈 Create chart: topic + options
+            return CHART.ask_topic(st, f)
         f["step"] = "topic"
         if f["flow"] == "claim":
             ask_buttons("🔎 Type the claim or topic to check — or let it find this week's most shared claim:",
@@ -684,6 +693,8 @@ def go(st, f, k, msg):
                 tasks.append(explainer_task(ck, lang, y))
             elif f["flow"] == "claim":
                 tasks.append(claim_task(ck, lang, y))
+            elif f["flow"] == "chartx":
+                tasks.append(CHART.task(ck, lang, y))
             elif f["flow"] == "charts":
                 tasks.append({"type": "charts", "kind": "charts_week", "channel": ck, "lang": lang, "yaml": y,
                               "title": f"{y.get(f'claim_{lang}', '')} 📊 | {NAMES[ck][0 if lang == 'en' else 1]} "
