@@ -72,7 +72,24 @@ RULES = """Rules:
 - lines_<lang>: exactly 2 sentences per chart, max 18 words each: the point, then what it means / the consequence.
   Numbers said aloud must be in that chart's values or labels.
 - Neutral and factual; no opinions; consequences only when sources support them.
-- Reply with ONE yaml code block containing only the YAML."""
+- One figure per fact: the claim and every line must agree (don't say 8.5 % in one line and 11 % for the same fall in
+  another). If two sources differ, pick one and say which.
+- Reply with ONE yaml code block containing only the YAML.
+
+Fields each chart type needs (besides title_<lang>, unit, decimals, source…, lines_<lang>):
+- line: labels + values, 4–15 evenly spaced points (fewer or uneven dates → bars). bars: labels + values, 2–8.
+- bignum: value + previous (it shows the change), label_<lang>; for a percentage add change_unit: "pts".
+    value: 762000, previous: 843000, prefix: "$"
+- slope: periods: ["2016", "2026"] (exactly two) + series: [{label_<lang>: "Sydney", from: 0.9, to: 1.4}, …] (1–6).
+- versus (then vs now): periods: ["1990", "2026"] (exactly two) + items: [{label_<lang>: "Median house", from: 120000,
+    to: 1100000}, …] (1–3; one item may have no label).
+- donut: labels + values (shares, 2–6, in % they add up to 100). waffle: labels + values (1–3 shares in %, unit "%").
+- ladder: rows: [{label_<lang>: …, value: …}, …] (3–30) + highlight (the row index to follow).
+- scale: items: [{label_<lang>: …, value: …}, …] (2–4, above zero).
+- race: periods (3–30) + series: [{label_<lang>: …, values: [one per period]}, …] (3–15).
+- area: periods (3–15) + series: [{label_<lang>: …, values: [one per period]}, …] (2–5).
+- range: rows: [{label_<lang>: …, low: …, high: …, value: … (optional, inside the range)}, …] (2–8).
+Numbers are plain numbers (762000, not "762k" or "$762,000")."""
 
 
 def _region(ck):
@@ -178,6 +195,22 @@ def _derived(vals):
     return out
 
 
+def _nums(text):
+    """Numbers said in a line. A single , or . followed by exactly three digits is a thousands mark (81,000 / 81.000)."""
+    out = []
+    text = re.sub(r"\b(los|las|años|anos|tahun|the)\s+'?[1-9]0s?\b", " ", str(text), flags=re.I)   # decades: los 90, the 80s
+    for m in re.findall(r"-?\d[\d.,]*", text):
+        m = m.rstrip(".,")
+        try:
+            if m.count(",") + m.count(".") > 1 or re.fullmatch(r"-?\d{1,3}[.,]\d{3}", m):
+                out.append(float(re.sub(r"[.,]", "", m)))
+            else:
+                out.append(float(m.replace(",", ".")))
+        except ValueError:
+            pass
+    return out
+
+
 def check(d, langs):
     """→ list of problems (empty = safe to post without review)."""
     warn = []
@@ -203,7 +236,7 @@ def check(d, langs):
             warn.append(f"Chart {n}: {len(sc['labels'])} labels but {len(sc['values'])} values")
         ok = set(round(v, 1) for v in vals) | set(round(v) for v in vals) | _derived(vals)
         labs = " ".join(str(x) for l in langs for x in (sc.get(f"labels_{l}") or sc.get("labels") or []))
-        ok |= set(round(v) for v in D.nums(labs))
+        ok |= set(round(v) for v in _nums(labs))
         for l in langs:
             lines = sc.get(f"lines_{l}") or []
             if len(lines) < 2:
@@ -211,10 +244,11 @@ def check(d, langs):
             for ln in lines:
                 if len(str(ln).split()) > 22:
                     warn.append(f"Chart {n} {l.upper()}: a line is long ({len(str(ln).split())} words)")
-                bad = [x for x in D.nums(ln) if round(abs(x), 1) not in ok and round(abs(x)) not in ok
+                bad = [x for x in _nums(ln) if round(abs(x), 1) not in ok and round(abs(x)) not in ok
                        and not (abs(x) == int(abs(x)) and 1800 <= abs(x) <= 2200)]
                 if bad:
                     warn.append(f"Chart {n} {l.upper()}: “{str(ln)[:60]}” says {bad[0]:g}, not in the data")
+    warn += _disagree(d, langs)                            # stage 53: one figure per fact
     allv = set()
     for sc in charts:
         try:
@@ -227,9 +261,106 @@ def check(d, langs):
         if not c:
             warn.append(f"{l.upper()}: no claim (first line)")
         elif any(round(abs(x), 1) not in allv and round(abs(x)) not in allv and not 1800 <= abs(x) <= 2200
-                 for x in D.nums(c)):
+                 for x in _nums(c)):
             warn.append(f"{l.upper()} claim: a number isn't in the charts")
     return list(dict.fromkeys(warn))
+
+
+_PERIOD = r"(?:in|over|en|em|dalam|durante)\s+(?:just\s+|only\s+|solo\s+|sólo\s+|apenas\s+|hanya\s+)?([\w-]+\s+(?:months?|years?|weeks?|days?|meses|años|anos|semanas|días|dias|bulan|tahun|minggu|hari))"
+_TOTAL = r"\b(?:total|overall|in all|en total|no total|secara total|seluruhnya)\b"
+_PCT = r"(\d+(?:[.,]\d+)?)\s?%"
+
+
+def _disagree(d, langs):
+    """Two different percentages for the same span ('8.5% in eight months' vs '11% in eight months'), or a 'total'
+    fall that isn't the claim's number. Simple on purpose: it flags, it doesn't fix."""
+    out = []
+    for l in langs:
+        texts = [str(d.get(f"claim_{l}") or "")] + [str(x) for sc in d.get("charts") or [] for x in (sc.get(f"lines_{l}") or [])]
+        span = {}
+        for t in texts:
+            for m in re.finditer(_PCT + r"[^.;]{0,45}?" + _PERIOD, t, re.I):
+                span.setdefault(m.group(2).lower(), set()).add(float(m.group(1).replace(",", ".")))
+        for k, v in span.items():
+            if len(v) > 1:
+                out.append(f"{l.upper()}: two figures for the same {k}: {', '.join(f'{x:g}%' for x in sorted(v))}")
+        claim = [float(x.replace(",", ".")) for x in re.findall(_PCT, texts[0])]
+        for t in texts[1:]:
+            for m in re.finditer(_PCT + r"[^.;]{0,25}?" + _TOTAL + "|" + _TOTAL + r"[^.;]{0,25}?" + _PCT, t, re.I):
+                x = float((m.group(1) or m.group(2)).replace(",", "."))
+                if claim and all(abs(x - c) > 0.5 for c in claim):
+                    out.append(f"{l.upper()}: a line says {x:g}% in total, the claim says {claim[0]:g}%")
+        if out and l != langs[0]:
+            break                                           # once per story is enough
+    return list(dict.fromkeys(out))[:3]
+
+
+_LIB = {}
+
+
+def _chart_lib(ck):
+    """The channel's own charts_lib.py (the code that draws the video), loaded from its reels repo, so this check
+    always matches the renderer. Pillow isn't installed in the bot job and isn't needed to check: a stand-in is used."""
+    if ck in _LIB:
+        return _LIB[ck]
+    import sys
+    import types
+    lib = None
+    try:
+        src = A.gh_raw("charts_lib.py", repo=f"fervaldies/{A.CHANNELS[ck]['repo']}")
+        if "PIL" not in sys.modules:
+            try:
+                import PIL  # noqa: F401
+            except ImportError:
+                pil = types.ModuleType("PIL")
+                for n in ("Image", "ImageDraw", "ImageFont", "ImageFilter"):
+                    setattr(pil, n, types.ModuleType("PIL." + n))
+                    sys.modules["PIL." + n] = getattr(pil, n)
+                sys.modules["PIL"] = pil
+        lib = types.ModuleType("charts_lib_check")
+        lib.__file__ = "/nonexistent/charts_lib.py"
+        exec(compile(src, "charts_lib.py", "exec"), lib.__dict__)
+        lib.normalize                                  # noqa: B018  (it must exist)
+    except Exception as e:
+        A.log(f"chart: drawing check not loaded ({type(e).__name__})")
+        lib = None
+    _LIB[ck] = lib
+    return lib
+
+
+def drawable(ck, d, langs):
+    """→ {chart number: reason} for charts the video maker would refuse (the same test chart_reel.py runs)."""
+    lib = _chart_lib(ck)
+    bad = {}
+    for n, sc in enumerate(d.get("charts") or [], 1):
+        try:
+            if sc.get("values"):
+                [float(v) for v in sc["values"]]
+            if lib:
+                for l in langs:
+                    lib.normalize({k: v for k, v in sc.items() if not k.startswith("title")} | {"type": "chart"}, l)
+            elif sc.get("chart") not in TEMPLATES:
+                raise ValueError(f"unknown chart type '{sc.get('chart')}'")
+        except Exception as e:
+            bad[n] = str(e)[:120] or type(e).__name__
+    return bad
+
+
+def _fix_charts(who, d, bad, langs):
+    """Ask the same writer once to fix the charts that can't be drawn. → the fixed yaml dict, or None."""
+    txt = yaml.safe_dump({k: v for k, v in d.items() if not k.startswith(("ribbon_", "outro_", "cta_", "tags_"))},
+                         allow_unicode=True, sort_keys=False, width=1000)
+    probs = "\n".join(f"- Chart {n} ({(d['charts'][n - 1] or {}).get('chart')}): {r}" for n, r in bad.items())
+    ask = (f"This chart video YAML can't be drawn. Fix ONLY these charts, keep everything else exactly as it is:\n"
+           f"{probs}\n\nGive each chart the fields its type needs (list below). If a chart doesn't have the numbers its "
+           f"type needs, change it to a type that fits the numbers it has (bars or line), or remove it (keep at least "
+           f"2 charts). Don't invent numbers.\n\n{RULES}\n\nThe YAML:\n```yaml\n{txt}```")
+    try:
+        out = _gemini_search(ask) if who == "gemini" else A.claude(ask, SYSTEM, search=False, max_tokens=6000)
+        return finish(parse(out), langs)
+    except Exception as e:
+        A.log(f"chart: {who} fix failed ({type(e).__name__})")
+        return None
 
 
 def research(ck, topic, langs, writer="gemini"):
@@ -241,7 +372,22 @@ def research(ck, topic, langs, writer="gemini"):
         try:
             out = _gemini_search(user) if who == "gemini" else A.claude(user, SYSTEM, search=True, max_tokens=6000)
             d = finish(parse(out), langs)
-            probs = check(d, langs)
+            bad = drawable(ck, d, langs)                    # stage 53: every chart must be drawable
+            if bad:
+                A.log(f"chart: {who} wrote {len(bad)} chart(s) that can't be drawn — asking for a fix")
+                d2 = _fix_charts(who, d, bad, langs)
+                if d2 is not None:
+                    bad2 = drawable(ck, d2, langs)
+                    if len(bad2) < len(bad) or not bad2:
+                        d, bad = d2, bad2
+            dropped = []
+            if bad:                                         # still broken: leave those charts out
+                dropped = [f"Chart {n} ({d['charts'][n - 1].get('chart')}) left out: it can't be drawn ({r})"
+                           for n, r in bad.items()]
+                d["charts"] = [sc for n, sc in enumerate(d["charts"], 1) if n not in bad]
+                if len(d["charts"]) < 2:
+                    raise Exception("fewer than 2 charts can be drawn")
+            probs = dropped + check(d, langs)
             if not probs:
                 return d, who, []
             if best is None or len(probs) < len(best[2]):
