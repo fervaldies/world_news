@@ -185,7 +185,16 @@ def load_state():
     try:
         d = gh("GET", f"/repos/{STATE_REPO}/contents/{STATE_FILE}?ref={STATE_BRANCH}")
         import base64
-        st = json.loads(base64.b64decode(d["content"]).decode("utf-8"))
+        raw = base64.b64decode(d.get("content") or "").decode("utf-8")
+        if not raw.strip():                                  # stage 52: over 1 MB GitHub sends no content
+            req = urllib.request.Request(                    #   here, so download the file raw (up to 100 MB)
+                f"https://api.github.com/repos/{STATE_REPO}/contents/{STATE_FILE}?ref={STATE_BRANCH}",
+                headers={"Authorization": f"token {PAT}", "Accept": "application/vnd.github.raw",
+                         "User-Agent": "news-alerts"})
+            with urllib.request.urlopen(req, timeout=120) as r:
+                raw = r.read().decode("utf-8")
+            log("State file was over 1 MB: read it raw")
+        st = json.loads(raw)
         st["_sha"] = d["sha"]
         return st
     except urllib.error.HTTPError as e:
@@ -207,6 +216,9 @@ def save_state(st):
     st["alerts"] = {k: v for k, v in st["alerts"].items() if parse_iso(v["t"]) > cutoff}
     st["drafts"] = {k: v for k, v in st["drafts"].items() if parse_iso(v["t"]) > cutoff}
     st["seen"] = [s for s in st.get("seen", []) if parse_iso(s["t"]) > now() - timedelta(hours=30)][-200:]
+    st["jobs"] = {k: v for k, v in (st.get("jobs") or {}).items()     # stage 52: finished jobs go after 7 days
+                  if v.get("status") not in ("posted", "failed", "cancelled")
+                  or parse_iso(v.get("t", "")) > now() - timedelta(days=7)}
     body = {k: v for k, v in st.items() if not k.startswith("_")}
     req = {"message": "[skip ci] alerts state", "branch": STATE_BRANCH,
            "content": base64.b64encode(json.dumps(body, ensure_ascii=False, indent=1).encode()).decode()}
