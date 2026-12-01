@@ -1,123 +1,80 @@
-date: 2026-11-24
+date: 2026-12-01
 day: Tuesday
 news:
-- title: Polícia alemã investiga após 450 escolas receberem e-mails com ameaças de bomba
-  source: Hindustan Times
-  url: https://www.hindustantimes.com/world-news/450-schools-in-germany-receive-bomb-threat-emails-police-launch-investigation-europe-news-101795430332636.html
+- title: Forte terremoto atinge o sul do México e provoca várias réplicas
+  source: Lokmat Times
+  url: https://www.lokmattimes.com/international/strong-earthquake-strikes-southern-mexico-triggers-multiple-aftershocks-a001-w01/
   good: false
   trending: false
   why: ''
-  cat: POLITICS
-  visual:
-    type: chart
-    chart: bars
-    unit: schools
-    prefix: ''
-    decimals: 0
-    source: Bild
-    hedge: false
-    title_en: Hoax bomb threats in Europe
-    labels_en:
-    - Italy
-    - Scotland and Northern Ireland and the Republic of Ireland
-    values:
-    - 6000
-    - 700
-    title_pt: Falsas ameaças de bomba na Europa
-    labels_pt:
-    - Itália
-    - Escócia e Irlanda do Norte e República da Irlanda
-    unit_pt: escolas
-    fallback:
-      type: map
-      country: Germany
-      place: Alemanha
-      lat: 51.1657
-      lon: 10.4515
-      span: 25
-  photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Derelict_residential_building_in_Rerik-West%2C_SW_view%2C_2026-09-07.jpg/1280px-Derelict_residential_building_in_Rerik-West%2C_SW_view%2C_2026-09-07.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: Radomianin · CC BY-SA 4.0 · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:Derelict_residential_building_in_Rerik-West,_SW_view,_2026-09-07.jpg
-    query: German school building
-  chart_check:
-    result: ok
-    template: bars
-- title: Dezesseis suspeitos de cartel mortos em confrontos com forças de segurança mexicanas após prisão de chefão
-  source: Hindustan Times
-  url: https://www.hindustantimes.com/world-news/cartel-suspects-killed-in-clash-with-mexicos-security-forces-after-drug-kingpins-arrest-101795453050977.html
-  good: false
-  trending: false
-  why: A violência dos cartéis ameaça diretamente a segurança pública e a estabilidade comunitária no México.
-  cat: CONFLICT
+  cat: WEATHER
   visual:
     type: map
     country: Mexico
-    place: México
-    lat: 23.6345
-    lon: 102.5528
-    span: 25
+    place: Sul do México
+    lat: 16.5
+    lon: -94.5
+    span: 12
   photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Military_Checkpoint_Oaxaca_Mexico.jpg/1280px-Military_Checkpoint_Oaxaca_Mexico.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: nsaum75 ¡שיחת! ‎ · CC BY-SA 3.0 · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:Military_Checkpoint_Oaxaca_Mexico.jpg
-    query: military checkpoint Mexico
-- title: Jensen Huang retorna à Nvidia enquanto crescem dúvidas sobre escândalo de espionagem na China
-  source: Times Now
-  url: https://www.timesnownews.com/world/us/us-news/jensen-huang-back-nvidia-ceo-where-is-alice-huang-china-spy-scandal-megaspeed-article-156556793
+    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/2023_Turkey_Earthquake_Damage_Diyarbakir.jpg/1280px-2023_Turkey_Earthquake_Damage_Diyarbakir.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+    credit: VOA · Public domain · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:2023_Turkey_Earthquake_Damage_Diyarbakir.jpg
+    query: earthquake damage rubble
+- title: Israel planeja implantar mais de 200.000 chips da NVIDIA para alimentar infraestrutura de IA até 2030
+  source: Lokmat Times
+  url: https://www.lokmattimes.com/business/israel-to-deploy-over-200000-nvidia-gpus-to-power-ai-infrastructure-by-2030-a001-w01/
   good: false
-  trending: true
-  why: ''
+  trending: false
+  why: Os investimentos em infraestrutura de IA moldarão os futuros mercados de trabalho e serviços digitais.
   cat: TECH
   visual:
-    type: map
-    country: United States of America
-    place: Nvidia
-    lat: 37.3688
-    lon: -122.0363
-    span: 12
+    type: icon
   photo:
-    url: https://live.staticflickr.com/4041/4372145011_0c8470350b_b.jpg
-    credit: marfis75 · CC BY 2.0 · Flickr
-    page: https://www.flickr.com/photos/45409431@N00/4372145011
-    query: computer microchip
-- title: Tesouro dos EUA revela como o Irã direcionou quase US$ 15 bilhões por meio de bancos globalmente
-  source: Times Now
-  url: https://www.timesnownews.com/world/us/us-news/china-uk-to-uae-us-treasury-reveals-how-iran-routed-nearly-15-billion-through-banks-article-156556668
-  good: false
-  trending: false
-  why: Os canais bancários globais usados ​​para financiamento ilícito podem afetar as regulamentações de segurança internacional.
-  cat: ECONOMY
-  visual:
-    type: map
-    country: United States of America
-    place: Tesouro dos EUA
-    lat: 38.8977
-    lon: -77.0365
-    span: 3
-  photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Us-treasury-building.jpg/1280px-Us-treasury-building.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: MeanieHyaena · CC BY 4.0 · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:Us-treasury-building.jpg
-    query: US Treasury building
+    url: https://live.staticflickr.com/4720/39452841025_8876b6be29_b.jpg
+    credit: Diego3336 · CC BY 2.0 · Flickr
+    page: https://www.flickr.com/photos/31018257@N00/39452841025
+    query: microchip processor semiconductor
   chart_check:
-    result: 'not used: 1 isn''t in the article; 0.9 isn''t in the article'
-- title: Bairro nos moldes japoneses é planejado ao redor da estação de trem-bala de Virar
-  source: Hindustan Times
-  url: https://www.hindustantimes.com/cities/mumbai-news/japanstyle-township-planned-around-virar-bullet-train-station-101795375986619.html
+    result: 'not used: 57 isn''t in the article'
+- title: Enviado de paz Mladenov insta Israel a suspender ataques desnecessários em Gaza e diz ao Hamas para se desarmar
+  source: Lokmat Times
+  url: https://www.lokmattimes.com/international/board-of-peace-envoy-mladenov-urges-israel-to-halt-unnecessary-gaza-strikes-and-tells-hamas-to-disarm-a001-w01/
   good: false
   trending: false
   why: ''
-  cat: TRANSPORT
+  cat: CONFLICT
   visual:
     type: map
-    country: India
-    place: Virar
-    lat: 19.4559
-    lon: 72.8123
-    span: 12
+    country: Israel
+    place: Faixa de Gaza
+    lat: 31.5
+    lon: 34.47
+    span: 3
+- title: Líder norte-coreano Kim Jong Un chega a Pequim para sua primeira visita de Estado à China
+  source: WTOP
+  url: https://wtop.com/world/2026/12/north-koreas-kim-heads-to-china-for-first-state-visit/
+  good: false
+  trending: false
+  why: ''
+  cat: WORLD
+  visual:
+    type: map
+    country: China
+    place: Pequim
+    lat: 39.9
+    lon: 116.4
+    span: 3
+- title: Mercedes-Benz reabre programas de demissão voluntária na Alemanha com indenizações de até 422.000 euros
+  source: Lokmat Times
+  url: https://www.lokmattimes.com/technology/mercedes-benz-reopens-voluntary-exit-programme-in-germany-with-payouts-up-to-422000-euros-a001-w02/
+  good: false
+  trending: false
+  why: Os programas de desligamento voluntário podem indicar mudanças econômicas mais amplas e tendências de segurança no emprego.
+  cat: BUSINESS
+  visual:
+    type: icon
   photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Jakarta-Bandung_High_Speed_Train_1.png/1280px-Jakarta-Bandung_High_Speed_Train_1.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: China News Service · CC BY 3.0 · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:Jakarta-Bandung_High_Speed_Train_1.png
-    query: high speed train
+    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/Detail_of_1927_Mercedes_630K_-_Mercedes-Benz_Factory_-_Vance_-_Alabama_-_USA_%2834355629966%29.jpg/1280px-Detail_of_1927_Mercedes_630K_-_Mercedes-Benz_Factory_-_Vance_-_Alabama_-_USA_%2834355629966%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+    credit: Adam Jones from Kelowna, BC, Canada · CC BY-SA 2.0 · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:Detail_of_1927_Mercedes_630K_-_Mercedes-Benz_Factory_-_Vance_-_Alabama_-_USA_(34355629966).jpg
+    query: Mercedes Benz factory
