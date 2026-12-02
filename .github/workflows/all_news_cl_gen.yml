@@ -1,0 +1,244 @@
+name: Daily news from Claude — all channels and languages
+
+# Paste the YAML from the "Daily News — All Channels" Claude project into all_news_cl_gen.yml (root of this repo) and
+# commit: every channel and language in it is posted as TODAY'S DAILY (the normal daily style), one after the other.
+# The post records go to news-metrics as kind "daily", so the usual daily runs (private reels repos, daily_pt /
+# daily_id here, Newsdesk) see them and skip that channel + language for the next 20 hours.
+# Commit with "[skip ci]" in the message to save the file without posting. The file's date: must be today or
+# yesterday (Sydney): old news is never posted.
+# Runs in this PUBLIC repo (no Actions minutes); scripts, backgrounds and music come from the private reels repos.
+# Only push and manual runs — never add pull_request triggers.
+on:
+  push:
+    branches: [main]
+    paths: [all_news_cl_gen.yml, all_news_cl_gen.yaml]
+  workflow_dispatch:
+
+concurrency:
+  group: all-news-cl-gen
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      n: ${{ steps.plan.outputs.n }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read the file, find photos, plan the videos
+        id: plan
+        env:
+          GH_PAT: ${{ secrets.GH_PAT }}
+          BOT: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          pip install -q pyyaml
+          python3 all_news_build.py "" all_news_out || true
+          python3 - <<'PY'
+          import glob, json, os, subprocess, urllib.parse, urllib.request
+          from datetime import datetime, timedelta, timezone
+          REPO = {"australia": ("AUSTRALIA", "australia-news-reels", "🇦🇺", "DailyNewsVideo", "daily_music",
+                                {"en": "AUSTRALIA_YOUTUBE_REFRESH_TOKEN", "es": "AUSTRALIA_YOUTUBE_REFRESH_TOKEN",
+                                 "pt": "AUSTRALIA_YOUTUBE_PT_REFRESH_TOKEN", "id": "AUSTRALIA_YOUTUBE_ID_REFRESH_TOKEN"}),
+                  "world": ("WORLD", "world-news-reels", "🌍", "worldvideo", "worldmusic",
+                            {l: f"WORLD_YOUTUBE_{l.upper()}_REFRESH_TOKEN" for l in ("en", "es", "pt", "id")}),
+                  "europe": ("EUROPE", "europe-news-reels", "🇪🇺", "eurovideo", "euromusic",
+                             {l: f"EUROPE_YOUTUBE_{l.upper()}_REFRESH_TOKEN" for l in ("en", "es", "pt", "id")})}
+          def say(t):
+              try:
+                  urllib.request.urlopen(f"https://api.telegram.org/bot{os.environ['BOT']}/sendMessage",
+                                         urllib.parse.urlencode({"chat_id": os.environ["CHAT"], "text": t}).encode(), timeout=20)
+              except Exception:
+                  print("Telegram message not sent")
+          try:
+              plan = json.load(open("all_news_out/plan.json"))
+          except Exception:
+              plan = {"jobs": [], "problems": [], "stop": "the file couldn't be read"}
+          inc = []
+          for j in plan.get("jobs") or []:
+              ch, lang = j.split(":")
+              key, repo, flag, video, music, yt = REPO[ch]
+              inc.append({"ch": ch, "lang": lang, "CHANNEL_KEY": key, "repo": repo, "flag": flag, "video": video,
+                          "music": music, "yt": yt[lang]})
+          # which of these were already posted today (Newsdesk, the normal daily, an earlier run): told, still posted
+          already = []
+          try:
+              m1 = datetime.now(timezone.utc).strftime("%Y-%m")
+              subprocess.run(["git", "clone", "-q", "--depth", "1", "--filter=blob:none", "--sparse",
+                              f"https://x-access-token:{os.environ['GH_PAT']}@github.com/fervaldies/news-metrics.git", "nm"],
+                             check=True, capture_output=True, timeout=120)
+              subprocess.run(["git", "-C", "nm", "sparse-checkout", "set", f"posts/{m1}"], check=True,
+                             capture_output=True, timeout=120)
+              cut = datetime.now(timezone.utc) - timedelta(hours=20)
+              for p in glob.glob("nm/posts/*/*.json"):
+                  if "_daily_" not in p or "_trial_" in p:
+                      continue
+                  try:
+                      r = json.load(open(p))
+                      t = datetime.fromisoformat(r["posted_at"].replace("Z", "+00:00"))
+                  except Exception:
+                      continue
+                  if t >= cut and f"{r.get('channel')}:{r.get('lang')}" in plan.get("jobs", []):
+                      already.append(f"{r.get('channel')} {str(r.get('lang')).upper()}")
+          except Exception:
+              print("news-metrics not read (not needed to post)")
+          already = sorted(set(already))
+          n = len(inc)
+          if plan.get("stop"):
+              say(f"⛔ Daily news from Claude NOT posted: {plan['stop']}")
+          else:
+              msg = (f"📰 Daily news from Claude ({plan.get('date')}): posting {n} video{'s' if n != 1 else ''} one after "
+                     f"the other — about {5 * n}–{7 * n} min. You'll get each one here.")
+              if plan.get("problems"):
+                  msg += "\n\n⚠️ " + "\n⚠️ ".join(plan["problems"][:8])
+              if already:
+                  msg += ("\n\n⚠️ Already posted today (these get a second daily): " + ", ".join(already))
+              say(msg)
+          print(f"{n} videos planned" + (f" · already posted today: {', '.join(already)}" if already else ""))
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"matrix={json.dumps({'include': inc})}\nn={n}\n")
+          PY
+
+      - name: Keep the planned files for the video jobs
+        if: steps.plan.outputs.n != '0'
+        uses: actions/upload-artifact@v4
+        with:
+          name: all_news_out
+          path: all_news_out/
+          retention-days: 2
+
+  post:
+    needs: prepare
+    if: needs.prepare.outputs.n != '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      max-parallel: 1          # one at a time: the Instagram step uploads through this repo
+      fail-fast: false
+      matrix: ${{ fromJson(needs.prepare.outputs.matrix) }}
+    name: ${{ matrix.ch }} ${{ matrix.lang }}
+    steps:
+      - name: Get the planned files
+        uses: actions/download-artifact@v4
+        with:
+          name: all_news_out
+          path: all_news_out
+
+      - name: Check out the videos, music and scripts (private repo)
+        uses: actions/checkout@v4
+        with:
+          repository: fervaldies/${{ matrix.repo }}
+          token: ${{ secrets.GH_PAT }}
+          path: reels
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install ffmpeg
+        timeout-minutes: 5
+        run: |
+          CURL="curl -fsSL --connect-timeout 20 --max-time 180 --retry 3 --retry-delay 5 --retry-all-errors"
+          if $CURL https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-linux64-gpl.tar.xz -o ffmpeg.tar.xz && tar -xf ffmpeg.tar.xz; then
+            sudo mv ffmpeg-master-latest-linux64-gpl/bin/ffmpeg ffmpeg-master-latest-linux64-gpl/bin/ffprobe /usr/local/bin/
+          elif $CURL https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.tar.xz -o ffmpeg2.tar.xz && tar -xf ffmpeg2.tar.xz; then
+            sudo mv ffmpeg-*-amd64-static/ffmpeg ffmpeg-*-amd64-static/ffprobe /usr/local/bin/
+          else
+            sudo apt-get update && sudo apt-get install -y ffmpeg
+          fi
+          rm -rf ffmpeg*.tar.xz ffmpeg-master-latest-linux64-gpl ffmpeg-*-amd64-static
+
+      - name: Install dependencies
+        working-directory: reels
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pyyaml google-auth-oauthlib google-api-python-client edge-tts
+
+      - name: Make the daily video
+        working-directory: reels
+        run: |
+          V=$(ls ${{ matrix.video }}*.mp4 | grep -E '^${{ matrix.video }}[0-9]*\.mp4$' | shuf -n1)
+          M=$(ls ${{ matrix.music }}*.mp3 | grep -E '^${{ matrix.music }}[0-9]*\.mp3$' | shuf -n1)
+          echo "Background: $V · Music: $M"
+          mkdir -p weeks
+          cp ../all_news_out/daily_${{ matrix.ch }}.yml weeks/daily_claude.yml
+          python make_reels_es_en.py --yml weeks/daily_claude.yml --video "$V" --music "$M" \
+            --lang ${{ matrix.lang }} --output-dir daily_output --no-week-label
+          echo "OUT_FINAL=$(ls daily_output/reel_${{ matrix.lang }}_*.mp4 | head -n 1)" >> $GITHUB_ENV
+          echo "OUT_CAP=$(ls daily_output/caption_${{ matrix.lang }}_*.txt | head -n 1)" >> $GITHUB_ENV
+
+      - name: Upload to YouTube
+        working-directory: reels
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_NEWSDESK_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_NEWSDESK_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets[matrix.yt] }}
+          GITHUB_TOKEN: ${{ secrets.GH_PAT }}
+        run: python upload_youtube.py "$OUT_FINAL" "$OUT_CAP" "${{ matrix.lang }}"
+
+      - name: Prepare the Instagram version
+        working-directory: reels
+        run: |
+          ffmpeg -loglevel error -i "$OUT_FINAL" \
+            -vf "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=30" \
+            -c:v libx264 -profile:v baseline -level 3.0 -pix_fmt yuv420p \
+            -b:v 3500k -maxrate 3500k -bufsize 7000k -c:a aac -b:a 128k -ar 44100 -ac 2 \
+            -movflags +faststart -t 90 daily_output/reel_${{ matrix.lang }}_instagram.mp4
+
+      - name: Post to Instagram + Facebook
+        working-directory: reels
+        env:
+          INSTAGRAM_EN_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
+          INSTAGRAM_ES_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
+          INSTAGRAM_PT_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
+          INSTAGRAM_ID_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
+          INSTAGRAM_EN_USER_ID: ${{ secrets[format('{0}_INSTAGRAM_EN_USER_ID', matrix.CHANNEL_KEY)] }}
+          INSTAGRAM_ES_USER_ID: ${{ secrets[format('{0}_INSTAGRAM_ES_USER_ID', matrix.CHANNEL_KEY)] }}
+          INSTAGRAM_PT_USER_ID: ${{ secrets[format('{0}_INSTAGRAM_PT_USER_ID', matrix.CHANNEL_KEY)] }}
+          INSTAGRAM_ID_USER_ID: ${{ secrets[format('{0}_INSTAGRAM_ID_USER_ID', matrix.CHANNEL_KEY)] }}
+          FACEBOOK_EN_PAGE_ID: ${{ secrets[format('{0}_FACEBOOK_EN_PAGE_ID', matrix.CHANNEL_KEY)] }}
+          FACEBOOK_ES_PAGE_ID: ${{ secrets[format('{0}_FACEBOOK_ES_PAGE_ID', matrix.CHANNEL_KEY)] }}
+          FACEBOOK_PT_PAGE_ID: ${{ secrets[format('{0}_FACEBOOK_PT_PAGE_ID', matrix.CHANNEL_KEY)] }}
+          FACEBOOK_ID_PAGE_ID: ${{ secrets[format('{0}_FACEBOOK_ID_PAGE_ID', matrix.CHANNEL_KEY)] }}
+          GITHUB_TOKEN: ${{ secrets.GH_PAT }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: python upload_instagram.py daily_output/reel_${{ matrix.lang }}_instagram.mp4 "$OUT_CAP" "${{ matrix.lang }}"
+
+      - name: Tell Telegram
+        if: always()
+        working-directory: reels
+        env:
+          BOT: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          L=$(echo "${{ matrix.lang }}" | tr a-z A-Z)
+          F="daily_output/reel_${{ matrix.lang }}_instagram.mp4"
+          if [ "${{ job.status }}" = "success" ] && [ -f "$F" ]; then
+            curl -s -X POST "https://api.telegram.org/bot${BOT}/sendDocument" -F chat_id="${CHAT}" \
+              -F document=@"$F" -F caption="📰 ${{ matrix.flag }} Daily $L (from Claude) posted ✅" > /dev/null
+          else
+            curl -s -X POST "https://api.telegram.org/bot${BOT}/sendMessage" -d chat_id="${CHAT}" \
+              --data-urlencode text="⚠️ ${{ matrix.flag }} Daily $L (from Claude) failed — check the Actions log. The normal daily posts whatever is missing at its usual time." > /dev/null
+          fi
+
+  done:
+    needs: [prepare, post]
+    if: always() && needs.prepare.outputs.n != '0'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Tell Telegram it's finished
+        env:
+          BOT: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          if [ "${{ needs.post.result }}" = "success" ]; then T="✅ Daily news from Claude: all ${{ needs.prepare.outputs.n }} videos posted"
+          else T="⚠️ Daily news from Claude finished — some videos failed (see the messages above)"; fi
+          curl -s -X POST "https://api.telegram.org/bot${BOT}/sendMessage" -d chat_id="${CHAT}" --data-urlencode text="$T" > /dev/null
