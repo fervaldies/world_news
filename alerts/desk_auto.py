@@ -7,7 +7,7 @@ or its answer doesn't pass the checks), makes the videos and posts them in the s
 no approval. Safeguards:
   • the writer is told this goes out unchecked: only facts its sources confirm, "reports say" for the rest
   • the existing YAML checks + a length check; if the text fails twice it stops and nothing is posted
-  • a daily cap (AUTO_DAILY_CAP, default 3 a day, Sydney time)
+  • a daily cap (repo variable AUTO_DAILY_CAP, default 10 a day, Sydney time)
   • right after posting: "✅ Auto-posted" with the links and a 🗑 Delete button per platform for 30 minutes
 Button codes: au:<kind> (start), dl:<job>:<n>:<platform> (delete). Public-log rule: only short status lines.
 """
@@ -21,7 +21,7 @@ from datetime import timedelta
 A = None                                       # alerts module (set by desk.py)
 D = None                                       # desk module
 KINDS = {"breaking": "🚨 Breaking news", "special": "🔴 Special edition", "explainer": "📚 Explainer", "trials": "🧪 Trials"}
-CAP = int(os.environ.get("AUTO_DAILY_CAP") or 3)
+CAP = int(os.environ.get("AUTO_DAILY_CAP") or 10)            # stage 60: 10 a day unless the AUTO_DAILY_CAP variable says
 LANGS = [l.strip() for l in (os.environ.get("AUTO_LANGS") or "en,es").split(",") if l.strip()]
 DELETE_MIN = 30
 HEDGE = ("\n\n(AUTOMATIC POST — nobody checks this before it is published. Use only facts that your sources confirm; "

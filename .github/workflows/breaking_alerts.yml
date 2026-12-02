@@ -51,6 +51,7 @@ jobs:
           ALERT_HOURS: ${{ vars.ALERT_HOURS }}
           ALERT_LISTEN_MIN: ${{ vars.ALERT_LISTEN_MIN }}
           ALERT_APPROVE_VIDEO: ${{ vars.ALERT_APPROVE_VIDEO }}
+          AUTO_DAILY_CAP: ${{ vars.AUTO_DAILY_CAP }}
           CHECK_NOW: ${{ inputs.check_now }}
           # stage 4: logins for Comments and Part 2 answers (read + reply only; masked in logs)
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_NEWSDESK_CLIENT_ID }}
@@ -155,6 +156,7 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           GNEWS_API_KEY: ${{ secrets.GNEWS_API_KEY }}
           ALERT_APPROVE_VIDEO: ${{ vars.ALERT_APPROVE_VIDEO }}
+          AUTO_DAILY_CAP: ${{ vars.AUTO_DAILY_CAP }}
           JOB_ID: ${{ needs.bot.outputs.job }}
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_NEWSDESK_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_NEWSDESK_CLIENT_SECRET }}
