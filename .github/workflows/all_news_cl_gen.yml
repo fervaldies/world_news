@@ -28,8 +28,17 @@ jobs:
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
       n: ${{ steps.plan.outputs.n }}
+      since: ${{ steps.since.outputs.since }}
     steps:
       - uses: actions/checkout@v4
+
+      - name: When was the file committed? (re-runs and retries only redo what's missing since then)
+        id: since
+        run: |
+          T="${{ github.event.head_commit.timestamp }}"
+          [ -z "$T" ] && T=$(date -u -d '-3 hours' +%Y-%m-%dT%H:%M:%SZ)
+          echo "since=$T" >> $GITHUB_OUTPUT
+          echo "Counting posts since $T"
 
       - name: Read the file, find photos, plan the videos
         id: plan
@@ -40,6 +49,7 @@ jobs:
         run: |
           pip install -q pyyaml
           python3 all_news_build.py "" all_news_out || true
+          cp all_news_posted.py all_news_out/ 2>/dev/null || true
           python3 - <<'PY'
           import glob, json, os, subprocess, urllib.parse, urllib.request
           from datetime import datetime, timedelta, timezone
@@ -130,7 +140,19 @@ jobs:
           name: all_news_out
           path: all_news_out
 
+      - name: Already posted since the file was committed? (a re-run only redoes what's missing)
+        env:
+          GH_PAT: ${{ secrets.GH_PAT }}
+        run: |
+          D=$(python3 all_news_out/all_news_posted.py ${{ matrix.ch }} ${{ matrix.lang }} "${{ needs.prepare.outputs.since }}" || echo "?")
+          echo "Already posted: ${D:-nothing}"
+          YT=0; IG=0
+          case " $D " in *" youtube "*) YT=1; echo "YT_DONE=true" >> $GITHUB_ENV;; esac
+          case " $D " in *" instagram "*) IG=1; echo "IG_DONE=true" >> $GITHUB_ENV;; esac
+          if [ $YT = 1 ] && [ $IG = 1 ]; then echo "ALL_DONE=true" >> $GITHUB_ENV; fi
+
       - name: Check out the videos, music and scripts (private repo)
+        if: env.ALL_DONE != 'true'
         uses: actions/checkout@v4
         with:
           repository: fervaldies/${{ matrix.repo }}
@@ -138,11 +160,13 @@ jobs:
           path: reels
 
       - name: Set up Python
+        if: env.ALL_DONE != 'true'
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
       - name: Install ffmpeg
+        if: env.ALL_DONE != 'true'
         timeout-minutes: 5
         run: |
           CURL="curl -fsSL --connect-timeout 20 --max-time 180 --retry 3 --retry-delay 5 --retry-all-errors"
@@ -156,6 +180,7 @@ jobs:
           rm -rf ffmpeg*.tar.xz ffmpeg-master-latest-linux64-gpl ffmpeg-*-amd64-static
 
       - name: Install dependencies
+        if: env.ALL_DONE != 'true'
         working-directory: reels
         run: |
           python -m pip install --upgrade pip
@@ -163,6 +188,7 @@ jobs:
           pip install pyyaml google-auth-oauthlib google-api-python-client edge-tts
 
       - name: Make the daily video
+        if: env.ALL_DONE != 'true'
         working-directory: reels
         run: |
           V=$(ls ${{ matrix.video }}*.mp4 | grep -E '^${{ matrix.video }}[0-9]*\.mp4$' | shuf -n1)
@@ -176,6 +202,7 @@ jobs:
           echo "OUT_CAP=$(ls daily_output/caption_${{ matrix.lang }}_*.txt | head -n 1)" >> $GITHUB_ENV
 
       - name: Upload to YouTube
+        if: env.YT_DONE != 'true'
         working-directory: reels
         env:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_NEWSDESK_CLIENT_ID }}
@@ -185,6 +212,7 @@ jobs:
         run: python upload_youtube.py "$OUT_FINAL" "$OUT_CAP" "${{ matrix.lang }}"
 
       - name: Prepare the Instagram version
+        if: env.ALL_DONE != 'true'
         working-directory: reels
         run: |
           ffmpeg -loglevel error -i "$OUT_FINAL" \
@@ -193,7 +221,8 @@ jobs:
             -b:v 3500k -maxrate 3500k -bufsize 7000k -c:a aac -b:a 128k -ar 44100 -ac 2 \
             -movflags +faststart -t 90 daily_output/reel_${{ matrix.lang }}_instagram.mp4
 
-      - name: Post to Instagram + Facebook
+      - name: Post to Instagram + Facebook (one retry after 2 min)
+        if: env.IG_DONE != 'true'
         working-directory: reels
         env:
           INSTAGRAM_EN_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
@@ -210,18 +239,30 @@ jobs:
           FACEBOOK_ID_PAGE_ID: ${{ secrets[format('{0}_FACEBOOK_ID_PAGE_ID', matrix.CHANNEL_KEY)] }}
           GITHUB_TOKEN: ${{ secrets.GH_PAT }}
           GITHUB_REPOSITORY: ${{ github.repository }}
-        run: python upload_instagram.py daily_output/reel_${{ matrix.lang }}_instagram.mp4 "$OUT_CAP" "${{ matrix.lang }}"
+          GH_PAT: ${{ secrets.GH_PAT }}
+        run: |
+          F=daily_output/reel_${{ matrix.lang }}_instagram.mp4
+          if python upload_instagram.py "$F" "$OUT_CAP" "${{ matrix.lang }}"; then exit 0; fi
+          echo "Instagram failed — checking whether it went up anyway"
+          D=$(python3 ../all_news_out/all_news_posted.py ${{ matrix.ch }} ${{ matrix.lang }} "${{ needs.prepare.outputs.since }}" || echo "?")
+          case " $D " in *" instagram "*) echo "It's up after all — no retry"; exit 0;; esac
+          if [ "$D" = "?" ]; then echo "Can't tell whether it went up — no retry (to avoid a double post)"; exit 1; fi
+          echo "Trying again in 2 minutes"
+          sleep 120
+          python upload_instagram.py "$F" "$OUT_CAP" "${{ matrix.lang }}"
 
       - name: Tell Telegram
         if: always()
-        working-directory: reels
         env:
           BOT: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           L=$(echo "${{ matrix.lang }}" | tr a-z A-Z)
-          F="daily_output/reel_${{ matrix.lang }}_instagram.mp4"
-          if [ "${{ job.status }}" = "success" ] && [ -f "$F" ]; then
+          F="reels/daily_output/reel_${{ matrix.lang }}_instagram.mp4"
+          if [ "$ALL_DONE" = "true" ]; then
+            curl -s -X POST "https://api.telegram.org/bot${BOT}/sendMessage" -d chat_id="${CHAT}" \
+              --data-urlencode text="⏭️ ${{ matrix.flag }} Daily $L (from Claude) was already posted — skipped" > /dev/null
+          elif [ "${{ job.status }}" = "success" ] && [ -f "$F" ]; then
             curl -s -X POST "https://api.telegram.org/bot${BOT}/sendDocument" -F chat_id="${CHAT}" \
               -F document=@"$F" -F caption="📰 ${{ matrix.flag }} Daily $L (from Claude) posted ✅" > /dev/null
           else
