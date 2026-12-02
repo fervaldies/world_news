@@ -124,6 +124,41 @@ def got_topic(st, f, topic, prefer="gemini"):
     return None
 
 
+KEEP_ORDER = 4                                   # stage 59: trials 1–4 keep the writer's order
+
+
+def orders(n, k=5):
+    """One headline order per trial: the writer's order for trials 1–KEEP_ORDER; after that every trial opens with a
+    different story (2nd, 3rd, 4th, 5th, 1st, 2nd…) and the rest is shuffled, never repeating an order."""
+    base = list(range(k))
+    out, seen = [], {tuple(base)}
+    for i in range(n):
+        if i < KEEP_ORDER or k < 2:
+            out.append(base)
+            continue
+        lead = (i - KEEP_ORDER + 1) % k
+        o = None
+        for _ in range(50):
+            rest = [x for x in base if x != lead]
+            random.shuffle(rest)
+            if tuple([lead] + rest) not in seen:
+                o = [lead] + rest
+                break
+        o = o or [lead] + [x for x in base if x != lead]
+        seen.add(tuple(o))
+        out.append(o)
+    return out
+
+
+def reorder(y, order):
+    """The same text with the headlines in another order (every language the same way). No new writing."""
+    y2 = dict(y)
+    for key, v in y.items():
+        if key.startswith("news_") and isinstance(v, list) and len(v) == len(order):
+            y2[key] = [v[i] for i in order]
+    return y2
+
+
 def make_tasks(drafts, pick, n):
     bid = uuid.uuid4().hex[:6]
     tasks = []
@@ -132,11 +167,17 @@ def make_tasks(drafts, pick, n):
         y = drafts.get(ck)
         if not y or not y.get(f"news_{lang}"):
             continue
+        ords = orders(n, len(y.get(f"news_{lang}") or []) or 5)
         cols = random.sample(TINTS, len(TINTS))                  # stage 57: up to 12 different colours
         for slot, (tname, tint) in enumerate([cols[i % len(cols)] for i in range(n)], 1):
-            tasks.append({"type": "special", "kind": "trial", "trial": True, "channel": ck, "lang": lang, "yaml": y,
+            o = ords[slot - 1]
+            moved = o != sorted(o)
+            ostr = "-".join(str(x + 1) for x in o)
+            tasks.append({"type": "special", "kind": "trial", "trial": True, "channel": ck, "lang": lang,
+                          "yaml": reorder(y, o) if moved else y, "order": ostr if moved else "",
                           "tint": tint, "tint_name": tname, "slot": slot, "batch": bid,
-                          "label": f"{A.CHANNELS[ck]['flag']} Trial {lang.upper()} #{slot} ({tname})"})
+                          "label": f"{A.CHANNELS[ck]['flag']} Trial {lang.upper()} #{slot} ({tname}"
+                                   f"{', order ' + ostr if moved else ''})"})
     return tasks
 
 
@@ -201,6 +242,7 @@ def post_trial(task, vid, cap, logf, cwd, jid, st):
         st.setdefault("trial_posts", []).append({
             "media": mid, "t": A.iso(), "channel": task["channel"], "lang": task["lang"], "topic": job.get("topic", ""),
             "batch": task["batch"], "slot": task["slot"], "tint": task["tint"], "tint_name": task["tint_name"],
+            "order": task.get("order", ""),
             "bg": task.get("bg"), "music": task.get("music"), "job": jid})
         st["trial_posts"] = st["trial_posts"][-120:]
     return bool(ok and mid)
@@ -253,6 +295,7 @@ def baseline(st, ck, lang):
 
 def settings_text(p):
     return (f"{label(p['channel'], p['lang'])} · trial #{p['slot']} · colour {p['tint_name']} ({p['tint']})"
+            + (f" · stories in order {p['order']}" if p.get("order") else "")
             + (f" · background {p['bg']}" if p.get("bg") else "") + (f" · music {p['music']}" if p.get("music") else ""))
 
 
@@ -286,4 +329,5 @@ def tick(st):
         allp.sort(key=lambda p: -(p.get("views") or 0))
         A.say(f"🧪 Trials after 48 h — {allp[0]['topic']}\n" + "\n".join(
             f"{i}. {p.get('views', '?')} views · {label(p['channel'], p['lang'])} #{p['slot']} {p['tint_name']}"
+            + (f" · order {p['order']}" if p.get("order") else "")
             + (" 🔥" if p.get("viral") else "") for i, p in enumerate(allp, 1)))
