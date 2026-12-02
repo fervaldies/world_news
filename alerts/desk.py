@@ -420,6 +420,8 @@ def route(st, kind, data, obj):
         if t in FLOW_OF:
             return begin(st, FLOW_OF[t])
         f = flow(st)
+        if f and f.get("flow") == "auto" and f.get("step") == "count":    # ⚡ 🧪 Trials: a typed number (stage 57)
+            return AUTO.got_count(st, f, t)
         if f and f.get("flow") == "auto" and f.get("step") == "topic":    # ⚡ Auto Post All: the typed topic
             return AUTO.got_topic(st, f, t)
         if f and f.get("flow") == "trials" and f.get("step") == "topic":  # 🧪 Trials: the typed topic
@@ -434,6 +436,8 @@ def route(st, kind, data, obj):
         return MORE.tap(st, parts, msg)
     if parts[0] == "tb" or (parts[0] == "t" and len(parts) == 2):   # trial batch details (button codes fixed)
         return trial_details(parts[1], msg)
+    if parts[0] == "auc" and len(parts) == 2:                    # ⚡ 🧪 Trials: how many per account (stage 57)
+        return AUTO.count_tap(st, parts, msg)
     if parts[0] == "au" and len(parts) in (2, 3) and parts[1] in AUTO.KINDS:   # ⚡ Auto Post All (au:kind:c = Claude)
         return AUTO.start(st, parts[1], msg, "claude" if parts[2:] == ["c"] else "gemini")
     if parts[0] == "cx" and len(parts) == 2:                     # 📈 Create chart: toggles / rewrite

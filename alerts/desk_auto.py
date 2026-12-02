@@ -46,6 +46,19 @@ def start(st, kind, msg, writer="gemini"):
     if n >= CAP:
         D.menu(f"⚡ Auto Post All: today's limit is reached ({n} of {CAP}). Use the normal flow (with preview) instead.")
         return None
+    if kind == "trials":                                     # stage 57: you choose how many trials
+        acc = D.TRIALS.accounts()
+        if not acc:
+            D.menu("⚠️ No account can post trial reels yet. Nothing was posted.")
+            return None
+        D.start_flow(st, "auto", kind=kind, step="count", channels=[], langs=list(LANGS), writer=writer)
+        D.ask_buttons(f"⚡ 🧪 Trials — Auto post, written by {'Claude' if writer == 'claude' else 'Gemini'}\n"
+                      f"How many trial reels per account? ({len(acc)} account{'s' if len(acc) > 1 else ''}: "
+                      f"{', '.join(D.TRIALS.label(c, l) for c, l in acc)})\nEach one gets its own colour, background and "
+                      f"music. You can also type a number (1–{MAX_TRIALS}).",
+                      [[(f"{k}×", f"auc:{k}") for k in range(1, 6)], [(f"{k}×", f"auc:{k}") for k in range(6, 11)],
+                       [("✖ Cancel", "x:cancel")]])
+        return None
     D.start_flow(st, "auto", kind=kind, step="topic", channels=[], langs=list(LANGS), writer=writer)
     A.say(f"⚡ {KINDS[kind]} — Auto Post All, written by {'Claude' if writer == 'claude' else 'Gemini'}\nType the topic (a few words). I'll pick the channel, write it, make the "
           f"videos and post them in {' + '.join(l.upper() for l in LANGS)} without asking.\n"
@@ -112,6 +125,40 @@ def write(kind, ck, topic, langs, headline=None, writer="gemini"):
     raise Exception(f"the text didn't pass the checks ({last})")
 
 
+MAX_TRIALS = 10                                  # stage 57: per account
+MAX_TRIAL_VIDEOS = 40                            # all accounts together (the post job has 150 min)
+
+
+def got_count(st, f, n, msg=None):
+    """⚡ 🧪 Trials: the number of trials per account (a button or a typed number)."""
+    if msg:
+        A.drop_buttons(msg)
+    try:
+        n = int(str(n).strip().rstrip("×x"))
+    except ValueError:
+        A.say(f"Type a number from 1 to {MAX_TRIALS}, or tap one of the buttons.")
+        return None
+    n = max(1, min(MAX_TRIALS, n))
+    acc = D.TRIALS.accounts()
+    if acc and n * len(acc) > MAX_TRIAL_VIDEOS:
+        n = max(1, MAX_TRIAL_VIDEOS // len(acc))
+        A.say(f"ℹ️ At most {MAX_TRIAL_VIDEOS} trial videos in one go: {n} per account.")
+    f["n"], f["step"] = n, "topic"
+    total = n * max(1, len(acc))
+    A.say(f"⚡ 🧪 {n} trial{'s' if n > 1 else ''} per account ({total} video{'s' if total > 1 else ''}), each in its own "
+          f"colour, background and music.\nType the topic (a few words). ✖ Cancel stops it.")
+    return None
+
+
+def count_tap(st, parts, msg):
+    f = D.flow(st)
+    if not f or f.get("flow") != "auto" or f.get("kind") != "trials" or f.get("step") != "count":
+        A.drop_buttons(msg)
+        A.say("⌛ That choice has expired — start again with 🧪 Trials.")
+        return None
+    return got_count(st, f, parts[1], msg)
+
+
 def got_topic(st, f, topic):
     kind, langs = f["kind"], f["langs"]
     if len(used_today(st)) >= CAP:
@@ -119,7 +166,7 @@ def got_topic(st, f, topic):
         D.menu(f"⚡ Today's Auto Post All limit is reached ({CAP}).")
         return None
     if kind == "trials":
-        return trials_topic(st, topic)
+        return trials_topic(st, topic, f.get("n") or D.TRIALS.AUTO_N, f.get("writer", "gemini"))
     ck = pick_channel(topic)
     A.say(f"⚡ {D.CH[ck]} · {KINDS[kind]} · {' + '.join(l.upper() for l in langs)}\n✍️ Writing… (about a minute)")
     try:
@@ -307,9 +354,10 @@ def delete_tap(st, parts, msg):
     return None
 
 
-def trials_topic(st, topic):
-    """⚡ for 🧪 Trials: every account that can post trials, AUTO_TRIALS_N (3) each, on this topic."""
+def trials_topic(st, topic, n=None, writer="gemini"):
+    """⚡ for 🧪 Trials: every account that can post trials, n each (you choose; AUTO_TRIALS_N by default)."""
     T = D.TRIALS
+    n = int(n or T.AUTO_N)
     acc = T.accounts()
     if not acc:
         st.pop("desk", None)
@@ -317,12 +365,13 @@ def trials_topic(st, topic):
         return None
     drafts, who = {}, "gemini"
     for ck in sorted({c for c, _ in acc}):
-        A.say(f"⚡ 🧪 {D.CH[ck]} · {T.AUTO_N} trials per account\n✍️ Writing…")
+        A.say(f"⚡ 🧪 {D.CH[ck]} · {n} trial{'s' if n > 1 else ''} per account · "
+              f"{'Claude' if writer == 'claude' else 'Gemini'}\n✍️ Writing…")
         try:
-            drafts[ck], who = write("special", ck, topic, [l for c, l in acc if c == ck])
+            drafts[ck], who = write("special", ck, topic, [l for c, l in acc if c == ck], writer=writer)
         except Exception as e:
             A.say(f"⚠️ {D.CH[ck]}: {str(e)[:120]} — skipped.")
-    tasks = T.make_tasks(drafts, [f"{c}:{l}" for c, l in acc], T.AUTO_N)
+    tasks = T.make_tasks(drafts, [f"{c}:{l}" for c, l in acc], n)
     st.pop("desk", None)
     if not tasks:
         D.menu("⚠️ Auto Post All stopped: no text passed the checks. Nothing was posted.")

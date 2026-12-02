@@ -24,7 +24,8 @@ from datetime import timedelta
 A = None                                       # alerts module
 D = None                                       # desk module
 TINTS = [("blue", "#1F5FC8"), ("teal", "#007C80"), ("purple", "#7A3CC2"), ("green", "#1E8A46"),
-         ("orange", "#C25A0E"), ("magenta", "#B02878"), ("navy", "#23358F"), ("olive", "#6B7A12")]
+         ("orange", "#C25A0E"), ("magenta", "#B02878"), ("navy", "#23358F"), ("olive", "#6B7A12"),
+         ("crimson", "#B3262E"), ("brown", "#7A4A21"), ("slate", "#3E5566"), ("gold", "#A8790E")]   # stage 57: 12
 VIRAL_X = float(os.environ.get("TRIAL_VIRAL_X") or 3)
 VIRAL_MIN = int(os.environ.get("TRIAL_VIRAL_MIN") or 300)
 WATCH_H = 48
@@ -66,6 +67,7 @@ def begin(st):
 def rows(f):
     r = [[(("✅ " if f"{c}:{l}" in f["pick"] else "⬜ ") + label(c, l), f"tr:{c}:{l}")] for c, l in f["acc"]]
     r.append([(f"{n}×", f"tr:n{n}") for n in range(1, 6)])
+    r.append([(f"{n}×", f"tr:n{n}") for n in range(6, 11)])          # stage 57: up to 10 each
     r.append([("📋 Trial batches status", "tr:status")])
     r.append(D.AUTO.button("trials") if hasattr(D, "AUTO") else [])
     r.append([("✖ Cancel", "x:cancel")])
@@ -86,7 +88,7 @@ def tap(st, parts, msg):
         if not f["pick"]:
             A.tg("sendMessage", chat_id=A.CHAT, text="Tick at least one account.")
             return None
-        f["n"], f["step"] = max(1, min(5, int(parts[1][1:]))), "topic"
+        f["n"], f["step"] = max(1, min(10, int(parts[1][1:]))), "topic"
         A.drop_buttons(msg)
         A.say(f"🧪 {f['n']} trial{'s' if f['n'] > 1 else ''} for: {', '.join(label(*k.split(':')) for k in f['pick'])}\n"
               "✍️ Type the topic (a few words).")
@@ -130,7 +132,8 @@ def make_tasks(drafts, pick, n):
         y = drafts.get(ck)
         if not y or not y.get(f"news_{lang}"):
             continue
-        for slot, (tname, tint) in enumerate(random.sample(TINTS, n), 1):
+        cols = random.sample(TINTS, len(TINTS))                  # stage 57: up to 12 different colours
+        for slot, (tname, tint) in enumerate([cols[i % len(cols)] for i in range(n)], 1):
             tasks.append({"type": "special", "kind": "trial", "trial": True, "channel": ck, "lang": lang, "yaml": y,
                           "tint": tint, "tint_name": tname, "slot": slot, "batch": bid,
                           "label": f"{A.CHANNELS[ck]['flag']} Trial {lang.upper()} #{slot} ({tname})"})
