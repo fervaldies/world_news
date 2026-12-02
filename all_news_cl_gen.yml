@@ -1,0 +1,3 @@
+# Paste the YAML from the "Daily News — All Channels" Claude project here (replace everything in this file),
+# then Commit: the workflow "Daily news from Claude" posts it as today's daily on every channel in it.
+# Put [skip ci] in the commit message to save without posting.
