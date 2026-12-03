@@ -1,4 +1,4 @@
-date: 2026-12-02
+date: 2026-12-03
 langs: [en, es, pt, id]
 australia:
   question_en: "Which of these affects you most?"
@@ -6,222 +6,221 @@ australia:
   question_pt: "Qual dessas notícias te afeta mais?"
   question_id: "Berita mana yang paling memengaruhimu?"
   stories:
-    - title_en: "An early summer heatwave pushes temperatures to 40C in every mainland state, with up to 46C forecast inland."
-      title_es: "Una ola de calor de inicio de verano lleva los termómetros a 40 °C en todos los estados continentales, con hasta 46 °C previstos en el interior."
-      title_pt: "Uma onda de calor no início do verão leva os termômetros a 40 °C em todos os estados continentais, com até 46 °C previstos no interior."
-      title_id: "Gelombang panas awal musim panas membawa suhu 40 °C di semua negara bagian daratan, dengan hingga 46 °C diperkirakan di pedalaman."
+    - title_en: "Liberal leader Jess Wilson prepares to name Victoria's new cabinet after her party ousts Labor at the state election."
+      title_es: "La líder liberal Jess Wilson se prepara para nombrar el nuevo gobierno de Victoria tras desbancar al Partido Laborista en las elecciones."
+      title_pt: "A líder liberal Jess Wilson se prepara para nomear o novo gabinete de Victoria após tirar o Partido Trabalhista do poder na eleição estadual."
+      title_id: "Pemimpin Partai Liberal Jess Wilson bersiap menunjuk kabinet baru Victoria setelah partainya menggulingkan Partai Buruh dalam pemilu negara bagian."
       source: "ABC News"
-      url: "https://www.abc.net.au/news/2026-12-02/severe-summer-heatwave-hot-weather-hits-australia/107447628"
+      url: "https://www.abc.net.au/news/2026-12-03/victoria-election-blog-live-votes/107454234"
+      cat: POLITICS
+      good: false
+      why_en: "The Greens will now form Victoria's official opposition."
+      why_es: "Los Verdes pasan a ser la oposición oficial en Victoria."
+      why_pt: "Os Verdes passam a ser a oposição oficial em Victoria."
+      why_id: "Partai Hijau kini menjadi oposisi resmi di Victoria."
+      visual: {type: map, country: "Australia", place_en: "Melbourne", place_es: "Melbourne", place_pt: "Melbourne", place_id: "Melbourne",
+               lat: -37.81, lon: 144.96, span: 8}
+      photo: "Parliament House Melbourne"
+      people: ["Jess Wilson"]
+    - title_en: "Modelling by Oxford Economics Australia says data centres could add $800 a year to Queensland family power bills by 2030."
+      title_es: "Un estudio de Oxford Economics Australia calcula que los centros de datos podrían sumar 800 dólares al año a la factura eléctrica de una familia de Queensland en 2030."
+      title_pt: "Estudo da Oxford Economics Australia aponta que data centers podem acrescentar 800 dólares por ano à conta de luz de uma família de Queensland até 2030."
+      title_id: "Pemodelan Oxford Economics Australia menyebut pusat data bisa menambah tagihan listrik keluarga di Queensland 800 dolar per tahun pada 2030."
+      source: "ABC News"
+      url: "https://www.abc.net.au/news/2026-12-03/ai-data-centres-household-electric-bills-modelling/107450680"
+      cat: ENERGY
+      good: false
+      why_en: "Data centre demand could push wholesale power prices up sharply."
+      why_es: "La demanda de los centros de datos podría disparar el precio mayorista."
+      why_pt: "A demanda dos data centers pode elevar muito o preço no atacado."
+      why_id: "Permintaan pusat data bisa menaikkan tajam harga listrik grosir."
+      visual: {type: number, number: "$800", label_en: "extra per year", label_es: "más al año",
+               label_pt: "a mais por ano", label_id: "tambahan per tahun"}
+      photo: "data centre servers"
+      people: []
+    - title_en: "The US Defense Department is investigating plans for 11 million litres of jet fuel storage at Cairns Airport."
+      title_es: "El Departamento de Defensa de EE. UU. estudia almacenar 11 millones de litros de combustible para aviones en el aeropuerto de Cairns."
+      title_pt: "O Departamento de Defesa dos EUA estuda armazenar 11 milhões de litros de combustível de aviação no aeroporto de Cairns."
+      title_id: "Departemen Pertahanan AS menjajaki rencana penyimpanan 11 juta liter bahan bakar jet di Bandara Cairns."
+      source: "ABC News"
+      url: "https://www.abc.net.au/news/2026-12-03/cairns-airport-earmarked-for-us-military/107453564"
+      cat: POLITICS
+      good: false
+      visual: {type: number, number: "11 million", label_en: "litres of fuel", label_es: "litros de combustible",
+               label_pt: "litros de combustível", label_id: "liter bahan bakar"}
+      photo: "Cairns Airport"
+      people: []
+    - title_en: "A national report card finds three in four Australian children miss the recommended 60 minutes of daily exercise."
+      title_es: "Un informe nacional revela que tres de cada cuatro niños australianos no hacen los 60 minutos diarios de ejercicio recomendados."
+      title_pt: "Um boletim nacional mostra que três em cada quatro crianças australianas não fazem os 60 minutos diários de exercício recomendados."
+      title_id: "Rapor nasional menemukan tiga dari empat anak Australia tidak memenuhi anjuran 60 menit olahraga setiap hari."
+      source: "ABC News"
+      url: "https://www.abc.net.au/news/2026-12-03/australian-children-failing-exercise-standards-report-card/107450590"
+      cat: HEALTH
+      good: false
+      visual: {type: number, number: "3 in 4", label_en: "children miss target", label_es: "niños no cumplen",
+               label_pt: "crianças não cumprem", label_id: "anak tak memenuhi"}
+      photo: "children playground"
+      people: []
+    - title_en: "Afghanistan veteran David Hore is awarded the Victoria Cross, becoming the 103rd Australian to receive the top bravery honour."
+      title_es: "El veterano de Afganistán David Hore recibe la Cruz Victoria y se convierte en el australiano número 103 con la máxima condecoración al valor."
+      title_pt: "O veterano do Afeganistão David Hore recebe a Cruz Vitória e se torna o 103º australiano com a maior honraria por bravura."
+      title_id: "Veteran Afganistan David Hore dianugerahi Victoria Cross dan menjadi warga Australia ke-103 yang menerima penghargaan keberanian tertinggi itu."
+      source: "ABC News"
+      url: "https://www.abc.net.au/news/2026-12-03/david-anthony-hore-awarded-victoria-cross/107455124"
+      cat: SOCIETY
+      good: false
+      visual: {type: number, number: "103", label_en: "VC recipients", label_es: "condecorados",
+               label_pt: "condecorados", label_id: "penerima VC"}
+      photo: "Victoria Cross medal"
+      people: ["David Hore"]
+world:
+  question_en: "Which of these stories matters most to you?"
+  question_es: "¿Cuál de estas noticias te parece más importante?"
+  question_pt: "Qual dessas notícias parece mais importante para você?"
+  question_id: "Berita mana yang menurutmu paling penting?"
+  stories:
+    - title_en: "Winter storms flood or damage more than 20,000 tents in Gaza's displacement camps, the Hamas-run media office says."
+      title_es: "Las tormentas invernales inundan o dañan más de 20.000 tiendas en los campamentos de desplazados de Gaza, según la oficina de medios de Hamás."
+      title_pt: "Tempestades de inverno alagam ou danificam mais de 20.000 barracas nos campos de deslocados de Gaza, diz o escritório de mídia do Hamas."
+      title_id: "Badai musim dingin merendam atau merusak lebih dari 20.000 tenda di kamp pengungsian Gaza, kata kantor media yang dikelola Hamas."
+      source: "ABC News"
+      url: "https://www.abc.net.au/news/2026-12-03/gaza-palestine-floods-displacement-camps-hospital-tents/107454798"
       cat: WEATHER
       good: false
-      why_en: "Sydney could hit 37C on Friday, western suburbs above 40C."
-      why_es: "Sídney podría llegar a 37 °C el viernes y el oeste superar los 40 °C."
-      why_pt: "Sydney pode chegar a 37 °C na sexta, e o oeste passar de 40 °C."
-      why_id: "Sydney bisa mencapai 37 °C pada Jumat, pinggiran barat di atas 40 °C."
-      visual: {type: number, number: "46°C", label_en: "forecast peak", label_es: "máxima prevista",
-               label_pt: "máxima prevista", label_id: "puncak prakiraan"}
-      photo: "Australian outback road"
+      why_en: "Fewer than 10,000 tents entered Gaza in November, the UN says."
+      why_es: "Menos de 10.000 tiendas entraron en Gaza en noviembre, según la ONU."
+      why_pt: "Menos de 10.000 barracas entraram em Gaza em novembro, diz a ONU."
+      why_id: "Kurang dari 10.000 tenda masuk Gaza pada November, menurut PBB."
+      visual: {type: number, number: "20,000", label_en: "tents flooded", label_es: "tiendas inundadas",
+               label_pt: "barracas alagadas", label_id: "tenda terendam"}
+      photo: "flooded tent camp"
       people: []
-    - title_en: "Australia's economy grows 0.3 percent in the September quarter and 1.9 percent over the year, the ABS says."
-      title_es: "La economía australiana crece un 0,3 % en el trimestre de septiembre y un 1,9 % interanual, según la ABS."
-      title_pt: "A economia australiana cresce 0,3 % no trimestre de setembro e 1,9 % em um ano, segundo o ABS."
-      title_id: "Ekonomi Australia tumbuh 0,3 persen pada kuartal September dan 1,9 persen dalam setahun, menurut ABS."
-      source: "Australian Bureau of Statistics"
-      url: "https://www.abs.gov.au/media-centre/media-releases/australian-economy-grew-03-september-quarter"
-      cat: ECONOMY
-      good: false
-      visual: {type: number, number: "0.3%", label_en: "quarterly growth", label_es: "crecimiento trimestral",
-               label_pt: "alta trimestral", label_id: "pertumbuhan kuartalan"}
-      photo: "Sydney central business district"
-      people: []
-    - title_en: "Capital city house prices fall about 10 percent from their March peak, Cotality data shows."
-      title_es: "Los precios de la vivienda en las capitales caen cerca de un 10 % desde su máximo de marzo, según datos de Cotality."
-      title_pt: "Os preços dos imóveis nas capitais caem cerca de 10 % desde o pico de março, mostram dados da Cotality."
-      title_id: "Harga rumah di ibu kota negara bagian turun sekitar 10 persen dari puncaknya pada Maret, menurut data Cotality."
-      source: "ABC News"
-      url: "https://www.abc.net.au/news/2026-12-02/the-charts-that-tell-the-story-of-falling-house-prices/107448646"
-      cat: ECONOMY
-      good: false
-      visual: {type: number, number: "-10%", label_en: "since March peak", label_es: "desde marzo",
-               label_pt: "desde março", label_id: "sejak Maret"}
-      photo: "suburban houses Sydney"
-      people: []
-    - title_en: "The ABC projects the Greens will form Victoria's opposition, with Ellen Sandell poised to be the first Greens opposition leader."
-      title_es: "La ABC proyecta que los Verdes serán la oposición en Victoria, con Ellen Sandell a punto de ser la primera líder opositora verde de un estado."
-      title_pt: "A ABC projeta que os Verdes serão a oposição em Victoria, com Ellen Sandell prestes a ser a primeira líder verde da oposição num estado."
-      title_id: "ABC memproyeksikan Partai Hijau menjadi oposisi di Victoria, dengan Ellen Sandell berpeluang menjadi pemimpin oposisi pertama dari Partai Hijau."
-      source: "ABC News"
-      url: "https://www.abc.net.au/news/2026-12-02/victoria-election-results-close-vote-count-continues/107449054"
-      cat: POLITICS
-      good: false
-      why_en: "Labor won fewer lower house seats than the Greens."
-      why_es: "Los laboristas lograron menos escaños en la cámara baja que los Verdes."
-      why_pt: "O Partido Trabalhista conquistou menos cadeiras na câmara baixa que os Verdes."
-      why_id: "Partai Buruh meraih kursi majelis rendah lebih sedikit daripada Partai Hijau."
-      visual: {type: map, country: "Australia", place_en: "Victoria", place_es: "Victoria", place_pt: "Victoria",
-               place_id: "Victoria", lat: -37.81, lon: 144.96, span: 8}
-      photo: "Parliament House Melbourne"
-      people: ["Ellen Sandell"]
-    - title_en: "Campsie Public School in Sydney's west outperforms Geelong Grammar, Australia's most expensive private school, in several NAPLAN areas."
-      title_es: "El colegio público Campsie, en el oeste de Sídney, supera al Geelong Grammar, el colegio privado más caro de Australia, en varias áreas de NAPLAN."
-      title_pt: "A escola pública Campsie, no oeste de Sydney, supera a Geelong Grammar, a escola particular mais cara da Austrália, em várias áreas do NAPLAN."
-      title_id: "Sekolah negeri Campsie di Sydney barat mengungguli Geelong Grammar, sekolah swasta termahal di Australia, di beberapa bidang NAPLAN."
-      source: "ABC News"
-      url: "https://www.abc.net.au/news/2026-12-02/naplan-myschool-data-released/107434254"
-      cat: SOCIETY
-      good: false
-      visual: {type: map, country: "Australia", place_en: "Campsie", place_es: "Campsie", place_pt: "Campsie",
-               place_id: "Campsie", lat: -33.91, lon: 151.10, span: 3}
-      photo: "school classroom"
-      people: []
-world:
-  question_en: "Which of these affects you most?"
-  question_es: "¿Cuál de estas noticias te afecta más?"
-  question_pt: "Qual dessas notícias te afeta mais?"
-  question_id: "Berita mana yang paling memengaruhimu?"
-  stories:
-    - title_en: "Kim Jong Un meets Xi Jinping in Beijing on the first North Korean state visit to China since 1982."
-      title_es: "Kim Jong Un se reúne con Xi Jinping en Pekín en la primera visita de Estado norcoreana a China desde 1982."
-      title_pt: "Kim Jong Un se reúne com Xi Jinping em Pequim na primeira visita de Estado norte-coreana à China desde 1982."
-      title_id: "Kim Jong Un bertemu Xi Jinping di Beijing dalam kunjungan kenegaraan pertama Korea Utara ke China sejak 1982."
-      source: "ABC News"
-      url: "https://www.abc.net.au/news/2026-12-01/kim-jong-un-visits-china-for-first-state-visit/107449288"
+    - title_en: "At least 224 migrants from Senegal die when their boat capsizes off Mauritania's coast, officials say."
+      title_es: "Al menos 224 migrantes de Senegal mueren al volcar su embarcación frente a la costa de Mauritania, según las autoridades."
+      title_pt: "Pelo menos 224 migrantes do Senegal morrem após o barco virar na costa da Mauritânia, dizem autoridades."
+      title_id: "Sedikitnya 224 migran asal Senegal tewas saat perahu mereka terbalik di lepas pantai Mauritania, kata pejabat."
+      source: "Euronews"
+      url: "https://www.euronews.com/2026/12/02/at-least-150-migrants-dead-as-boat-carrying-300-capsizes-off-mauritania-officials-say"
       cat: WORLD
       good: false
-      visual: {type: map, country: "China", place_en: "Beijing", place_es: "Pekín", place_pt: "Pequim",
-               place_id: "Beijing", lat: 39.90, lon: 116.40, span: 12,
-               country2: "North Korea", place2_en: "Pyongyang", place2_es: "Pionyang", place2_pt: "Pyongyang",
-               place2_id: "Pyongyang", lat2: 39.04, lon2: 125.76}
-      photo: "Great Hall of the People"
-      people: ["Kim Jong Un", "Xi Jinping"]
-    - title_en: "Gadi Eisenkot signs a coalition deal with Naftali Bennett, moving closer to replacing Benjamin Netanyahu as Israel's prime minister."
-      title_es: "Gadi Eisenkot firma un acuerdo de coalición con Naftali Bennett y se acerca a sustituir a Benjamin Netanyahu como primer ministro de Israel."
-      title_pt: "Gadi Eisenkot assina acordo de coalizão com Naftali Bennett e se aproxima de substituir Benjamin Netanyahu como primeiro-ministro de Israel."
-      title_id: "Gadi Eisenkot menandatangani kesepakatan koalisi dengan Naftali Bennett, makin dekat menggantikan Benjamin Netanyahu sebagai perdana menteri Israel."
-      source: "PBS NewsHour"
-      url: "https://www.pbs.org/newshour/world/after-key-deal-gadi-eisenkot-says-hes-close-to-forming-new-israeli-government"
-      cat: POLITICS
-      good: false
-      why_en: "He must form a government by Friday or seek an extension."
-      why_es: "Debe formar gobierno antes del viernes o pedir una prórroga."
-      why_pt: "Ele precisa formar governo até sexta ou pedir prorrogação."
-      why_id: "Ia harus membentuk pemerintahan sebelum Jumat atau meminta perpanjangan."
-      visual: {type: map, country: "Israel", place_en: "Jerusalem", place_es: "Jerusalén", place_pt: "Jerusalém",
-               place_id: "Yerusalem", lat: 31.77, lon: 35.21, span: 6}
-      photo: "Knesset building"
-      people: ["Gadi Eisenkot", "Naftali Bennett", "Benjamin Netanyahu"]
-    - title_en: "Warren Buffett, the investor who led Berkshire Hathaway for six decades, dies at 96, the company says."
-      title_es: "Muere a los 96 años Warren Buffett, el inversor que dirigió Berkshire Hathaway durante seis décadas, según la empresa."
-      title_pt: "Warren Buffett, investidor que comandou a Berkshire Hathaway por seis décadas, morre aos 96 anos, informa a empresa."
-      title_id: "Warren Buffett, investor yang memimpin Berkshire Hathaway selama enam dekade, meninggal di usia 96 tahun, kata perusahaan itu."
-      source: "Business Wire (Berkshire Hathaway statement)"
-      url: "https://www.businesswire.com/news/home/20261201817704/en/Berkshire-Hathaway-Announces-the-Passing-of-Warren-E.-Buffett-its-Chairman-Emeritus"
-      cat: BUSINESS
-      good: false
-      visual: {type: number, number: "96", label_en: "years old", label_es: "años",
-               label_pt: "anos", label_id: "tahun"}
-      photo: "Omaha Nebraska skyline"
-      people: ["Warren Buffett"]
-    - title_en: "India's lower house votes to expand parliament by 50 percent and reserve a third of seats for women."
-      title_es: "La cámara baja de la India vota ampliar el Parlamento un 50 % y reservar un tercio de los escaños a mujeres."
-      title_pt: "A câmara baixa da Índia aprova ampliar o Parlamento em 50 % e reservar um terço das cadeiras para mulheres."
-      title_id: "Majelis rendah India memilih memperluas parlemen 50 persen dan mencadangkan sepertiga kursi untuk perempuan."
-      source: "Gulf News (AFP)"
-      url: "https://gulfnews.com/world/asia/india/india-lawmakers-vote-to-expand-parliament-by-50-speaker-1.500767727"
-      cat: POLITICS
-      good: false
-      why_en: "The Lok Sabha could grow from 543 to as many as 850 seats."
-      why_es: "La Lok Sabha podría pasar de 543 a hasta 850 escaños."
-      why_pt: "A Lok Sabha pode passar de 543 para até 850 cadeiras."
-      why_id: "Lok Sabha bisa bertambah dari 543 menjadi hingga 850 kursi."
-      visual: {type: number, number: "+50%", label_en: "more seats", label_es: "más escaños",
-               label_pt: "mais cadeiras", label_id: "kursi tambahan"}
-      photo: "Indian Parliament building"
-      people: []
-    - title_en: "At least 50 Senegalese migrants die when a Spain-bound boat carrying about 300 people capsizes off Mauritania, authorities say."
-      title_es: "Al menos 50 migrantes senegaleses mueren al volcar frente a Mauritania un cayuco con unas 300 personas rumbo a España, según las autoridades."
-      title_pt: "Pelo menos 50 migrantes senegaleses morrem quando um barco com cerca de 300 pessoas rumo à Espanha vira na costa da Mauritânia, dizem autoridades."
-      title_id: "Sedikitnya 50 migran Senegal tewas saat perahu berpenumpang sekitar 300 orang menuju Spanyol terbalik di lepas pantai Mauritania, kata pihak berwenang."
-      source: "ABC News (AP)"
-      url: "https://abcnews.com/International/wireStory/boat-carrying-migrants-capsizes-off-mauritania-50-dead-138559397"
-      cat: WORLD
-      good: false
-      visual: {type: map, country: "Mauritania", place_en: "Mauritanian coast", place_es: "costa de Mauritania",
-               place_pt: "costa da Mauritânia", place_id: "pesisir Mauritania", lat: 20.90, lon: -17.05, span: 12,
-               country2: "Senegal", place2_en: "Bargny", place2_es: "Bargny", place2_pt: "Bargny",
-               place2_id: "Bargny", lat2: 14.70, lon2: -17.23}
+      why_en: "The boat left Bargny, a fishing town near Dakar."
+      why_es: "La embarcación salió de Bargny, un pueblo pesquero cerca de Dakar."
+      why_pt: "O barco saiu de Bargny, cidade pesqueira perto de Dacar."
+      why_id: "Perahu itu berangkat dari Bargny, kota nelayan dekat Dakar."
+      visual: {type: number, number: "224", label_en: "lives lost", label_es: "vidas perdidas",
+               label_pt: "vidas perdidas", label_id: "korban jiwa"}
       photo: "wooden fishing boat"
       people: []
+    - title_en: "North Korea's Kim Jong Un makes the first state visit to China by a North Korean leader since 1982."
+      title_es: "Kim Jong Un realiza la primera visita de Estado de un líder norcoreano a China desde 1982."
+      title_pt: "Kim Jong Un faz a primeira visita de Estado de um líder norte-coreano à China desde 1982."
+      title_id: "Kim Jong Un melakukan kunjungan kenegaraan pertama pemimpin Korea Utara ke China sejak 1982."
+      source: "Al Jazeera"
+      url: "https://www.aljazeera.com/news/2026/12/2/n-koreas-kim-pledges-most-special-ties-with-china-in-talks-with-xi"
+      cat: POLITICS
+      good: false
+      visual: {type: map, country: "China", place_en: "Beijing", place_es: "Pekín", place_pt: "Pequim", place_id: "Beijing",
+               lat: 39.90, lon: 116.40, country2: "North Korea", place2_en: "Pyongyang", place2_es: "Pyongyang",
+               place2_pt: "Pyongyang", place2_id: "Pyongyang", lat2: 39.02, lon2: 125.75, span: 12}
+      photo: "Great Hall of the People"
+      people: ["Kim Jong Un"]
+    - title_en: "Nvidia boss Jensen Huang acknowledged AI chip smuggling into China, US congressman John Moolenaar says after hearings in Washington."
+      title_es: "El jefe de Nvidia, Jensen Huang, reconoció el contrabando de chips de IA a China, según el congresista estadounidense John Moolenaar."
+      title_pt: "O chefe da Nvidia, Jensen Huang, admitiu o contrabando de chips de IA para a China, diz o deputado americano John Moolenaar."
+      title_id: "Bos Nvidia Jensen Huang mengakui adanya penyelundupan cip AI ke China, kata anggota Kongres AS John Moolenaar."
+      source: "ABC News"
+      url: "https://www.abc.net.au/news/2026-12-03/nvidia-jensen-huang-china-risk-testimony-house-china-affair/107454714"
+      cat: TECH
+      good: false
+      visual: {type: number, number: "11", label_en: "hours of questioning", label_es: "horas de preguntas",
+               label_pt: "horas de perguntas", label_id: "jam pemeriksaan"}
+      photo: "computer chip"
+      people: ["Jensen Huang", "John Moolenaar"]
+    - title_en: "Venezuela's interim president Delcy Rodríguez announces pardons for people jailed over opposition-led protests."
+      title_es: "La presidenta interina de Venezuela, Delcy Rodríguez, anuncia indultos para los encarcelados por las protestas de la oposición."
+      title_pt: "A presidente interina da Venezuela, Delcy Rodríguez, anuncia indultos para presos por protestos da oposição."
+      title_id: "Presiden sementara Venezuela Delcy Rodríguez mengumumkan pengampunan bagi warga yang dipenjara karena ikut protes oposisi."
+      source: "Al Jazeera"
+      url: "https://www.aljazeera.com/news/2026/12/2/venezuelas-interim-president-announces-pardons-for-jailed-protesters"
+      cat: POLITICS
+      good: false
+      visual: {type: map, country: "Venezuela", place_en: "Caracas", place_es: "Caracas", place_pt: "Caracas", place_id: "Caracas",
+               lat: 10.48, lon: -66.90, span: 3}
+      photo: "Caracas city"
+      people: ["Delcy Rodríguez"]
 europe:
-  question_en: "Which of these affects you most?"
-  question_es: "¿Cuál de estas noticias te afecta más?"
-  question_pt: "Qual dessas notícias te afeta mais?"
-  question_id: "Berita mana yang paling memengaruhimu?"
+  question_en: "Which story do you want to know more about?"
+  question_es: "¿Sobre qué noticia quieres saber más?"
+  question_pt: "Sobre qual notícia você quer saber mais?"
+  question_id: "Berita mana yang ingin kamu ketahui lebih lanjut?"
   stories:
-    - title_en: "A Russian missile and drone attack kills six people in Ukraine and damages the British ambassador's residence in Kyiv."
-      title_es: "Un ataque ruso con misiles y drones mata a seis personas en Ucrania y daña la residencia del embajador británico en Kiev."
-      title_pt: "Um ataque russo com mísseis e drones mata seis pessoas na Ucrânia e danifica a residência do embaixador britânico em Kiev."
-      title_id: "Serangan rudal dan drone Rusia menewaskan enam orang di Ukraina dan merusak kediaman duta besar Inggris di Kyiv."
-      source: "KSL (AP)"
-      url: "https://www.ksl.com/article/51649047/uk-ambassador-residence-in-kyiv-damaged-as-russia-pounds-ukraine-with-drones-and-missiles"
+    - title_en: "Russian strikes kill at least 19 people across Ukraine, with a drone hitting the German embassy in central Kyiv."
+      title_es: "Los ataques rusos matan al menos a 19 personas en Ucrania y un dron alcanza la embajada alemana en el centro de Kiev."
+      title_pt: "Ataques russos matam pelo menos 19 pessoas na Ucrânia, e um drone atinge a embaixada alemã no centro de Kiev."
+      title_id: "Serangan Rusia menewaskan sedikitnya 19 orang di seluruh Ukraina, dan sebuah drone menghantam Kedutaan Jerman di pusat Kyiv."
+      source: "ABC News"
+      url: "https://www.abc.net.au/news/2026-12-03/multiple-killed-in-russian-strike-on-bus-station-in-ukraine/107454308"
       cat: CONFLICT
       good: false
-      why_en: "Britain summoned Russia's top diplomat in London; residence staff are safe."
-      why_es: "Reino Unido convocó al encargado de negocios ruso; el personal está a salvo."
-      why_pt: "O Reino Unido convocou o encarregado de negócios russo; a equipe está segura."
-      why_id: "Inggris memanggil diplomat utama Rusia di London; staf kediaman selamat."
-      visual: {type: map, country: "Ukraine", place_en: "Kyiv", place_es: "Kiev", place_pt: "Kiev",
-               place_id: "Kyiv", lat: 50.45, lon: 30.52, span: 6}
-      photo: "Kyiv cityscape"
+      why_en: "Zelenskyy calls the attacks deliberate terror and asks for more air defence."
+      why_es: "Zelenskyy califica los ataques de terror deliberado y pide más defensa antiaérea."
+      why_pt: "Zelenskyy chama os ataques de terror deliberado e pede mais defesa aérea."
+      why_id: "Zelenskyy menyebut serangan itu teror yang disengaja dan meminta tambahan pertahanan udara."
+      visual: {type: number, number: "19", label_en: "people killed", label_es: "personas muertas",
+               label_pt: "mortos", label_id: "orang tewas"}
+      photo: "National Opera of Ukraine"
       people: []
-    - title_en: "Estonia closes all five border crossings with Russia indefinitely, blaming Russian intelligence for sabotage on its defence industry."
-      title_es: "Estonia cierra indefinidamente sus cinco pasos fronterizos con Rusia y culpa a la inteligencia rusa de sabotajes contra su industria de defensa."
-      title_pt: "A Estônia fecha por tempo indeterminado suas cinco passagens de fronteira com a Rússia e culpa a inteligência russa por sabotagens na indústria de defesa."
-      title_id: "Estonia menutup kelima pos perbatasan dengan Rusia tanpa batas waktu, menuding intelijen Rusia menyabotase industri pertahanannya."
-      source: "The Boston Globe (AP)"
-      url: "https://www.bostonglobe.com/2026/12/01/world/estonia-closes-its-border-with-russia-after-officials-blame-moscow-sabotage-arson-plots/"
-      cat: POLITICS
+    - title_en: "The EU has spent about €10.3 billion on Russian Arctic LNG this year, ahead of a ban starting 1 January."
+      title_es: "La UE ha gastado unos 10,3 mil millones de euros en GNL ruso del Ártico este año, antes de una prohibición que empieza el 1 de enero."
+      title_pt: "A UE já gastou cerca de 10,3 bilhões de euros com GNL russo do Ártico neste ano, antes de uma proibição que começa em 1º de janeiro."
+      title_id: "Uni Eropa telah menghabiskan sekitar 10,3 miliar euro untuk LNG Arktik Rusia tahun ini, menjelang larangan yang berlaku 1 Januari."
+      source: "Euronews"
+      url: "https://www.euronews.com/2026/12/02/eus-russian-lng-bill-hits-10bn-as-import-ban-looms"
+      cat: ENERGY
       good: false
-      visual: {type: map, country: "Estonia", place_en: "Narva", place_es: "Narva", place_pt: "Narva",
-               place_id: "Narva", lat: 59.38, lon: 28.19, span: 6}
-      photo: "Narva river bridge"
+      visual: {type: number, number: "€10.3bn", label_en: "on Russian LNG", label_es: "en GNL ruso",
+               label_pt: "em GNL russo", label_id: "untuk LNG Rusia"}
+      photo: "LNG tanker"
       people: []
-    - title_en: "The European Commission says Cyprus is ready to join the Schengen area, which would then grow to 30 countries."
-      title_es: "La Comisión Europea afirma que Chipre está lista para entrar en el espacio Schengen, que pasaría a tener 30 países."
-      title_pt: "A Comissão Europeia diz que o Chipre está pronto para entrar no espaço Schengen, que passaria a ter 30 países."
-      title_id: "Komisi Eropa menyatakan Siprus siap bergabung dengan wilayah Schengen, yang akan bertambah menjadi 30 negara."
-      source: "European Commission"
-      url: "https://home-affairs.ec.europa.eu/news/commission-concludes-cyprus-ready-fully-integrate-schengen-area-2026-12-01_en"
-      cat: POLITICS
+    - title_en: "Lebanon extradites former Syrian general Bassam al-Hassan to France over the 2013 sarin attacks near Damascus."
+      title_es: "Líbano extradita a Francia al exgeneral sirio Bassam al-Hassan por los ataques con sarín de 2013 cerca de Damasco."
+      title_pt: "O Líbano extradita para a França o ex-general sírio Bassam al-Hassan pelos ataques com sarin de 2013 perto de Damasco."
+      title_id: "Lebanon mengekstradisi mantan jenderal Suriah Bassam al-Hassan ke Prancis terkait serangan sarin 2013 di dekat Damaskus."
+      source: "Al Jazeera"
+      url: "https://www.aljazeera.com/news/2026/12/2/lebanon-extradites-syrian-general-to-france-over-2013-chemical-attacks"
+      cat: JUSTICE
       good: false
-      why_en: "EU governments must still agree unanimously before border checks end."
-      why_es: "Los gobiernos de la UE aún deben aprobarlo por unanimidad."
-      why_pt: "Os governos da UE ainda precisam aprovar por unanimidade."
-      why_id: "Pemerintah negara UE masih harus menyetujuinya secara bulat."
-      visual: {type: number, number: "30", label_en: "Schengen countries", label_es: "países Schengen",
-               label_pt: "países Schengen", label_id: "negara Schengen"}
-      photo: "Nicosia old town"
+      why_en: "A French judge's warrant alleges complicity in crimes against humanity."
+      why_es: "La orden de un juez francés le atribuye complicidad en crímenes de lesa humanidad."
+      why_pt: "Mandado de um juiz francês aponta cumplicidade em crimes contra a humanidade."
+      why_id: "Surat perintah hakim Prancis menuduhnya terlibat kejahatan terhadap kemanusiaan."
+      visual: {type: map, country: "France", place_en: "Paris", place_es: "París", place_pt: "Paris", place_id: "Paris",
+               lat: 48.86, lon: 2.35, country2: "Lebanon", place2_en: "Beirut", place2_es: "Beirut",
+               place2_pt: "Beirute", place2_id: "Beirut", lat2: 33.89, lon2: 35.50, span: 25}
+      photo: "Charles de Gaulle Airport"
+      people: ["Bassam al-Hassan"]
+    - title_en: "UK counter-terrorism police arrest a man and a woman in Hertfordshire on suspicion of helping Iran's intelligence service."
+      title_es: "La policía antiterrorista británica detiene a un hombre y una mujer en Hertfordshire por presunta ayuda a los servicios de inteligencia de Irán."
+      title_pt: "A polícia antiterrorismo do Reino Unido prende um homem e uma mulher em Hertfordshire sob suspeita de ajudar a inteligência do Irã."
+      title_id: "Polisi antiterorisme Inggris menangkap seorang pria dan wanita di Hertfordshire atas dugaan membantu dinas intelijen Iran."
+      source: "Al Jazeera"
+      url: "https://www.aljazeera.com/news/2026/12/2/uk-police-arrest-two-on-suspicion-of-aiding-iranian-intelligence"
+      cat: JUSTICE
+      good: false
+      visual: {type: map, country: "United Kingdom", place_en: "Hertfordshire", place_es: "Hertfordshire", place_pt: "Hertfordshire",
+               place_id: "Hertfordshire", lat: 51.66, lon: -0.27, span: 3}
+      photo: "UK police car"
       people: []
-    - title_en: "French public sector workers strike over pay as turnout falls to 48,000 from 146,000 last month, the ministry says."
-      title_es: "Los funcionarios franceses hacen huelga por los salarios con una participación de 48.000 personas, frente a 146.000 el mes pasado, según Interior."
-      title_pt: "Servidores franceses fazem greve por salários com adesão de 48 mil pessoas, ante 146 mil no mês passado, diz o ministério."
-      title_id: "Pegawai publik Prancis mogok menuntut kenaikan gaji, dengan peserta turun ke 48.000 dari 146.000 bulan lalu, kata kementerian."
-      source: "Reuters (via WHTC)"
-      url: "https://whtc.com/2026/12/01/turnout-falls-at-largely-peaceful-public-sector-marches-across-france-2/"
+    - title_en: "Four people die in a flat fire in Sant Boi de Llobregat near Barcelona as regional police investigate the cause."
+      title_es: "Mueren cuatro personas en el incendio de un piso en Sant Boi de Llobregat, cerca de Barcelona, y los Mossos investigan la causa."
+      title_pt: "Quatro pessoas morrem em incêndio num apartamento em Sant Boi de Llobregat, perto de Barcelona, e a polícia investiga a causa."
+      title_id: "Empat orang tewas dalam kebakaran apartemen di Sant Boi de Llobregat dekat Barcelona, dan polisi menyelidiki penyebabnya."
+      source: "Euronews"
+      url: "https://www.euronews.com/2026/12/02/building-fire-in-barcelona-leaves-4-dead-as-police-investigate"
       cat: SOCIETY
       good: false
-      visual: {type: number, number: "48,000", label_en: "marchers", label_es: "manifestantes",
-               label_pt: "manifestantes", label_id: "demonstran"}
-      photo: "Place de la République Paris"
+      visual: {type: map, country: "Spain", place_en: "Sant Boi de Llobregat", place_es: "Sant Boi de Llobregat",
+               place_pt: "Sant Boi de Llobregat", place_id: "Sant Boi de Llobregat", lat: 41.34, lon: 2.04, span: 3}
+      photo: "fire engine"
       people: []
-    - title_en: "British actor Michael Caine, star of The Italian Job and the Batman trilogy, dies at home aged 93."
-      title_es: "Muere en su casa a los 93 años el actor británico Michael Caine, estrella de The Italian Job y la trilogía de Batman."
-      title_pt: "Morre em casa, aos 93 anos, o ator britânico Michael Caine, astro de The Italian Job e da trilogia Batman."
-      title_id: "Aktor Inggris Michael Caine, bintang The Italian Job dan trilogi Batman, meninggal di rumah pada usia 93 tahun."
-      source: "ABC News"
-      url: "https://www.abc.net.au/news/2026-12-02/michael-caine-actor-of-italian-job-and-batman-fame-dies/106879550"
-      cat: SOCIETY
-      good: false
-      visual: {type: icon}
-      photo: "film reel"
-      people: ["Michael Caine"]
