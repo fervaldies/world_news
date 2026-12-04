@@ -1,100 +1,115 @@
-date: 2026-11-27
+date: 2026-12-04
 day: Friday
 news:
-- title: México quer conversas com os EUA sobre uso do espaço aéreo pela SpaceX.
-  source: U.S. News & World Report
-  url: https://www.usnews.com/news/world/articles/2026-11-26/mexico-seeking-talks-with-us-on-spacex-airspace-use
+- title: Morre aos 93 anos o cirurgião francês e pioneiro do coração artificial Alain Carpentier
+  source: Hindustan Times
+  url: https://www.hindustantimes.com/world-news/french-surgeon-alain-carpentier-artificial-heart-pioneer-dies-at-93-101796193454115.html
   good: false
   trending: false
   why: ''
-  cat: TECH
+  cat: HEALTH
   visual:
-    type: map
-    country: Mexico
-    place: Mexico
-    lat: 23.6345
-    lon: -102.5528
-    span: 25
+    type: icon
   photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Space_Shuttle_Columbia_launching.jpg/1280px-Space_Shuttle_Columbia_launching.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: NASA · Public domain · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:Space_Shuttle_Columbia_launching.jpg
-    query: rocket launch pad
-- title: Nvidia interrompe envios para o Sul Global com o acirramento da concorrência em IA.
-  source: The daily Star
-  url: https://www.dailystar.co.uk/news/us-news/america-gone-war-china-over-37920404
+    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/Jarvik-7_artificial_heart_prototype.jpg/1280px-Jarvik-7_artificial_heart_prototype.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+    credit: Votpuske · CC BY 4.0 · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:Jarvik-7_artificial_heart_prototype.jpg
+    query: artificial heart
+- title: UE concorda em restringir drasticamente vistos de turismo para cidadãos russos
+  source: NewsBytes
+  url: https://www.newsbytesapp.com/news/world/eu-agrees-to-sharply-restrict-tourist-visas-for-russian-nationals/tldr
   good: false
   trending: false
-  why: Isso afeta o acesso global à tecnologia de computação avançada e a ferramentas de inteligência artificial.
-  cat: BUSINESS
+  why: Vistos de turismo restritos tornam as viagens à Europa mais difíceis para cidadãos russos.
+  cat: POLITICS
+  visual:
+    type: map
+    country: Belgium
+    place: Bruxelas
+    lat: 50.8503
+    lon: 4.3517
+    span: 12
+  photo:
+    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Karlsruhe_Palace_Flag_of_Europe_2025-05-09_01.jpg/1280px-Karlsruhe_Palace_Flag_of_Europe_2025-05-09_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+    credit: Entbert · CC BY 4.0 · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:Karlsruhe_Palace_Flag_of_Europe_2025-05-09_01.jpg
+    query: European Union flag
+- title: Singapura negociará tarifas dos EUA de boa-fé e protegerá seus interesses nacionais
+  source: The Star
+  url: https://www.thestar.com.my/aseanplus/aseanplus-news/2026/12/01/singapore-to-negotiate-us-tariffs-in-good-faith-but-will-not-compromise-national-interests-vivian
+  good: false
+  trending: false
+  why: ''
+  cat: ECONOMY
+  visual:
+    type: chart
+    chart: bars
+    unit: '%'
+    prefix: ''
+    decimals: 0
+    source: Straits Times/ANN
+    hedge: false
+    title_en: US share of global GDP
+    labels_en:
+    - Past
+    - Today
+    values:
+    - 40
+    - 26
+    title_pt: Participação dos EUA no PIB global
+    labels_pt:
+    - Passado
+    - Hoje
+    fallback:
+      type: map
+      country: Singapore
+      place: Singapura
+      lat: 1.3521
+      lon: 103.8198
+      span: 3
+  photo:
+    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Skyline_of_the_Central_Business_District_with_the_Old_Parliament_House_in_Singapore.jpg/1280px-Skyline_of_the_Central_Business_District_with_the_Old_Parliament_House_in_Singapore.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+    credit: Basile Morin · CC BY-SA 4.0 · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:Skyline_of_the_Central_Business_District_with_the_Old_Parliament_House_in_Singapore.jpg
+    query: Singapore skyline
+  chart_check:
+    result: ok
+    template: bars
+- title: Deputados republicanos instam Marco Rubio a bloquear favorito da ONU devido a histórico sobre aborto
+  source: Breitbart News Network
+  url: https://www.breitbart.com/politics/2026/11/24/house-republicans-urge-marco-rubio-to-block-u-n-secretary-general-frontrunner-over-abortion-record/
+  good: false
+  trending: false
+  why: ''
+  cat: POLITICS
   visual:
     type: map
     country: United States of America
-    place: Global South
-    lat: 0.0
-    lon: 0.0
-    span: 90
-  photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/Servers_in_a_Rack.jpg/1280px-Servers_in_a_Rack.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: Abigor · CC BY-SA 3.0 · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:Servers_in_a_Rack.jpg
-    query: computer server rack
-  chart_check:
-    result: 'not used: 0 isn''t in the article'
-- title: Merz, da Alemanha, defende ajuda à Ucrânia e alerta sobre crescente ameaça russa.
-  source: U.S. News & World Report
-  url: https://www.usnews.com/news/world/articles/2026-11-25/germanys-merz-defends-aid-for-ukraine-says-russia-poses-growing-threat-to-europe
-  good: false
-  trending: false
-  why: ''
-  cat: CONFLICT
-  visual:
-    type: map
-    country: Germany
-    place: Germany
-    lat: 51.1657
-    lon: 10.4515
+    place: Washington D.C.
+    lat: 38.8951
+    lon: -77.0364
     span: 12
   photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Bundestag_Deutschland_Reichstagsgeb%C3%A4ude_Berlin_Panorama.jpg/1280px-Bundestag_Deutschland_Reichstagsgeb%C3%A4ude_Berlin_Panorama.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: Norbert Nagel · CC BY-SA 3.0 · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:Bundestag_Deutschland_Reichstagsgeb%C3%A4ude_Berlin_Panorama.jpg
-    query: Bundestag building
-- title: Meta e Ray-Ban enfrentam ação judicial na Alemanha por privacidade de óculos inteligentes.
-  source: Hindustan Times
-  url: https://www.hindustantimes.com/world-news/rayban-meta-face-legal-action-in-germany-over-data-privacy-risks-linked-to-ai-powered-smart-glasses-101795538262813.html
-  good: false
-  trending: false
-  why: ''
-  cat: JUSTICE
-  visual:
-    type: map
-    country: Germany
-    place: Germany
-    lat: 51.1657
-    lon: 10.4515
-    span: 12
-  photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/COP30_-_Smart_Glasses_01.jpg/1280px-COP30_-_Smart_Glasses_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: Xuthoria · CC BY-SA 4.0 · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:COP30_-_Smart_Glasses_01.jpg
-    query: smart glasses
-- title: Quatro caçadores de patos são resgatados com vida após barco afundar na baía de Saginaw.
-  source: M Live Michigan
-  url: https://www.mlive.com/news/saginaw-bay-city/2026/11/four-duck-hunters-rescued-after-boat-sinks-in-saginaw-bay.html
+    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/US_Capitol_dome_Jan_2006.jpg/1280px-US_Capitol_dome_Jan_2006.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+    credit: Diliff · CC BY 2.5 · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:US_Capitol_dome_Jan_2006.jpg
+    query: US Capitol building
+- title: Crocodilo real é resgatado do rio Yealm após chuvas fortes
+  source: Devon Live
+  url: https://www.devonlive.com/news/devon-news/crocodile-rescued-river-yealm-after-11265130
   good: true
   trending: false
   why: ''
   cat: GOOD NEWS
   visual:
     type: map
-    country: United States of America
-    place: Saginaw Bay
-    lat: 43.8584
-    lon: -83.6935
+    country: United Kingdom
+    place: River Yealm
+    lat: 50.35
+    lon: -4.03
     span: 3
   photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/Moscow%2C_rescue_boat_26%2C_Mar_2026_03.jpg/1280px-Moscow%2C_rescue_boat_26%2C_Mar_2026_03.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: Retired electrician · CC0 · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:Moscow,_rescue_boat_26,_Mar_2026_03.jpg
-    query: rescue boat
+    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Flooded_Albizia_Saman_%28rain_tree%29_in_the_Mekong.jpg/1280px-Flooded_Albizia_Saman_%28rain_tree%29_in_the_Mekong.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+    credit: Basile Morin · CC BY-SA 4.0 · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:Flooded_Albizia_Saman_(rain_tree)_in_the_Mekong.jpg
+    query: river in rain
