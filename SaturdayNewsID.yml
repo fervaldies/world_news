@@ -1,139 +1,95 @@
-date: 2026-11-28
+date: 2026-12-05
 day: Saturday
 news:
-- title: PM Carney Dukung Jalan Raya Mackenzie Valley untuk Hubungkan dan Transformasi Wilayah Utara Kanada
-  source: The Expositor
-  url: https://www.brantfordexpositor.ca/press-releases/pr-newswire/prime-minister-carney-lists-the-mackenzie-valley-highway-as-a-project-of-national-interest-to-connect-and-transform-canadas-north/
+- title: India Berpotensi Mulai Gunakan Uang Kertas Plastik Tahun Depan, Ungkap Kepala Bank Sentral
+  source: Hindustan Times
+  url: https://www.hindustantimes.com/india-news/india-may-get-polymer-plastic-currency-notes-from-next-financial-year-says-rbi-governor-sanjay-malhotra-101796402608103.html
   good: false
   trending: false
-  why: Pembangunan jalan tol baru menghubungkan komunitas terpencil di utara dan mengubah transportasi regional.
-  cat: POLITICS
+  why: Uang kertas plastik bertahan lebih lama dan jauh lebih sulit dipalsukan.
+  cat: ECONOMY
   visual:
     type: map
-    country: Canada
-    place: Mackenzie Valley
-    lat: 65.0
-    lon: -125.0
+    country: India
+    place: New Delhi
+    lat: 28.6139
+    lon: 77.209
     span: 25
   photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Snowy_Mountains_Highway%2C_Kiandra.JPG/1280px-Snowy_Mountains_Highway%2C_Kiandra.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: MDRX · CC BY-SA 4.0 · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:Snowy_Mountains_Highway,_Kiandra.JPG
-    query: snowy mountain highway
-- title: India Bisa Jadi Pusat Manufaktur Kapal Selam untuk Asia Tenggara, Kata CEO TKMS
-  source: The Economic Times
-  url: https://economictimes.indiatimes.com/news/defence/india-could-become-submarine-manufacturing-hub-for-southeast-asia-tkms-ceo/articleshow/136222026.cms
+    url: https://live.staticflickr.com/6219/6300732259_0537155475_b.jpg
+    credit: Glen Bledsoe · CC BY 2.0 · Flickr
+    page: https://www.flickr.com/photos/22501424@N00/6300732259
+    query: colorful paper currency
+- title: Pejabat AS Sebut China Lancarkan Serangan Siber Bertenaga AI terhadap CIA dan FBI
+  source: Times Now
+  url: https://www.timesnownews.com/world/china-behind-artrex-ai-powered-cyberattacks-on-cia-and-fbi-systems-us-officials-say-article-156614791
+  good: false
+  trending: false
+  why: Serangan siber AI asing dapat membahayakan infrastruktur penting dan data pribadi.
+  cat: TECH
+  visual:
+    type: map
+    country: United States of America
+    place: Washington, D.C.
+    lat: 38.8951
+    lon: -77.0364
+    span: 12
+  photo:
+    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Network_cables_in_server_room.jpg/1280px-Network_cables_in_server_room.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+    credit: ProjectManhattan · CC BY-SA 3.0 · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:Network_cables_in_server_room.jpg
+    query: server room cables
+- title: Dalam Uji Coba Bersejarah, China Tembakkan Senjata Luar Angkasa ke Arah Rudal yang Diluncurkan dari Bumi
+  source: Times Now
+  url: https://www.timesnownews.com/world/china-fired-a-satellite-weapon-at-an-earth-launched-missile-in-landmark-space-test-article-156614626
   good: false
   trending: false
   why: ''
-  cat: BUSINESS
+  cat: SCIENCE
   visual:
-    type: chart
-    chart: bignum
-    unit: ''
-    prefix: $
-    decimals: 1
-    source: TOI
-    hedge: true
-    title_en: Submarine deal value
-    value: 9
-    label_en: billion
-    change_unit: billion
-    previous: 8
-    title_id: Nilai kesepakatan kapal selam
-    label_id: miliar
-    fallback:
-      type: map
-      country: India
-      place: India
-      lat: 20.5937
-      lon: 78.9629
-      span: 25
+    type: icon
   photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/US_Navy_030814-N-0000X-001_USS_Ohio_%28SSGN_726%29_is_in_dry_dock_undergoing_a_conversion_from_a_Ballistic_Missile_Submarine_%28SSBN%29_to_a_Guided_Missile_Submarine_%28SSGN%29_designation.jpg/1280px-thumbnail.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: U.S. Navy photo · Public domain · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:US_Navy_030814-N-0000X-001_USS_Ohio_(SSGN_726)_is_in_dry_dock_undergoing_a_conversion_from_a_Ballistic_Missile_Submarine_(SSBN)_to_a_Guided_Missile_Submarine_(SSGN)_designation.jpg
-    query: submarine shipyard dock
+    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/North_America_from_low_orbiting_satellite_Suomi_NPP.jpg/1280px-North_America_from_low_orbiting_satellite_Suomi_NPP.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+    credit: NASA/NOAA/GSFC/Suomi NPP/VIIRS/Norman Kuring · Public domain · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:North_America_from_low_orbiting_satellite_Suomi_NPP.jpg
+    query: satellite in orbit
   chart_check:
-    result: ok
-    template: bignum
-- title: Drone China Bentuk Ulang Kekuatan Militer di Seluruh Asia
-  source: Deccan Herald
-  url: https://www.deccanherald.com/opinion/chinas-drones-are-reshaping-asias-militaries-4233373
+    result: 'not used: 1200 isn''t in the article'
+- title: Trump Tidak Mengharapkan Putin Hadir di KTT G20 Florida, tetapi Rusia Akan Kirim Pejabat Tinggi
+  source: The Hindu
+  url: https://www.thehindu.com/news/international/trump-doesnt-expect-putin-at-florida-g20-summit-russia-to-send-top-official/article71778694.ece
+  good: false
+  trending: false
+  why: ''
+  cat: POLITICS
+  visual:
+    type: map
+    country: United States of America
+    place: Florida
+    lat: 27.6648
+    lon: -81.5158
+    span: 12
+  photo:
+    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/Relaxing_atmosphere_in_a_resort_with_palm_trees_and_balconies.jpg/1280px-Relaxing_atmosphere_in_a_resort_with_palm_trees_and_balconies.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+    credit: Shixart1985 · CC BY 2.0 · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:Relaxing_atmosphere_in_a_resort_with_palm_trees_and_balconies.jpg
+    query: resort hotel palm trees
+- title: Inggris dan Prancis Tuduh Rusia Capai Titik Terendah Baru Lewat Transkrip Palsu
+  source: ABC (Australian Broadcasting Corporation)
+  url: https://www.abc.net.au/news/2026-12-05/uk-and-france-accuse-russia-over-fake-transcript/107465078
   good: false
   trending: false
   why: ''
   cat: CONFLICT
   visual:
     type: map
-    country: China
-    place: China
-    lat: 35.8617
-    lon: 104.1954
+    country: United Kingdom
+    place: London
+    lat: 51.5074
+    lon: -0.1278
     span: 25
   photo:
-    url: https://upload.wikimedia.org/wikipedia/commons/a/a3/F7F-2D_Tigercat_of_VU-6_in_flight_with_KD2R_drone_in_1953.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled
-    credit: USN · Public domain · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:F7F-2D_Tigercat_of_VU-6_in_flight_with_KD2R_drone_in_1953.jpg
-    query: military drone flight
-- title: Chip AI Nvidia yang Dilarang Muncul di Pusat Data Shanghai yang Terkait dengan Alice Huang
-  source: Times Now
-  url: https://www.timesnownews.com/world/us/us-news/nvidia-blackwell-chips-shanghai-data-center-alice-huang-jensen-huang-article-156576902
-  good: false
-  trending: false
-  why: ''
-  cat: TECH
-  visual:
-    type: chart
-    chart: bars
-    unit: million yuan
-    prefix: ''
-    decimals: 1
-    source: Bloomberg
-    hedge: false
-    title_en: Loan amounts for Shanghai firms
-    labels_en:
-    - Shanghai Shuoyao
-    - Shanghai Kezhan
-    - Shanghai Longjie
-    values:
-    - 96
-    - 90
-    - 200
-    title_id: Jumlah pinjaman untuk perusahaan Shanghai
-    labels_id:
-    - Shanghai Shuoyao
-    - Shanghai Kezhan
-    - Shanghai Longjie
-    unit_id: juta yuan
-    fallback:
-      type: map
-      country: China
-      place: Shanghai
-      lat: 31.2304
-      lon: 121.4737
-      span: 12
-  photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Network_switches_arranged_in_a_server_rack_with_visible_LED_lights_indicating_connection_status_and_power_levels.jpg/1280px-Network_switches_arranged_in_a_server_rack_with_visible_LED_lights_indicating_connection_status_and_power_levels.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: Shixart1985 · CC BY 2.0 · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:Network_switches_arranged_in_a_server_rack_with_visible_LED_lights_indicating_connection_status_and_power_levels.jpg
-    query: server rack lights
-  chart_check:
-    result: ok
-    template: bars
-- title: Juara Bertahan India Kalahkan Malaysia 6-0 di Women's Asian Champions Trophy
-  source: Lokmat Times
-  url: https://www.lokmattimes.com/other-sports/womens-asian-champions-trophy-defending-champions-india-outclass-malaysia-6-2-to-set-up-final-with-china-a001-w02/
-  good: false
-  trending: false
-  why: ''
-  cat: SPORT
-  visual:
-    type: icon
-  photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Katie_Bam_USA_2.jpg/1280px-Katie_Bam_USA_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: Ady Kerry / STX · CC BY-SA 4.0 · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:Katie_Bam_USA_2.jpg
-    query: field hockey stick
-  chart_check:
-    result: 'not used: 16.7 isn''t in the article; 83.3 isn''t in the article; a quoted sentence isn''t in the article'
+    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Government_Buildings%2C_Dublin%2C_Ireland.jpg/1280px-Government_Buildings%2C_Dublin%2C_Ireland.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+    credit: David Kernan · CC BY-SA 4.0 · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:Government_Buildings,_Dublin,_Ireland.jpg
+    query: government building facade
