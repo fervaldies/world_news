@@ -1,108 +1,114 @@
-date: 2026-11-29
+date: 2026-12-06
 day: Sunday
 news:
-- title: Un ataque aéreo israelí mata a dos miembros del personal de Médicos Sin Fronteras en una clínica de Gaza.
-  source: NDTV.com
-  url: https://www.ndtv.com/who-said-what/israeli-airstrike-kills-2-doctors-without-borders-staff-in-gaza-clinic-12389236
+- title: Un socio clave de Nvidia en Asia pertenece en parte a China y está vinculado a su ejército.
+  source: Moneycontrol
+  url: https://www.moneycontrol.com/world/nvidia-s-core-strategic-partner-in-asia-is-part-owned-by-china-has-military-links-report-article-14096513.html
   good: false
   trending: false
-  why: ''
-  cat: CONFLICT
+  why: Afecta a las cadenas de suministro globales y a los riesgos para la seguridad nacional.
+  cat: TECH
+  visual:
+    type: icon
+  photo:
+    url: https://live.staticflickr.com/65535/54242153915_be7810c9be_b.jpg
+    credit: EU-Ukraine cooperation · CC BY-SA 2.0 · Flickr
+    page: https://www.flickr.com/photos/149400054@N04/54242153915
+    query: microchip factory
+- title: Singapur negociará los aranceles de EE. UU. de forma justa mientras protege sus intereses nacionales.
+  source: The Star
+  url: https://www.thestar.com.my/aseanplus/aseanplus-news/2026/12/01/singapore-to-negotiate-us-tariffs-in-good-faith-but-will-not-compromise-national-interests-vivian
+  good: false
+  trending: false
+  why: Podría repercutir en los precios locales y en la seguridad laboral a través del comercio.
+  cat: ECONOMY
   visual:
     type: map
-    country: Palestine
-    place: Gaza
-    lat: 31.5
-    lon: 34.47
-    span: 12
+    country: Singapore
+    place: Singapur
+    lat: 1.3521
+    lon: 103.8198
+    span: 3
   photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Palo_Alto_Medical_Clinic%2C_300_Homer_Ave.%2C_Palo_Alto%2C_CA_5-27-2012_4-21-09_PM.JPG/1280px-Palo_Alto_Medical_Clinic%2C_300_Homer_Ave.%2C_Palo_Alto%2C_CA_5-27-2012_4-21-09_PM.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: Sanfranman59 · CC BY-SA 3.0 · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:Palo_Alto_Medical_Clinic,_300_Homer_Ave.,_Palo_Alto,_CA_5-27-2012_4-21-09_PM.JPG
-    query: medical clinic building
-- title: Los ataques de sabotaje rusos en toda Europa han aumentado un 16 por ciento, según datos de inteligencia.
-  source: U.S. News & World Report
-  url: https://www.usnews.com/news/world/articles/2026-11-27/russian-sabotage-attacks-in-europe-up-16-iiss-says
+    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Krasnoyarsk_river_cargo_port_2020-08.jpg/1280px-Krasnoyarsk_river_cargo_port_2020-08.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+    credit: Svetlov Artem · CC0 · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:Krasnoyarsk_river_cargo_port_2020-08.jpg
+    query: cargo port shipping
+  chart_check:
+    result: 'not used: a size comparison needs 2–4 amounts'
+- title: Una agencia elaboró una lista de lectura de 68 páginas que presenta a Donald Trump como un dictador.
+  source: Breitbart News Network
+  url: https://www.breitbart.com/politics/2026/11/30/usaid-files-agency-produced-a-68-page-authoritarianism-reading-list-depicting-trump-as-a-dictator/
   good: false
   trending: false
   why: ''
-  cat: CONFLICT
+  cat: POLITICS
   visual:
-    type: chart
-    chart: bignum
-    unit: '%'
-    prefix: ''
-    decimals: 0
-    source: IISS
-    hedge: false
-    title_en: Russian sabotage incidents in Europe
-    value: 16
-    label_en: Russian sabotage incidents
-    change_unit: '%'
-    change: 16
-    title_es: Incidentes de sabotaje ruso en Europa
-    label_es: Incidentes de sabotaje ruso
-    fallback:
-      type: number
-      number: '16'
-      label: porcentaje de aumento
-  chart_check:
-    result: ok
-    template: bignum
-- title: El político alemán Merz defiende la ayuda a Ucrania y advierte que Rusia representa una amenaza creciente para Europa.
-  source: U.S. News & World Report
-  url: https://www.usnews.com/news/world/articles/2026-11-25/germanys-merz-defends-aid-for-ukraine-says-russia-poses-growing-threat-to-europe
+    type: number
+    number: '68'
+    label: lista de lectura de páginas
+  photo:
+    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Compare_ring_and_ringless_binders.jpg/1280px-Compare_ring_and_ringless_binders.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+    credit: Jacek · CC BY-SA 4.0 · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:Compare_ring_and_ringless_binders.jpg
+    query: document binder
+- title: Los republicanos de la Cámara de Representantes quieren que Marco Rubio bloquee a un favorito para liderar la ONU por su historial sobre el aborto.
+  source: Breitbart News Network
+  url: https://www.breitbart.com/politics/2026/11/24/house-republicans-urge-marco-rubio-to-block-u-n-secretary-general-frontrunner-over-abortion-record/
   good: false
   trending: false
   why: ''
   cat: POLITICS
   visual:
     type: map
-    country: Germany
-    place: Alemania
-    lat: 51.1657
-    lon: 10.4515
-    span: 25
-  photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Bundestag_Deutschland_Reichstagsgeb%C3%A4ude_Berlin_Panorama.jpg/1280px-Bundestag_Deutschland_Reichstagsgeb%C3%A4ude_Berlin_Panorama.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: Norbert Nagel · CC BY-SA 3.0 · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:Bundestag_Deutschland_Reichstagsgeb%C3%A4ude_Berlin_Panorama.jpg
-    query: Bundestag building
-- title: Una tragedia con una patera de migrantes frente a las islas Canarias deja al menos ocho muertos.
-  source: Times Now
-  url: https://www.timesnownews.com/world/us/us-news/migrant-boat-tragedy-spain-canary-islands-death-toll-updates-article-156577595
-  good: false
-  trending: false
-  why: Las tragedias fronterizas amenazan la seguridad regional y perturban las políticas migratorias humanitarias.
-  cat: SOCIETY
-  visual:
-    type: map
-    country: Spain
-    place: Islas Canarias
-    lat: 28.2916
-    lon: -16.2902
-    span: 12
-  photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Pompano_ocean_rescue_%281237883234%29.jpg/1280px-Pompano_ocean_rescue_%281237883234%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: joiseyshowaa from Freehold, NJ, USA · CC BY-SA 2.0 · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:Pompano_ocean_rescue_(1237883234).jpg
-    query: ocean rescue boat
-- title: Inglaterra se enfrenta a Nueva Zelanda en el Campeonato de las Naciones en Twickenham.
-  source: Sky Sports
-  url: https://www.skysports.com/rugby-union/live-blog/13617317/england-vs-new-zealand-live-nations-championship-updates-latest-scores-team-news-commentary-from-allianz-stadium-twickenham
-  good: false
-  trending: true
-  why: Los grandes eventos deportivos internacionales afectan al transporte y a las economías comerciales locales.
-  cat: SPORT
-  visual:
-    type: map
-    country: United Kingdom
-    place: Twickenham
-    lat: 51.446
-    lon: -0.342
+    country: United States of America
+    place: Washington
+    lat: 38.8951
+    lon: -77.0364
     span: 3
   photo:
-    url: https://upload.wikimedia.org/wikipedia/commons/6/65/Rugby_pitch_behind_the_Arthur_Miller_Stadium_%28geograph_6448357%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled
-    credit: Stephen Craven · CC BY-SA 2.0 · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:Rugby_pitch_behind_the_Arthur_Miller_Stadium_(geograph_6448357).jpg
-    query: rugby stadium pitch
+    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/Capitol_Building_Full_View.jpg/1280px-Capitol_Building_Full_View.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+    credit: Noclip · Public domain · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:Capitol_Building_Full_View.jpg
+    query: capitol building
+  chart_check:
+    result: 'not used: 10 isn''t in the article'
+- title: La OCDE advierte que un desplome del mercado de la IA y una guerra con Irán podrían asestar un doble golpe a la economía global.
+  source: Times of India
+  url: https://timesofindia.indiatimes.com/business/international-business/ai-bubble-meets-iran-war-oecd-warns-of-double-blow-to-global-economy/articleshow/136454141.cms
+  good: false
+  trending: false
+  why: ''
+  cat: ECONOMY
+  visual:
+    type: chart
+    chart: bars
+    unit: '%'
+    prefix: ''
+    decimals: 1
+    source: OECD
+    hedge: false
+    title_en: Global economic growth forecasts
+    labels_en:
+    - September
+    - '2026'
+    - '2027'
+    values:
+    - 2.9
+    - 3.2
+    - 3.3
+    title_es: Previsiones de crecimiento económico mundial
+    labels_es:
+    - Septiembre
+    - '2026'
+    - '2027'
+    fallback:
+      type: icon
+  photo:
+    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Stock_market_charts_illustration.jpg/1280px-Stock_market_charts_illustration.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+    credit: Unknown author Unknown author · CC0 · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:Stock_market_charts_illustration.jpg
+    query: stock market chart
+  chart_check:
+    result: ok
+    template: bars
