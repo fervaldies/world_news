@@ -659,6 +659,12 @@ def run_bot():
                     say("✅ Breaking check done — no big new stories right now.")
             except Exception as e:
                 log(f"Breaking check failed ({type(e).__name__})")
+            try:                                                  # item 6: Instagram trends (+ Sunday story ideas)
+                DESK.TRENDS.A, DESK.TRENDS.D = sys.modules[__name__], DESK
+                if DESK.TRENDS.tick(st):
+                    listen_until = time.time() + 60 * LISTEN_MIN
+            except Exception as e:
+                log(f"Trend check failed ({type(e).__name__})")
             save_state(st)
         waiting = time.time() < listen_until and time.time() - start < 60 * MAX_JOB_MIN
         ups = updates(st, 25 if waiting else 0)

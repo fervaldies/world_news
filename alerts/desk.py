@@ -28,6 +28,7 @@ import desk_more as MORE                       # stage 4: Your take + Comments
 import desk_auto as AUTO                       # change 4: ⚡ Auto Post All
 import desk_trials as TRIALS                   # change 3: 🧪 Trials makes trial videos
 import desk_chart as CHART                     # stage 39: 📈 Create chart
+import desk_trends as TRENDS                   # item 6: 📈 Instagram trends + 🎬 story ideas
 
 A = None                                          # alerts module (set by alerts.py)
 # stage 67: a smaller menu — short labels, three per row (4 rows instead of 7). SHORT maps them to the old names.
@@ -389,6 +390,7 @@ def route(st, kind, data, obj):
     AUTO.A, AUTO.D = A, sys.modules[__name__]
     TRIALS.A, TRIALS.D = A, sys.modules[__name__]
     CHART.A, CHART.D = A, sys.modules[__name__]
+    TRENDS.A, TRENDS.D = A, sys.modules[__name__]
     msg = (obj.get("message") or {}) if kind == "tap" else {}
     if kind == "text":
         t = data.strip()
@@ -408,6 +410,8 @@ def route(st, kind, data, obj):
             st.pop("desk", None)
             menu("✖ Cancelled.")
             return None
+        if t.lower() in TRENDS.TEXT_CMDS:                         # item 6: /trends, /ideas
+            return TRENDS.command(st, TRENDS.TEXT_CMDS[t.lower()])
         if t in MORE.MENU_TEXTS:                                  # stage 4: Your take, Comments
             return MORE.begin(st, MORE.MENU_TEXTS[t])
         f0 = flow(st)
@@ -442,6 +446,8 @@ def route(st, kind, data, obj):
         return AUTO.count_tap(st, parts, msg)
     if parts[0] == "au" and len(parts) in (2, 3) and parts[1] in AUTO.KINDS:   # ⚡ Auto Post All (au:kind:c = Claude)
         return AUTO.start(st, parts[1], msg, "claude" if parts[2:] == ["c"] else "gemini")
+    if parts[0] == "tx" and len(parts) == 3:                     # item 6: 📚 explainer from a trend alert
+        return TRENDS.explainer_tap(st, parts, msg)
     if parts[0] == "cx" and len(parts) == 2:                     # 📈 Create chart: toggles / rewrite
         return CHART.tap(st, parts, msg)
     if parts[0] == "dl" and len(parts) == 4:                     # 🗑 delete an auto post
