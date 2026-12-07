@@ -1,111 +1,98 @@
-date: 2026-11-30
+date: 2026-12-07
 day: Monday
 news:
-- title: Paus Leo Akhiri Tur Besar di Amerika Selatan dengan Sambutan Massa Terakhir yang Masif
-  source: U.S. News & World Report
-  url: https://www.usnews.com/news/world/articles/2026-11-16/pope-leo-ends-south-america-tour-that-drew-millions-with-one-final-vast-crowd
+- title: Lebih dari 800 migran menyeberang dengan perahu kecil untuk mencapai Inggris dalam satu hari
+  source: ITV News
+  url: https://www.itv.com/news/2026-12-06/more-than-800-migrants-arrive-in-uk-after-small-boat-crossing-in-one-day
+  good: false
+  trending: false
+  why: Membebani layanan publik lokal dan sumber daya pemrosesan imigrasi.
+  cat: SOCIETY
+  visual:
+    type: map
+    country: United Kingdom
+    place: Selat Inggris
+    lat: 50.824
+    lon: 1.316
+    span: 3
+  photo:
+    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Soccorso_migranti_sul_gommone_-_Per_undas_ad_hospitem.jpg/1280px-Soccorso_migranti_sul_gommone_-_Per_undas_ad_hospitem.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+    credit: Lcrimi · CC BY-SA 4.0 · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:Soccorso_migranti_sul_gommone_-_Per_undas_ad_hospitem.jpg
+    query: rubber dinghy at sea
+- title: Kandidat wali kota Guatemala Cristhian Quinonez tewas ditembak
+  source: Hindustan Times
+  url: https://www.hindustantimes.com/world-news/guatemalan-mayoral-candidate-cristhian-quinonez-shot-dead-101796535476570.html
   good: false
   trending: false
   why: ''
-  cat: SOCIETY
+  cat: CONFLICT
   visual:
-    type: icon
+    type: map
+    country: Guatemala
+    place: Guatemala
+    lat: 15.7835
+    lon: -90.2308
+    span: 25
   photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/South_American_flag_v2.png/1280px-South_American_flag_v2.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: Juanchocarbonero · CC BY-SA 4.0 · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:South_American_flag_v2.png
-    query: South America flag
-- title: Prancis, Inggris, dan Enam Negara Lain Desak Otoritas Palestina Gelar Pemilu Awal 2027
-  source: Lokmat Times
-  url: https://www.lokmattimes.com/international/france-uk-and-six-other-nations-urge-palestinian-authority-to-hold-elections-in-first-quarter-of-2027-a001-w01/
+    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Flag_of_Guatemala_%2816-9%29.png/1280px-Flag_of_Guatemala_%2816-9%29.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+    credit: Cloudcounter · CC0 · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:Flag_of_Guatemala_(16-9).png
+    query: Guatemalan flag
+- title: Kepala PBB memperingatkan kelumpuhan dewan keamanan bahayakan dunia
+  source: The Morning Star
+  url: https://morningstaronline.co.uk/article/guterres-warns-failures-due-un-security-council-paralysis
   good: false
   trending: false
   why: ''
   cat: WORLD
   visual:
     type: map
-    country: Palestine
-    place: Palestina
-    lat: 31.9522
-    lon: 35.2332
-    span: 25
-  photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Ballot_box_of_czech_legislative_election_2010_in_T%C5%99eb%C3%AD%C4%8D%2C_T%C5%99eb%C3%AD%C4%8D_District.jpg/1280px-Ballot_box_of_czech_legislative_election_2010_in_T%C5%99eb%C3%AD%C4%8D%2C_T%C5%99eb%C3%AD%C4%8D_District.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: Jiří Sedláček - Frettie · CC BY-SA 3.0 · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:Ballot_box_of_czech_legislative_election_2010_in_T%C5%99eb%C3%AD%C4%8D,_T%C5%99eb%C3%AD%C4%8D_District.jpg
-    query: election ballot box
-- title: Pusat Konservasi Ohio Sambut Kelahiran Dua Anak Badak Langka, Tonggak Sejarah Penting bagi Spesies
-  source: Times of India
-  url: https://timesofindia.indiatimes.com/science/wildlife/two-southern-white-rhino-calves-born-two-days-apart-at-an-ohio-conservation-center-include-the-first-sixth-generation-calf-of-the-species-born-outside-africa-a-milestone-in-an-ongoing-breeding-program/articleshow/136223978.cms
-  good: false
-  trending: false
-  why: ''
-  cat: SCIENCE
-  visual:
-    type: chart
-    chart: bignum
-    unit: ''
-    prefix: ''
-    decimals: 0
-    source: Columbus Zoo
-    hedge: false
-    title_en: Rhino calf's birth order
-    value: 19
-    label_en: Bernard's offspring
-    change_unit: ''
-    previous: 18
-    change: 1
-    period_prev: November 12
-    title_id: Urutan kelahiran anak badak
-    label_id: Keturunan Bernard
-    period_prev_id: 12 November
-    fallback:
-      type: map
-      country: United States of America
-      place: Ohio
-      lat: 40.4173
-      lon: -82.9071
-      span: 12
-  photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Adult_Indian_Rhinoceros_with_Calf_at_Pobitora_Wildlife_Sanctuary%2C_India.jpg/1280px-Adult_Indian_Rhinoceros_with_Calf_at_Pobitora_Wildlife_Sanctuary%2C_India.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: Rohit Sharma · CC BY-SA 4.0 · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:Adult_Indian_Rhinoceros_with_Calf_at_Pobitora_Wildlife_Sanctuary,_India.jpg
-    query: rhinoceros calf
-  chart_check:
-    result: ok
-    template: bignum
-- title: Politisi Republik DPR Minta Marco Rubio Blokir Kandidat Pemimpin Puncak PBB Terkait Pandangan Aborsi
-  source: Breitbart News Network
-  url: https://www.breitbart.com/politics/2026/11/24/house-republicans-urge-marco-rubio-to-block-u-n-secretary-general-frontrunner-over-abortion-record/
-  good: false
-  trending: false
-  why: Hal tersebut memengaruhi diplomasi global dan keputusan pendanaan internasional.
-  cat: POLITICS
-  visual:
-    type: icon
+    country: United States of America
+    place: Markas Besar Perserikatan Bangsa-Bangsa
+    lat: 40.7499
+    lon: -73.9683
+    span: 3
   photo:
     url: https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/Headquarters_of_the_United_Nations%2C_New_York_City%2C_20231001_1103_1006.jpg/1280px-Headquarters_of_the_United_Nations%2C_New_York_City%2C_20231001_1103_1006.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
     credit: Jakub Hałun · CC BY 4.0 · Wikimedia Commons
     page: https://commons.wikimedia.org/wiki/File:Headquarters_of_the_United_Nations,_New_York_City,_20231001_1103_1006.jpg
     query: United Nations building
-  chart_check:
-    result: 'not used: 10 isn''t in the article; 2 isn''t in the article'
-- title: Kongres Kritik Hubungan AS dengan Pakistan dan Pertanyakan Kebijakan Ekonomi PM Modi
-  source: Lokmat Times
-  url: https://www.lokmattimes.com/politics/congress-slams-us-over-pakistan-ties-questions-pm-modis-economic-policies-a001-w01/
+- title: Telangana siaga tinggi di berbagai distrik menyusul kasus virus Nipah
+  source: Times Now
+  url: https://www.timesnownews.com/india/nipah-virus-alert-in-telangana-multiple-districts-on-watch-govt-issues-prevention-advisory-article-156624358
+  good: false
+  trending: true
+  why: Berisiko menimbulkan wabah lokal dan mengancam langkah-langkah keamanan kesehatan masyarakat.
+  cat: HEALTH
+  visual:
+    type: map
+    country: India
+    place: Telangana
+    lat: 17.385
+    lon: 78.4867
+    span: 12
+  photo:
+    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Nikon_Optiphot_Phase_Contrast_Trinocular_Laboratory_Microscope_%2815983505825%29.jpg/1280px-Nikon_Optiphot_Phase_Contrast_Trinocular_Laboratory_Microscope_%2815983505825%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+    credit: Kitmondo Marketplace · CC BY 2.0 · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:Nikon_Optiphot_Phase_Contrast_Trinocular_Laboratory_Microscope_(15983505825).jpg
+    query: medical laboratory microscope
+- title: Le Pen asal Prancis rencanakan aliansi Italia dan Spanyol untuk bentuk ulang Eropa
+  source: Breitbart News Network
+  url: https://www.breitbart.com/news/frances-le-pen-sees-alliance-with-italy-spain-to-reform-europe/
   good: false
   trending: false
-  why: Hal tersebut berdampak langsung pada keamanan regional dan perjanjian perdagangan internasional.
+  why: ''
   cat: POLITICS
   visual:
     type: map
-    country: Pakistan
-    place: Pakistan
-    lat: 30.3753
-    lon: 69.3451
+    country: France
+    place: Paris
+    lat: 48.8566
+    lon: 2.3522
     span: 25
   photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/Capitol_Building_Full_View.jpg/1280px-Capitol_Building_Full_View.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: Noclip · Public domain · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:Capitol_Building_Full_View.jpg
-    query: Capitol building
+    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/European_Parliament_Strasbourg_Hemicycle_-_Diliff.jpg/1280px-European_Parliament_Strasbourg_Hemicycle_-_Diliff.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+    credit: Diliff · CC BY-SA 3.0 · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:European_Parliament_Strasbourg_Hemicycle_-_Diliff.jpg
+    query: European Parliament building

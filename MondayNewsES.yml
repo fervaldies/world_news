@@ -1,111 +1,98 @@
-date: 2026-11-30
+date: 2026-12-07
 day: Monday
 news:
-- title: El Papa León concluye su masiva gira por Sudamérica con una última gran multitud.
-  source: U.S. News & World Report
-  url: https://www.usnews.com/news/world/articles/2026-11-16/pope-leo-ends-south-america-tour-that-drew-millions-with-one-final-vast-crowd
+- title: Más de 800 migrantes cruzan en pequeñas embarcaciones para llegar al Reino Unido en un solo día
+  source: ITV News
+  url: https://www.itv.com/news/2026-12-06/more-than-800-migrants-arrive-in-uk-after-small-boat-crossing-in-one-day
+  good: false
+  trending: false
+  why: Sobrecarga los servicios públicos locales y los recursos de tramitación de inmigración.
+  cat: SOCIETY
+  visual:
+    type: map
+    country: United Kingdom
+    place: Canal de la Mancha
+    lat: 50.824
+    lon: 1.316
+    span: 3
+  photo:
+    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Soccorso_migranti_sul_gommone_-_Per_undas_ad_hospitem.jpg/1280px-Soccorso_migranti_sul_gommone_-_Per_undas_ad_hospitem.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+    credit: Lcrimi · CC BY-SA 4.0 · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:Soccorso_migranti_sul_gommone_-_Per_undas_ad_hospitem.jpg
+    query: rubber dinghy at sea
+- title: Asesinan a tiros a Cristhian Quiñónez, candidato a la alcaldía en Guatemala
+  source: Hindustan Times
+  url: https://www.hindustantimes.com/world-news/guatemalan-mayoral-candidate-cristhian-quinonez-shot-dead-101796535476570.html
   good: false
   trending: false
   why: ''
-  cat: SOCIETY
+  cat: CONFLICT
   visual:
-    type: icon
+    type: map
+    country: Guatemala
+    place: Guatemala
+    lat: 15.7835
+    lon: -90.2308
+    span: 25
   photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/South_American_flag_v2.png/1280px-South_American_flag_v2.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: Juanchocarbonero · CC BY-SA 4.0 · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:South_American_flag_v2.png
-    query: South America flag
-- title: Francia, el Reino Unido y otras seis naciones instan a la Autoridad Palestina a celebrar elecciones a principios de 2027.
-  source: Lokmat Times
-  url: https://www.lokmattimes.com/international/france-uk-and-six-other-nations-urge-palestinian-authority-to-hold-elections-in-first-quarter-of-2027-a001-w01/
+    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Flag_of_Guatemala_%2816-9%29.png/1280px-Flag_of_Guatemala_%2816-9%29.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+    credit: Cloudcounter · CC0 · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:Flag_of_Guatemala_(16-9).png
+    query: Guatemalan flag
+- title: El jefe de la ONU advierte que la parálisis del Consejo de Seguridad pone al mundo en peligro
+  source: The Morning Star
+  url: https://morningstaronline.co.uk/article/guterres-warns-failures-due-un-security-council-paralysis
   good: false
   trending: false
   why: ''
   cat: WORLD
   visual:
     type: map
-    country: Palestine
-    place: Palestina
-    lat: 31.9522
-    lon: 35.2332
-    span: 25
-  photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Ballot_box_of_czech_legislative_election_2010_in_T%C5%99eb%C3%AD%C4%8D%2C_T%C5%99eb%C3%AD%C4%8D_District.jpg/1280px-Ballot_box_of_czech_legislative_election_2010_in_T%C5%99eb%C3%AD%C4%8D%2C_T%C5%99eb%C3%AD%C4%8D_District.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: Jiří Sedláček - Frettie · CC BY-SA 3.0 · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:Ballot_box_of_czech_legislative_election_2010_in_T%C5%99eb%C3%AD%C4%8D,_T%C5%99eb%C3%AD%C4%8D_District.jpg
-    query: election ballot box
-- title: Un centro de conservación de Ohio da la bienvenida a dos crías de rinoceronte poco comunes, lo que marca un hito importante para la especie.
-  source: Times of India
-  url: https://timesofindia.indiatimes.com/science/wildlife/two-southern-white-rhino-calves-born-two-days-apart-at-an-ohio-conservation-center-include-the-first-sixth-generation-calf-of-the-species-born-outside-africa-a-milestone-in-an-ongoing-breeding-program/articleshow/136223978.cms
-  good: false
-  trending: false
-  why: ''
-  cat: SCIENCE
-  visual:
-    type: chart
-    chart: bignum
-    unit: ''
-    prefix: ''
-    decimals: 0
-    source: Columbus Zoo
-    hedge: false
-    title_en: Rhino calf's birth order
-    value: 19
-    label_en: Bernard's offspring
-    change_unit: ''
-    previous: 18
-    change: 1
-    period_prev: November 12
-    title_es: Orden de nacimiento de la cría de rinoceronte
-    label_es: Cría de Bernard
-    period_prev_es: 12 de noviembre
-    fallback:
-      type: map
-      country: United States of America
-      place: Ohio
-      lat: 40.4173
-      lon: -82.9071
-      span: 12
-  photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Adult_Indian_Rhinoceros_with_Calf_at_Pobitora_Wildlife_Sanctuary%2C_India.jpg/1280px-Adult_Indian_Rhinoceros_with_Calf_at_Pobitora_Wildlife_Sanctuary%2C_India.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: Rohit Sharma · CC BY-SA 4.0 · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:Adult_Indian_Rhinoceros_with_Calf_at_Pobitora_Wildlife_Sanctuary,_India.jpg
-    query: rhinoceros calf
-  chart_check:
-    result: ok
-    template: bignum
-- title: Los republicanos de la Cámara de representantes piden a Marco Rubio que bloquee a un candidato destacado para el liderazgo de la ONU por sus posturas sobre el aborto.
-  source: Breitbart News Network
-  url: https://www.breitbart.com/politics/2026/11/24/house-republicans-urge-marco-rubio-to-block-u-n-secretary-general-frontrunner-over-abortion-record/
-  good: false
-  trending: false
-  why: Influye en la diplomacia mundial y en las decisiones de financiación internacional.
-  cat: POLITICS
-  visual:
-    type: icon
+    country: United States of America
+    place: Sede de la Organización de las Naciones Unidas
+    lat: 40.7499
+    lon: -73.9683
+    span: 3
   photo:
     url: https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/Headquarters_of_the_United_Nations%2C_New_York_City%2C_20231001_1103_1006.jpg/1280px-Headquarters_of_the_United_Nations%2C_New_York_City%2C_20231001_1103_1006.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
     credit: Jakub Hałun · CC BY 4.0 · Wikimedia Commons
     page: https://commons.wikimedia.org/wiki/File:Headquarters_of_the_United_Nations,_New_York_City,_20231001_1103_1006.jpg
     query: United Nations building
-  chart_check:
-    result: 'not used: 10 isn''t in the article; 2 isn''t in the article'
-- title: El Congreso critica los lazos de EE. UU. con Pakistán y cuestiona las políticas económicas del primer ministro Modi.
-  source: Lokmat Times
-  url: https://www.lokmattimes.com/politics/congress-slams-us-over-pakistan-ties-questions-pm-modis-economic-policies-a001-w01/
+- title: Telangana en máxima alerta en varios distritos tras detectarse casos del virus Nipah
+  source: Times Now
+  url: https://www.timesnownews.com/india/nipah-virus-alert-in-telangana-multiple-districts-on-watch-govt-issues-prevention-advisory-article-156624358
+  good: false
+  trending: true
+  why: Pone en riesgo los brotes locales y amenaza las medidas de seguridad de la salud pública.
+  cat: HEALTH
+  visual:
+    type: map
+    country: India
+    place: Telangana
+    lat: 17.385
+    lon: 78.4867
+    span: 12
+  photo:
+    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Nikon_Optiphot_Phase_Contrast_Trinocular_Laboratory_Microscope_%2815983505825%29.jpg/1280px-Nikon_Optiphot_Phase_Contrast_Trinocular_Laboratory_Microscope_%2815983505825%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+    credit: Kitmondo Marketplace · CC BY 2.0 · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:Nikon_Optiphot_Phase_Contrast_Trinocular_Laboratory_Microscope_(15983505825).jpg
+    query: medical laboratory microscope
+- title: La francesa Le Pen planea una alianza italiana y española para redefinir Europa
+  source: Breitbart News Network
+  url: https://www.breitbart.com/news/frances-le-pen-sees-alliance-with-italy-spain-to-reform-europe/
   good: false
   trending: false
-  why: Impacta directamente en la seguridad regional y en los acuerdos comerciales internacionales.
+  why: ''
   cat: POLITICS
   visual:
     type: map
-    country: Pakistan
-    place: Pakistán
-    lat: 30.3753
-    lon: 69.3451
+    country: France
+    place: París
+    lat: 48.8566
+    lon: 2.3522
     span: 25
   photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/Capitol_Building_Full_View.jpg/1280px-Capitol_Building_Full_View.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: Noclip · Public domain · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:Capitol_Building_Full_View.jpg
-    query: Capitol building
+    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/European_Parliament_Strasbourg_Hemicycle_-_Diliff.jpg/1280px-European_Parliament_Strasbourg_Hemicycle_-_Diliff.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+    credit: Diliff · CC BY-SA 3.0 · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:European_Parliament_Strasbourg_Hemicycle_-_Diliff.jpg
+    query: European Parliament building
