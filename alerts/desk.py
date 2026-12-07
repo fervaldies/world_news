@@ -30,10 +30,11 @@ import desk_trials as TRIALS                   # change 3: 🧪 Trials makes tri
 import desk_chart as CHART                     # stage 39: 📈 Create chart
 
 A = None                                          # alerts module (set by alerts.py)
-MENU = [["🔴 Special edition", "📚 Explainer"], ["📈 Create chart", "📊 Charts of the Week"],
-        ["📰 Daily", "🗓️ Weekly"], ["🧪 Trials", "ℹ️ Status"], ["✖ Cancel"]]
-MENU.insert(3, ["🗣️ Your take", "💬 Comments"])     # stage 4
-MENU.insert(0, ["🚨 Breaking check"])                 # breaking news on demand
+# stage 67: a smaller menu — short labels, three per row (4 rows instead of 7). SHORT maps them to the old names.
+MENU = [["🚨 Breaking", "🔴 Special", "📚 Explainer"], ["📈 Chart", "📊 Week charts", "📰 Daily"],
+        ["🗓️ Weekly", "🗣️ Your take", "💬 Comments"], ["🧪 Trials", "ℹ️ Status", "✖ Cancel"]]
+SHORT = {"🚨 Breaking": "🚨 Breaking check", "🔴 Special": "🔴 Special edition", "📈 Chart": "📈 Create chart",
+         "📊 Week charts": "📊 Charts of the Week"}
 FLOW_OF = {"🔴 Special edition": "special", "📚 Explainer": "explainer", "🔎 Fact check": "claim",
            "📈 Create chart": "chartx",
            "📊 Charts of the Week": "charts", "📰 Daily": "daily", "🗓️ Weekly": "weekly"}
@@ -391,6 +392,7 @@ def route(st, kind, data, obj):
     msg = (obj.get("message") or {}) if kind == "tap" else {}
     if kind == "text":
         t = data.strip()
+        t = SHORT.get(t, t)                                       # stage 67: short menu labels
         low = t.lower()
         if low in ("/start", "menu", "/menu", "help", "/help"):
             menu("🤖 Newsdesk on Telegram — pick an option below.")
