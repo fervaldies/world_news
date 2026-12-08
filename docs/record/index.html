@@ -440,6 +440,7 @@ async function token() {
   await gis();
   return new Promise((res, rej) => {
     const tc = google.accounts.oauth2.initTokenClient({ client_id: cid, scope: "https://www.googleapis.com/auth/drive.file",
+      include_granted_scopes: false,             // ask only for drive.file (not the project's YouTube scopes)
       callback: (r) => { if (r.error) return rej(new Error(r.error)); gtok = r.access_token;
                          gexp = Date.now() + (r.expires_in || 3600) * 1000; res(gtok); },
       error_callback: (e) => rej(new Error(e.type || "sign-in cancelled")) });
