@@ -35,6 +35,7 @@ jobs:
       need_australia: ${{ steps.bot.outputs.need_australia }}
       need_world: ${{ steps.bot.outputs.need_world }}
       need_europe: ${{ steps.bot.outputs.need_europe }}
+      record: ${{ steps.bot.outputs.record }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -53,6 +54,11 @@ jobs:
           ALERT_APPROVE_VIDEO: ${{ vars.ALERT_APPROVE_VIDEO }}
           AUTO_DAILY_CAP: ${{ vars.AUTO_DAILY_CAP }}
           CHECK_NOW: ${{ inputs.check_now }}
+          # 🎥 Record: the Drive folder (service account key) + the teleprompter page settings (public values)
+          GDRIVE_SERVICE_ACCOUNT_JSON: ${{ secrets.GDRIVE_SERVICE_ACCOUNT_JSON }}
+          RECORD_DRIVE_FOLDER_ID: ${{ vars.RECORD_DRIVE_FOLDER_ID }}
+          RECORD_GOOGLE_CLIENT_ID: ${{ vars.RECORD_GOOGLE_CLIENT_ID }}
+          RECORD_PAGE_URL: ${{ vars.RECORD_PAGE_URL }}
           # stage 4: logins for Comments and Part 2 answers (read + reply only; masked in logs)
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_NEWSDESK_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_NEWSDESK_CLIENT_SECRET }}
@@ -94,7 +100,7 @@ jobs:
           IG_EUROPE_ID: ${{ secrets.EUROPE_INSTAGRAM_ID_USER_ID }}
           FB_EUROPE_ID: ${{ secrets.EUROPE_FACEBOOK_ID_PAGE_ID }}
         run: |
-          pip install -q pyyaml
+          pip install -q pyyaml google-auth
           python3 alerts/alerts.py bot
 
   post:
@@ -147,6 +153,15 @@ jobs:
           python -m pip install -q --upgrade pip
           for d in reels_*; do [ -f "$d/requirements.txt" ] && pip install -q -r "$d/requirements.txt"; done
           pip install -q pyyaml google-auth-oauthlib google-api-python-client edge-tts
+      - name: "🎥 Record: speech-to-text model (cached)"
+        if: needs.bot.outputs.record == 'true'
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: whisper-small-v1
+      - name: "🎥 Record: install faster-whisper"
+        if: needs.bot.outputs.record == 'true'
+        run: pip install -q faster-whisper pillow numpy google-auth
       - name: Make the videos, approve on Telegram, post
         env:
           TELEGRAM_ALERTS_BOT_TOKEN: ${{ secrets.TELEGRAM_ALERTS_BOT_TOKEN }}
@@ -158,6 +173,10 @@ jobs:
           ALERT_APPROVE_VIDEO: ${{ vars.ALERT_APPROVE_VIDEO }}
           AUTO_DAILY_CAP: ${{ vars.AUTO_DAILY_CAP }}
           JOB_ID: ${{ needs.bot.outputs.job }}
+          GDRIVE_SERVICE_ACCOUNT_JSON: ${{ secrets.GDRIVE_SERVICE_ACCOUNT_JSON }}
+          RECORD_DRIVE_FOLDER_ID: ${{ vars.RECORD_DRIVE_FOLDER_ID }}
+          RECORD_GOOGLE_CLIENT_ID: ${{ vars.RECORD_GOOGLE_CLIENT_ID }}
+          RECORD_PAGE_URL: ${{ vars.RECORD_PAGE_URL }}
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_NEWSDESK_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_NEWSDESK_CLIENT_SECRET }}
           INSTAGRAM_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}

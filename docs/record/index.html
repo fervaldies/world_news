@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#000000">
+<title>Newsdesk · Record</title>
+<style>
+  :root { --tp-font: system-ui, sans-serif; --tp-size: 34px; --tp-line: 1.35; --tp-color: #ffffff; --tp-bg: .55;
+          --tp-width: 92%; --red: #cc1226; --yellow: #ffd600; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: #000; color: #fff; font: 16px/1.4 system-ui, sans-serif;
+               overscroll-behavior: none; touch-action: manipulation; }
+  button { font: inherit; color: inherit; border: 0; cursor: pointer; }
+  #stage { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  #frame { position: relative; height: 100%; width: min(100vw, calc(100dvh * 9 / 16)); background: #111; overflow: hidden; }
+  #cam { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #111; }
+  #cam.mirror { transform: scaleX(-1); }
+  /* the script, just under the front camera */
+  #tp { position: absolute; top: calc(env(safe-area-inset-top) + 6px); left: 50%; transform: translateX(-50%);
+        width: var(--tp-width); height: 38%; border-radius: 14px; overflow: hidden;
+        background: rgba(0, 0, 0, var(--tp-bg)); touch-action: none; user-select: none; }
+  #tpInner { position: absolute; left: 0; right: 0; top: 0; padding: 0 16px 60vh; will-change: transform; }
+  #tpInner.mirror { transform-origin: center; }
+  #tpInner p { margin: 0 0 calc(var(--tp-size) * (var(--tp-line) - 1) + 2px); font-family: var(--tp-font);
+               font-size: var(--tp-size); line-height: var(--tp-line); color: var(--tp-color); font-weight: 650;
+               text-shadow: 0 1px 3px rgba(0, 0, 0, .8); }
+  #tpMark { position: absolute; left: 0; top: 18%; width: 0; height: 0; border-top: 9px solid transparent;
+            border-bottom: 9px solid transparent; border-left: 11px solid var(--yellow); pointer-events: none; }
+  #tpBadge { position: absolute; right: 10px; bottom: 8px; font-size: 13px; background: rgba(0,0,0,.7); padding: 3px 8px;
+             border-radius: 8px; display: none; }
+  #hud { position: absolute; left: 10px; right: 10px; top: calc(38% + env(safe-area-inset-top) + 14px); display: flex;
+         justify-content: space-between; align-items: center; font-size: 14px; pointer-events: none; }
+  .chip { background: rgba(0,0,0,.6); padding: 4px 10px; border-radius: 999px; }
+  #rec.dot::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #f22;
+                     margin-right: 6px; animation: blink 1s infinite; }
+  @keyframes blink { 50% { opacity: .2; } }
+  #bar { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 12px calc(env(safe-area-inset-bottom) + 18px);
+         display: flex; justify-content: center; align-items: center; gap: 14px;
+         background: linear-gradient(transparent, rgba(0,0,0,.75)); }
+  .btn { min-width: 64px; height: 64px; border-radius: 32px; padding: 0 16px; background: rgba(255,255,255,.16);
+         font-size: 15px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+         backdrop-filter: blur(6px); }
+  .btn.big { width: 84px; height: 84px; border-radius: 50%; font-size: 30px; background: var(--red);
+             box-shadow: 0 0 0 5px rgba(255,255,255,.85); }
+  .btn.ok { background: #1f9d55; }
+  .btn.small { height: 48px; min-width: 48px; font-size: 20px; }
+  .hide { display: none !important; }
+  #count { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 160px;
+           font-weight: 800; text-shadow: 0 4px 30px #000; pointer-events: none; }
+  /* sheets */
+  .sheet { position: absolute; inset: 0; background: rgba(0,0,0,.86); display: flex; flex-direction: column;
+           justify-content: center; padding: 24px 20px calc(env(safe-area-inset-bottom) + 20px); overflow: auto; }
+  .card { background: #1b1b1f; border-radius: 16px; padding: 18px; margin: 8px 0; }
+  .card h2 { margin: 0 0 8px; font-size: 20px; }
+  .card p { margin: 6px 0; color: #ccc; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+  .pill { background: #2b2b31; border-radius: 12px; padding: 12px 16px; font-weight: 600; }
+  .pill.main { background: var(--red); }
+  .pill.go { background: #1f9d55; }
+  .pill[disabled] { opacity: .45; }
+  #settings label { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 0;
+                    border-bottom: 1px solid #2a2a2e; }
+  #settings input[type=range] { width: 52%; }
+  #settings select, #settings input[type=color] { width: 52%; background: #2b2b31; color: #fff; border: 0;
+                                                    border-radius: 8px; padding: 6px; height: 36px; }
+  .status { font-size: 14px; color: #9fe6b4; margin-top: 8px; }
+  .status.err { color: #ff9d9d; }
+  progress { width: 100%; height: 8px; }
+  #player video { width: 100%; max-height: 70vh; background: #000; border-radius: 12px; }
+  .small-note { font-size: 13px; color: #999; }
+</style>
+</head>
+<body>
+<div id="stage"><div id="frame">
+  <video id="cam" playsinline muted autoplay></video>
+  <div id="tp"><div id="tpInner"></div><div id="tpMark"></div><div id="tpBadge">⏸ text paused · drag to scroll</div></div>
+  <div id="hud"><span class="chip" id="who">—</span><span class="chip" id="rec">00:00</span></div>
+  <div id="count" class="hide">3</div>
+  <div id="bar">
+    <button class="btn small" id="bSettings" title="Settings">⚙️</button>
+    <button class="btn big" id="bRec" title="Record">⏺</button>
+    <button class="btn hide" id="bPause">⏸ Pause</button>
+    <button class="btn hide" id="bStop">⏹ Stop</button>
+    <button class="btn hide" id="bWatch">▶ Watch</button>
+    <button class="btn ok hide" id="bKeep">✓ Keep</button>
+    <button class="btn hide" id="bRestart">↺ Restart</button>
+  </div>
+
+  <div class="sheet hide" id="start"><div class="card">
+    <h2 id="sTitle">🎥 Record</h2><p id="sInfo"></p>
+    <div class="row"><button class="pill main" id="bStart">Start the camera</button></div>
+    <p class="small-note">Your scripts came in this link and stay on this phone. Nothing is uploaded until you send a take.</p>
+  </div></div>
+
+  <div class="sheet hide" id="between"><div class="card">
+    <h2 id="btTitle">✓ Kept</h2><p id="btInfo"></p>
+    <div class="row"><button class="pill main" id="bNext">Next</button></div>
+  </div></div>
+
+  <div class="sheet hide" id="done"><div class="card"><h2>✓ All recorded</h2>
+    <p>Send each take. Up to 20 MB it can go straight to the bot chat; bigger ones go to your Google Drive folder
+       “Newsdesk Record”, where the bot picks them up.</p></div>
+    <div id="takes"></div>
+    <div class="row"><button class="pill" id="bAgain">↺ Record a language again</button></div>
+  </div>
+
+  <div class="sheet hide" id="player"><div class="card"><h2>▶ This take</h2><video id="pv" controls playsinline></video>
+    <div class="row"><button class="pill" id="bClose">Close</button><button class="pill go" id="bKeep2">✓ Keep</button></div>
+  </div></div>
+
+  <div class="sheet hide" id="settings"><div class="card"><h2>⚙️ Settings <span class="small-note">(saved on this phone)</span></h2>
+    <label>Font <select id="sFont">
+      <option value="system-ui, sans-serif">Sans</option><option value="Georgia, serif">Serif</option>
+      <option value="'Roboto Condensed', 'Arial Narrow', sans-serif-condensed, sans-serif">Condensed</option>
+      <option value="ui-rounded, 'Nunito', system-ui, sans-serif">Rounded</option>
+      <option value="ui-monospace, 'Roboto Mono', monospace">Mono</option></select></label>
+    <label>Size <input type="range" id="sSize" min="20" max="72" step="1"></label>
+    <label>Line spacing <input type="range" id="sLine" min="1" max="2.2" step="0.05"></label>
+    <label>Text colour <input type="color" id="sColor"></label>
+    <label>Background <input type="range" id="sBg" min="0" max="1" step="0.05"></label>
+    <label>Text width <input type="range" id="sWidth" min="50" max="100" step="1"></label>
+    <label>Speed <input type="range" id="sSpeed" min="5" max="160" step="1"></label>
+    <label>3-2-1 countdown <select id="sCount"><option value="1">On</option><option value="0">Off</option></select></label>
+    <label>Mirror <select id="sMirror"><option value="preview">Camera preview</option><option value="none">Off</option>
+      <option value="text">Text</option><option value="both">Preview + text</option></select></label>
+    <label>Quality <select id="sQuality"><option value="best">Best (bigger files → Drive)</option>
+      <option value="small">Small (≈60 s fits in 20 MB → chat)</option></select></label>
+    <div class="row"><button class="pill main" id="bSetDone">Done</button></div>
+    <p class="small-note" id="camInfo"></p>
+  </div></div>
+</div></div>
+
+<script>
+"use strict";
+const TG_MAX = 20 * 1000 * 1000;
+const NAMES = { es: "🇪🇸 Español", en: "🇬🇧 English" };
+const NEXT = { es: "Next: 🇪🇸 Spanish", en: "Next: 🇬🇧 English" };
+const DEF = { font: "system-ui, sans-serif", size: 34, line: 1.35, color: "#ffffff", bg: 0.55, width: 92, speed: 40,
+              count: "1", mirror: "preview", quality: "best" };
+const $ = (id) => document.getElementById(id);
+const S = Object.assign({}, DEF, JSON.parse(localStorage.getItem("nd_tp_settings") || "{}"));
+let DATA = null, order = [], idx = 0, stream = null, rec = null, mime = "", take = null;
+let state = "ready", offset = 0, textPaused = false, lastT = 0, elapsed = 0, recStart = 0, wake = null;
+
+// ── the scripts from the link (#fragment: deflate-raw + base64url JSON) ──────
+async function decode(frag) {
+  const b64 = frag.replace(/-/g, "+").replace(/_/g, "/");
+  const bin = Uint8Array.from(atob(b64 + "===".slice((b64.length + 3) % 4)), (c) => c.charCodeAt(0));
+  const ds = new Blob([bin]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+  return JSON.parse(await new Response(ds).text());
+}
+async function load() {
+  const frag = location.hash.slice(1);
+  if (frag) {
+    try { DATA = await decode(frag); localStorage.setItem("nd_tp_last", JSON.stringify(DATA)); }
+    catch (e) { DATA = null; }
+  }
+  if (!DATA) DATA = JSON.parse(localStorage.getItem("nd_tp_last") || "null");
+  if (DATA && DATA.g) localStorage.setItem("nd_tp_gclient", DATA.g);
+  if (!DATA) { $("sTitle").textContent = "No script in this link"; $("sInfo").textContent =
+      "Open the 📜 Teleprompter button the bot sent you."; $("bStart").classList.add("hide"); show("start"); return; }
+  order = (DATA.l || []).filter((l) => DATA.s && DATA.s[l]);
+  $("sTitle").textContent = `🎥 ${DATA.c}${DATA.r ? " · record again" : ""}`;
+  $("sInfo").textContent = order.map((l) => `${NAMES[l] || l}: ${(DATA.t || {})[l] || ""}`).join(" · then ") +
+    `. ${order.length > 1 ? "One language after the other." : ""}`;
+  show("start");
+}
+
+// ── settings ─────────────────────────────────────────────────────────────────
+function applySettings() {
+  const r = document.documentElement.style;
+  r.setProperty("--tp-font", S.font); r.setProperty("--tp-size", S.size + "px"); r.setProperty("--tp-line", S.line);
+  r.setProperty("--tp-color", S.color); r.setProperty("--tp-bg", S.bg); r.setProperty("--tp-width", S.width + "%");
+  $("cam").classList.toggle("mirror", S.mirror === "preview" || S.mirror === "both");
+  $("tpInner").dataset.mirror = (S.mirror === "text" || S.mirror === "both") ? "1" : "";
+  localStorage.setItem("nd_tp_settings", JSON.stringify(S));
+  paint();
+}
+const SET = { sFont: "font", sSize: "size", sLine: "line", sColor: "color", sBg: "bg", sWidth: "width", sSpeed: "speed",
+              sCount: "count", sMirror: "mirror", sQuality: "quality" };
+for (const [id, k] of Object.entries(SET)) {
+  const el = $(id); el.value = S[k];
+  el.addEventListener("input", () => { S[k] = el.type === "range" ? parseFloat(el.value) : el.value; applySettings(); });
+}
+
+// ── screens ──────────────────────────────────────────────────────────────────
+function show(id) {
+  for (const s of ["start", "between", "done", "player", "settings"]) $(s).classList.toggle("hide", s !== id);
+}
+function buttons() {
+  const on = (id, v) => $(id).classList.toggle("hide", !v);
+  on("bRec", state === "ready"); on("bSettings", state === "ready" || state === "stopped");
+  on("bPause", state === "recording" || state === "paused"); on("bStop", state === "recording" || state === "paused");
+  on("bRestart", state !== "ready" && state !== "countdown");
+  on("bWatch", state === "stopped"); on("bKeep", state === "stopped");
+  $("bPause").textContent = state === "paused" ? "▶ Resume" : "⏸ Pause";
+  $("rec").classList.toggle("dot", state === "recording");
+}
+function lang() { return order[idx]; }
+function setScript() {
+  const l = lang();
+  $("tpInner").innerHTML = "";
+  for (const line of String(DATA.s[l] || "").split("\n")) {
+    const p = document.createElement("p"); p.textContent = line || " "; $("tpInner").appendChild(p);
+  }
+  $("who").textContent = `${NAMES[l] || l} · ${DATA.c}_${l} · ${idx + 1}/${order.length}`;
+  offset = 0; textPaused = false; elapsed = 0; tick(); paint();
+}
+
+// ── camera ───────────────────────────────────────────────────────────────────
+async function camera() {
+  if (stream) return;
+  stream = await navigator.mediaDevices.getUserMedia({
+    video: { facingMode: "user", width: { ideal: 1080 }, height: { ideal: 1920 }, frameRate: { ideal: 30 } },
+    audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+  $("cam").srcObject = stream;
+  const s = stream.getVideoTracks()[0].getSettings();
+  $("camInfo").textContent = `Camera: ${s.width}×${s.height} @ ${Math.round(s.frameRate || 0)} fps · ${pickMime() || "no recorder"}`;
+}
+function pickMime() {
+  const c = ["video/mp4;codecs=avc1.640028,mp4a.40.2", "video/mp4;codecs=avc1,mp4a", "video/mp4",
+             "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"];
+  return c.find((m) => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || "";
+}
+function ext(m) { return (m || "").startsWith("video/mp4") ? "mp4" : "webm"; }
+
+// ── recording ────────────────────────────────────────────────────────────────
+async function countdown() {
+  if (S.count !== "1") return;
+  state = "countdown"; buttons();
+  const el = $("count"); el.classList.remove("hide");
+  for (const n of [3, 2, 1]) { el.textContent = n; await new Promise((r) => setTimeout(r, 1000)); }
+  el.classList.add("hide");
+}
+async function startRec() {
+  await countdown();
+  mime = pickMime();
+  const opts = { videoBitsPerSecond: S.quality === "small" ? 2400000 : 8000000, audioBitsPerSecond: 128000 };
+  if (mime) opts.mimeType = mime;
+  const r = new MediaRecorder(stream, opts), parts = [];       // each take keeps its own data (Restart is safe)
+  r.ondataavailable = (e) => { if (e.data && e.data.size) parts.push(e.data); };
+  r.onstop = () => {
+    if (r._discard) return;
+    const type = (r.mimeType || mime || "video/webm").split(";")[0];
+    take = { blob: new Blob(parts, { type }), type, lang: lang(), secs: elapsed / 1000 };
+    state = "stopped"; buttons(); $("rec").textContent = fmt(elapsed) + " · " + mb(take.blob.size);
+  };
+  rec = r;
+  r.start(1000);
+  state = "recording"; recStart = performance.now(); lastT = 0; buttons();
+  try { wake = await navigator.wakeLock.request("screen"); } catch (e) {}
+}
+function pauseRec() {
+  if (state === "recording") { rec.pause(); elapsed += performance.now() - recStart; state = "paused"; }
+  else if (state === "paused") { rec.resume(); recStart = performance.now(); lastT = 0; state = "recording"; }
+  buttons();
+}
+function stopRec() {
+  if (state === "recording") elapsed += performance.now() - recStart;
+  state = "stopping"; buttons(); rec.stop();
+  if (wake) { wake.release().catch(() => {}); wake = null; }
+}
+async function restart() {
+  if (rec && (rec.state === "recording" || rec.state === "paused")) { rec._discard = true; rec.stop(); }
+  if (wake) { wake.release().catch(() => {}); wake = null; }
+  take = null; state = "ready"; setScript(); buttons();
+  await startRec();
+}
+function fmt(ms) { const s = Math.floor(ms / 1000); return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; }
+function mb(n) { return (n / 1e6).toFixed(1) + " MB"; }
+function tick() {
+  const ms = elapsed + (state === "recording" ? performance.now() - recStart : 0);
+  if (state !== "stopped") $("rec").textContent = fmt(ms);
+}
+
+// ── scrolling: runs while recording; tap the text to pause it; drag to scroll back ──
+function paint() {
+  const m = $("tpInner").dataset.mirror ? " scaleX(-1)" : "";
+  const top = $("tp").clientHeight * 0.18;
+  $("tpInner").style.transform = `translateY(${top - offset}px)${m}`;
+  $("tpBadge").style.display = textPaused && state === "recording" ? "block" : "none";
+}
+function frame(t) {
+  if (state === "recording" && !textPaused && !dragging) {
+    if (lastT) offset += S.speed * (t - lastT) / 1000;
+    const max = Math.max(0, $("tpInner").scrollHeight - window.innerHeight * 0.6);
+    offset = Math.min(offset, max);
+  }
+  lastT = state === "recording" ? t : 0;
+  tick(); paint(); requestAnimationFrame(frame);
+}
+let dragging = false, downY = 0, downOff = 0, moved = 0;
+$("tp").addEventListener("pointerdown", (e) => { dragging = true; downY = e.clientY; downOff = offset; moved = 0;
+                                                 $("tp").setPointerCapture(e.pointerId); });
+$("tp").addEventListener("pointermove", (e) => { if (!dragging) return; moved = Math.max(moved, Math.abs(e.clientY - downY));
+                                                 offset = Math.max(0, downOff - (e.clientY - downY)); });
+$("tp").addEventListener("pointerup", () => { dragging = false; if (moved < 8) textPaused = !textPaused; lastT = 0; });
+$("tp").addEventListener("pointercancel", () => { dragging = false; });
+
+// ── kept takes (IndexedDB, so a reload doesn't lose them) ────────────────────
+function db() {
+  return new Promise((res, rej) => { const r = indexedDB.open("ndrecord", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("takes", { keyPath: "name" });
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+}
+async function idb(mode, fn) {
+  const d = await db(); return new Promise((res, rej) => { const tx = d.transaction("takes", mode);
+    const out = fn(tx.objectStore("takes")); tx.oncomplete = () => res(out && out.result); tx.onerror = () => rej(tx.error); });
+}
+async function keep() {
+  const name = `${DATA.c}_${take.lang}.${ext(take.type)}`;
+  await idb("readwrite", (s) => s.put({ name, code: DATA.c, lang: take.lang, blob: take.blob, type: take.type,
+                                        secs: take.secs, t: Date.now(), sent: "" }));
+  const size = take.blob.size; take = null; state = "ready"; buttons();
+  if (idx + 1 < order.length) {
+    idx += 1;
+    $("btTitle").textContent = `✓ ${NAMES[order[idx - 1]]} kept`;
+    $("btInfo").textContent = `${name} · ${mb(size)}. ${NEXT[lang()] || "Next"}: ${(DATA.t || {})[lang()] || ""}`;
+    $("bNext").textContent = NEXT[lang()] || "Next"; show("between");
+  } else { await doneScreen(); }
+}
+
+// ── sending ──────────────────────────────────────────────────────────────────
+async function doneScreen() {
+  show("done");
+  const all = await idb("readonly", (s) => s.getAll());
+  const mine = (all || []).filter((x) => x.code === DATA.c).sort((a, b) => ((DATA.l || []).indexOf(a.lang) - (DATA.l || []).indexOf(b.lang)) || a.name.localeCompare(b.name));
+  const box = $("takes"); box.innerHTML = "";
+  for (const t of mine) {
+    const c = document.createElement("div"); c.className = "card"; c.dataset.name = t.name;
+    const small = t.blob.size <= TG_MAX;
+    c.innerHTML = `<h2>${NAMES[t.lang] || t.lang} · ${t.name}</h2><p>${mb(t.blob.size)} · ${Math.round(t.secs)} s${
+      t.sent ? " · " + t.sent : ""}</p><div class="row"></div><div class="status"></div>`;
+    const row = c.querySelector(".row"), st = c.querySelector(".status");
+    const bShare = document.createElement("button"); bShare.className = "pill main"; bShare.textContent = "Send to the chat";
+    const bDrive = document.createElement("button"); bDrive.className = "pill" + (small ? "" : " main");
+    bDrive.textContent = "Upload to Drive";
+    const bDel = document.createElement("button"); bDel.className = "pill"; bDel.textContent = "🗑";
+    if (small) row.appendChild(bShare); else st.textContent = `Over 20 MB: it goes to Drive.`;
+    row.appendChild(bDrive); row.appendChild(bDel);
+    bShare.onclick = () => share(t, st, bDrive);
+    bDrive.onclick = () => toDrive(t, st, bDrive);
+    bDel.onclick = async () => { if (confirm(`Delete ${t.name} from this phone?`)) {
+      await idb("readwrite", (s) => s.delete(t.name)); c.remove(); } };
+    box.appendChild(c);
+  }
+}
+async function mark(t, text) { t.sent = text; await idb("readwrite", (s) => s.put(t)); }
+async function share(t, st, bDrive) {
+  const file = new File([t.blob], t.name, { type: t.type });
+  const data = { files: [file], title: t.name, text: t.name.split(".")[0] };
+  if (!(navigator.canShare && navigator.canShare({ files: [file] }))) {
+    st.className = "status err"; st.textContent = "This browser can't share video files: use Upload to Drive.";
+    bDrive.classList.add("main"); return;
+  }
+  try { await navigator.share(data); st.className = "status";
+        st.textContent = "Shared — pick the bot chat in Telegram. The bot replies when it has it."; await mark(t, "shared"); }
+  catch (e) {
+    if (e && e.name === "AbortError") { st.className = "status"; st.textContent = "Cancelled."; return; }
+    st.className = "status err"; st.textContent = "The share sheet couldn't send it: use Upload to Drive.";
+    bDrive.classList.add("main");
+  }
+}
+
+// ── Google Drive (drive.file: this page only sees the folder and files it creates) ──
+const DRIVE = "https://www.googleapis.com/drive/v3", UP = "https://www.googleapis.com/upload/drive/v3";
+let gtok = null, gexp = 0;
+function gis() {
+  if (window.google && google.accounts && google.accounts.oauth2) return Promise.resolve();
+  return new Promise((res, rej) => { const s = document.createElement("script"); s.src = "https://accounts.google.com/gsi/client";
+    s.onload = res; s.onerror = () => rej(new Error("Google sign-in didn't load")); document.head.appendChild(s); });
+}
+async function token() {
+  if (gtok && Date.now() < gexp - 60000) return gtok;
+  const cid = (DATA && DATA.g) || localStorage.getItem("nd_tp_gclient");
+  if (!cid) throw new Error("Drive isn't set up yet (no Google client ID in the bot's settings)");
+  await gis();
+  return new Promise((res, rej) => {
+    const tc = google.accounts.oauth2.initTokenClient({ client_id: cid, scope: "https://www.googleapis.com/auth/drive.file",
+      callback: (r) => { if (r.error) return rej(new Error(r.error)); gtok = r.access_token;
+                         gexp = Date.now() + (r.expires_in || 3600) * 1000; res(gtok); },
+      error_callback: (e) => rej(new Error(e.type || "sign-in cancelled")) });
+    tc.requestAccessToken({ prompt: localStorage.getItem("nd_tp_gsigned") ? "" : "consent" });
+  });
+}
+async function gfetch(url, opt = {}) {
+  const r = await fetch(url, Object.assign({}, opt, { headers: Object.assign({ Authorization: "Bearer " + await token() },
+                                                                             opt.headers || {}) }));
+  if (!r.ok) throw new Error(`Drive said ${r.status}`);
+  return r.status === 204 ? {} : r.json();
+}
+async function folder() {
+  let id = localStorage.getItem("nd_tp_folder");
+  if (id) { try { const f = await gfetch(`${DRIVE}/files/${id}?fields=id,trashed`); if (!f.trashed) return id; } catch (e) {} }
+  const q = encodeURIComponent("name='Newsdesk Record' and mimeType='application/vnd.google-apps.folder' and trashed=false");
+  const r = await gfetch(`${DRIVE}/files?q=${q}&fields=files(id)&orderBy=createdTime`);
+  id = r.files && r.files.length ? r.files[0].id : null;
+  if (!id) {
+    id = (await gfetch(`${DRIVE}/files?fields=id`, { method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name: "Newsdesk Record", mimeType: "application/vnd.google-apps.folder" }) })).id;
+    await gfetch(`${DRIVE}/files?fields=id`, { method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name: "done", mimeType: "application/vnd.google-apps.folder", parents: [id] }) });
+  }
+  localStorage.setItem("nd_tp_folder", id); localStorage.setItem("nd_tp_gsigned", "1");
+  return id;
+}
+function put(url, blob, type, onp) {
+  return new Promise((res, rej) => { const x = new XMLHttpRequest(); x.open("PUT", url); x.setRequestHeader("Content-Type", type);
+    x.upload.onprogress = (e) => e.lengthComputable && onp(e.loaded / e.total);
+    x.onload = () => (x.status < 300 ? res() : rej(new Error(`Drive said ${x.status}`))); x.onerror = () => rej(new Error("network"));
+    x.send(blob); });
+}
+async function toDrive(t, st, btn) {
+  btn.disabled = true; st.className = "status"; st.textContent = "Signing in to Google…";
+  try {
+    const fid = await folder();
+    st.innerHTML = `Uploading ${t.name}… <progress max="1" value="0"></progress>`;
+    const bar = st.querySelector("progress");
+    const init = await fetch(`${UP}/files?uploadType=resumable&fields=id`, { method: "POST", headers: {
+      Authorization: "Bearer " + await token(), "Content-Type": "application/json; charset=UTF-8",
+      "X-Upload-Content-Type": t.type, "X-Upload-Content-Length": String(t.blob.size) },
+      body: JSON.stringify({ name: t.name, parents: [fid], mimeType: t.type }) });
+    if (!init.ok) throw new Error(`Drive said ${init.status}`);
+    const loc = init.headers.get("Location");
+    if (!loc) throw new Error("Drive gave no upload address");
+    await put(loc, t.blob, t.type, (p) => (bar.value = p));
+    st.className = "status"; st.textContent = "Uploaded to Drive: the bot will pick it up within about 10 minutes.";
+    await mark(t, "in Drive");
+  } catch (e) { st.className = "status err"; st.textContent = "Not uploaded: " + e.message; btn.disabled = false; }
+}
+
+// ── wiring ───────────────────────────────────────────────────────────────────
+$("bStart").onclick = async () => {
+  try { await camera(); } catch (e) { $("sInfo").textContent = "The camera didn't start: " + e.message +
+    ". Allow the camera and microphone for this page, and open it in Chrome."; return; }
+  idx = 0; setScript(); show(null); buttons();
+};
+$("bRec").onclick = () => startRec();
+$("bPause").onclick = pauseRec;
+$("bStop").onclick = stopRec;
+$("bRestart").onclick = restart;
+$("bWatch").onclick = () => { $("pv").src = URL.createObjectURL(take.blob); show("player"); };
+$("bClose").onclick = () => { $("pv").pause(); show(null); };
+$("bKeep").onclick = keep;
+$("bKeep2").onclick = () => { $("pv").pause(); show(null); keep(); };
+$("bNext").onclick = () => { show(null); setScript(); buttons(); };
+$("bSettings").onclick = () => show("settings");
+$("bSetDone").onclick = () => show(null);
+$("bAgain").onclick = () => {
+  const l = prompt(`Which language? (${order.join(" / ")})`, order[0]);
+  const i = order.indexOf((l || "").trim().toLowerCase());
+  if (i >= 0) { idx = i; order = [order[i]]; idx = 0; show(null); setScript(); state = "ready"; buttons(); }
+};
+window.addEventListener("beforeunload", (e) => { if (state === "recording" || state === "paused" || take) e.preventDefault(); });
+window.__tp = { get state() { return state; }, get offset() { return offset; }, get take() { return take; },
+                get textPaused() { return textPaused; }, S, doneScreen, idb };
+applySettings(); buttons(); load(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>

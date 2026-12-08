@@ -29,11 +29,12 @@ import desk_auto as AUTO                       # change 4: ⚡ Auto Post All
 import desk_trials as TRIALS                   # change 3: 🧪 Trials makes trial videos
 import desk_chart as CHART                     # stage 39: 📈 Create chart
 import desk_trends as TRENDS                   # item 6: 📈 Instagram trends + 🎬 story ideas
+import desk_record as RECORD                   # 🎥 Record: Fer on camera, ES + EN
 
 A = None                                          # alerts module (set by alerts.py)
 # stage 67: a smaller menu — short labels, three per row (4 rows instead of 7). SHORT maps them to the old names.
 MENU = [["🚨 Breaking", "🔴 Special", "📚 Explainer"], ["📈 Chart", "📊 Week charts", "📰 Daily"],
-        ["🗓️ Weekly", "🗣️ Your take", "💬 Comments"], ["🧪 Trials", "ℹ️ Status", "✖ Cancel"]]
+        ["🗓️ Weekly", "🗣️ Your take", "💬 Comments"], ["🧪 Trials", "🎥 Record", "ℹ️ Status"], ["✖ Cancel"]]
 SHORT = {"🚨 Breaking": "🚨 Breaking check", "🔴 Special": "🔴 Special edition", "📈 Chart": "📈 Create chart",
          "📊 Week charts": "📊 Charts of the Week"}
 FLOW_OF = {"🔴 Special edition": "special", "📚 Explainer": "explainer", "🔎 Fact check": "claim",
@@ -391,7 +392,10 @@ def route(st, kind, data, obj):
     TRIALS.A, TRIALS.D = A, sys.modules[__name__]
     CHART.A, CHART.D = A, sys.modules[__name__]
     TRENDS.A, TRENDS.D = A, sys.modules[__name__]
+    RECORD.A, RECORD.D = A, sys.modules[__name__]
     msg = (obj.get("message") or {}) if kind == "tap" else {}
+    if kind == "text" and RECORD.media_of(obj or {}):             # 🎥 a video sent to the chat
+        return RECORD.got_media(st, obj)
     if kind == "text":
         t = data.strip()
         t = SHORT.get(t, t)                                       # stage 67: short menu labels
@@ -399,6 +403,8 @@ def route(st, kind, data, obj):
         if low in ("/start", "menu", "/menu", "help", "/help"):
             menu("🤖 Newsdesk on Telegram — pick an option below.")
             return None
+        if t in (RECORD.MENU_TEXT, "/record"):                     # 🎥 Record
+            return RECORD.begin(st)
         if t == "🧪 Trials":                                      # change 3: make trial videos
             return TRIALS.begin(st)
         if t in ("/trials", "trials"):                            # the Newsdesk trial batches (as before)
@@ -432,6 +438,8 @@ def route(st, kind, data, obj):
             return AUTO.got_topic(st, f, t)
         if f and f.get("flow") == "trials" and f.get("step") == "topic":  # 🧪 Trials: the typed topic
             return TRIALS.got_topic(st, f, t)
+        if f and f.get("flow") == "record" and f.get("step") == "topic":  # 🎥 Record: my own topic
+            return RECORD.got_topic(st, f, t)
         if f and f.get("flow") == "chartx" and f.get("step") == "topic":  # 📈 Create chart: the typed topic
             return CHART.got_topic(st, f, t)
         if f and f.get("step") == "topic":                      # the typed topic
@@ -454,6 +462,8 @@ def route(st, kind, data, obj):
         return AUTO.delete_tap(st, parts, msg)
     if parts[0] == "tr" and len(parts) in (2, 3):                # 🧪 Trials: accounts / how many / status
         return TRIALS.tap(st, parts, msg)
+    if parts[0] in ("rc", "rv"):                                 # 🎥 Record
+        return RECORD.tap(st, parts, msg)
     if parts[0] == "trm" and len(parts) == 2:                    # 🧪 Trials: make / rewrite
         return TRIALS.draft_tap(st, parts, msg)
     if parts[0] not in ("c", "l", "w", "g", "x", "k"):
@@ -850,6 +860,9 @@ def post_env(ck, lang):
 def run_job(st, jid):
     os.environ["GITHUB_TOKEN"] = A.PAT
     job = (st.get("jobs") or {}).get(jid)
+    if (job or {}).get("label") == "record":                     # 🎥 Record: its own job (process, preview, post)
+        RECORD.A, RECORD.D = A, sys.modules[__name__]
+        return RECORD.run_job(st, jid)
     if not job or job["status"] != "queued":
         A.log("Nothing queued")
         return

@@ -640,9 +640,9 @@ def run_bot():
         DESK.TRIALS.tick(st)
     except Exception as e:
         log(f"Trial watch: {type(e).__name__}")
-    result = None
+    result = record_tick(st)                                          # 🎥 Record: Drive folder + reminder
     waiting_jobs = sorted(((j["t"], jid) for jid, j in (st.get("jobs") or {}).items() if j["status"] == "queued"))
-    if waiting_jobs:
+    if waiting_jobs and not result:
         result = waiting_jobs[0][1]
     while not result:
         if due(st, force or st.pop("_force_check", False)):
@@ -677,6 +677,8 @@ def run_bot():
                 break
         if ups:
             save_state(st)
+        if not result:
+            result = record_tick(st)                                  # every ~10 min while listening
         if result:
             break
         if st.get("_force_check"):
@@ -691,11 +693,24 @@ def run_bot():
         log(f"Videos requested ({len(job['tasks'])})")
         if out:
             with open(out, "a") as f:
-                f.write(f"post=true\njob={result}\n" + "".join(f"need_{c}={'true' if c in need else 'false'}\n"
+                f.write(f"post=true\njob={result}\nrecord={'true' if job.get('label') == 'record' else 'false'}\n" + "".join(f"need_{c}={'true' if c in need else 'false'}\n"
                                                               for c in CHANNELS))
     elif out:
         with open(out, "a") as f:
             f.write("post=false\n")
+
+
+def record_tick(st):
+    """🎥 Record: new videos in Drive (about every 10 min) and the one reminder. Returns a job id or None."""
+    try:
+        DESK.RECORD.A, DESK.RECORD.D = sys.modules[__name__], DESK
+        jid = DESK.RECORD.tick(st)
+        if jid:
+            save_state(st)
+        return jid
+    except Exception as e:
+        log(f"Record tick: {type(e).__name__}")
+        return None
 
 
 # ── job 2: render, approve, post ─────────────────────────────────────────────
