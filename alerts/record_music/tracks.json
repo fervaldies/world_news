@@ -1,0 +1,118 @@
+{
+ "made": "2026-12-08",
+ "engine": "storysim music_sf (FluidR3_GM soundfont, MIT)",
+ "tracks": [
+  {
+   "name": "calm_piano_1",
+   "file": "calm_piano_1.mp3",
+   "style": "calm_piano",
+   "seed": 3,
+   "moods": [
+    "calm",
+    "serious",
+    "warm"
+   ],
+   "seconds": 150
+  },
+  {
+   "name": "calm_piano_2",
+   "file": "calm_piano_2.mp3",
+   "style": "calm_piano",
+   "seed": 8,
+   "moods": [
+    "calm",
+    "serious",
+    "warm"
+   ],
+   "seconds": 150
+  },
+  {
+   "name": "lofi_desk_1",
+   "file": "lofi_desk_1.mp3",
+   "style": "lofi_desk",
+   "seed": 4,
+   "moods": [
+    "calm",
+    "relaxed"
+   ],
+   "seconds": 150
+  },
+  {
+   "name": "lofi_desk_2",
+   "file": "lofi_desk_2.mp3",
+   "style": "lofi_desk",
+   "seed": 9,
+   "moods": [
+    "calm",
+    "relaxed"
+   ],
+   "seconds": 150
+  },
+  {
+   "name": "soft_pulse_1",
+   "file": "soft_pulse_1.mp3",
+   "style": "soft_pulse",
+   "seed": 5,
+   "moods": [
+    "serious",
+    "tense"
+   ],
+   "seconds": 150
+  },
+  {
+   "name": "soft_pulse_2",
+   "file": "soft_pulse_2.mp3",
+   "style": "soft_pulse",
+   "seed": 12,
+   "moods": [
+    "serious",
+    "tense"
+   ],
+   "seconds": 150
+  },
+  {
+   "name": "warm_guitar_1",
+   "file": "warm_guitar_1.mp3",
+   "style": "warm_guitar",
+   "seed": 2,
+   "moods": [
+    "warm",
+    "relaxed",
+    "positive"
+   ],
+   "seconds": 150
+  },
+  {
+   "name": "warm_guitar_2",
+   "file": "warm_guitar_2.mp3",
+   "style": "warm_guitar",
+   "seed": 16,
+   "moods": [
+    "warm",
+    "relaxed",
+    "positive"
+   ],
+   "seconds": 150
+  },
+  {
+   "name": "bright_marimba_1",
+   "file": "bright_marimba_1.mp3",
+   "style": "bright_marimba",
+   "seed": 6,
+   "moods": [
+    "positive"
+   ],
+   "seconds": 150
+  },
+  {
+   "name": "bright_marimba_2",
+   "file": "bright_marimba_2.mp3",
+   "style": "bright_marimba",
+   "seed": 11,
+   "moods": [
+    "positive"
+   ],
+   "seconds": 150
+  }
+ ]
+}

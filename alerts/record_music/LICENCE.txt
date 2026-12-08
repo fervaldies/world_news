@@ -1,0 +1,2 @@
+Music beds for 🎥 Record — composed in code by Newsdesk (Newsdesk/music/make_record_tracks.py, storysim music_sf),
+played with the FluidR3_GM SoundFont (Frank Wen, MIT licence). No samples of recorded music, no third-party songs.

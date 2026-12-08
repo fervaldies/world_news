@@ -697,7 +697,7 @@ def make_variant(item, ck, logf):
         import record_style as RS
         r = RS.render(item["src_path"], out, item["words"], title, rec.get("channel") or "world", logo,
                       rec.get("source", ""), lang, design=item.get("design"), pops=item.get("pops") or [],
-                      work=folder, log=logf)
+                      work=folder, log=logf, zoom="pulse", music=item.get("music"))
     except Exception as e:                                      # the plain look, so a take is never lost
         with open(logf, "a") as f:
             f.write(f"\nrecord_style failed: {type(e).__name__}: {e}\n")
@@ -705,11 +705,12 @@ def make_variant(item, ck, logf):
         r = RV.render(item["src_path"], out, item["words"], title, REGION.get(rec.get("channel"), "WORLD"),
                       logo, rec.get("source", ""), lang, work=folder, log=logf)
         r["design"] = "00_plain"
-        item["design"], item["pop_used"] = "00_plain", []
+        item["design"], item["pop_used"], item["music"] = "00_plain", [], None
     A.log(f"Record: {rec['code']} {lang} rendered for {ck} in {time.time() - t0:.0f} s ({r['design']})")
     used = item.get("pop_used") or []
     cap = write_post_files(rec, lang, ck, folder, out, r["duration"],
-                           {"record_design": r["design"], "record_popups": len(used),
+                           {"record_design": r["design"], "record_popups": len(used), "record_music": r.get("music"),
+                            "record_zoom": r.get("zoom"),
                             "record_photos": [u["photo"] for u in used if u.get("photo")]})
     item["variants"][ck] = (out, cap, r)
     return item["variants"][ck]
@@ -723,7 +724,8 @@ def control_text(item):
     used = item.get("pop_used") or []
     nph = sum(1 for u in used if u.get("photo"))
     look = (f"🎨 Design: {design_label(item.get('design'))} · {len(used)} pop-ups" + (f" ({nph} photo{'' if nph == 1 else 's'})" if nph else "")
-            + " · " + " ".join(u["emoji"] for u in used))
+            + " · " + " ".join(u["emoji"] for u in used)
+            + "\n🎵 Music: " + (f"{item['music'].replace('_', ' ')} ({item.get('mood') or 'any'} mood)" if item.get("music") else "none"))
     return (f"🎥 {rec['code']}_{lang} · {rec['titles'].get(lang, '')} · {item['dur']:.0f} s\n{look}\n\n"
             f"Caption:\n{caption_text(rec, lang)}\nAccounts: {acc}\nHow: {how}")
 
@@ -964,6 +966,9 @@ def decide(st, jid, items, parts):
     if done and it.get("design"):
         uses = st.setdefault("record_design_uses", {})
         uses[it["design"]] = uses.get(it["design"], 0) + 1
+    if done and it.get("music"):
+        mu = st.setdefault("record_music_uses", {})
+        mu[it["music"]] = mu.get(it["music"], 0) + 1
     A.say(f"{'✅' if done and not failed else '⚠️'} {rec['code']}_{lang}: "
           + (("posted on " if it["how"] == "auto" else "sent to your phone: ") + ", ".join(done) if done else "nothing done")
           + (f"\n⚠️ Failed: {', '.join(failed)}" if failed else "") + "".join(notes))
@@ -992,17 +997,24 @@ def style_item(st, item, work, logf):
         item["design"] = RS.pick_design(st.get("record_design_uses") or {})
         rec, lang = item["rec"], item["lang"]
         script = "\n".join(rec["scripts"].get(lang) or []) or " ".join(w["w"] for w in item["words"])
-        plan = RS.plan_popups(A.ask, A.json_from, script, lang, rec["titles"].get(lang) or rec["topic"])
+        plan, item["mood"] = RS.plan_popups(A.ask, A.json_from, script, lang, rec["titles"].get(lang) or rec["topic"])
+        item["music"] = RS.pick_music(item["mood"], st.get("record_music_uses") or {})
         pop_kind = RS.DESIGNS[item["design"]].pop
         item["pops"], item["pop_used"] = RS.schedule(plan, item["words"], item["dur"], work, pop_kind=pop_kind)
         with open(logf, "a") as f:
-            f.write(f"\nstyle: {item['design']} · planned {len(plan)} pop-ups, used {len(item['pop_used'])}: "
+            f.write(f"\nstyle: {item['design']} · music {item['music']} ({item['mood'] or 'no'} mood) · planned {len(plan)} pop-ups, used {len(item['pop_used'])}: "
                     + json.dumps(item["pop_used"], ensure_ascii=False) + "\n")
     except Exception as e:
         with open(logf, "a") as f:
             f.write(f"\nstyle planning failed: {type(e).__name__}: {e}\n")
         item.setdefault("design", None)
         item["pops"], item["pop_used"] = [], []
+        if "music" not in item:                          # music never depends on the pop-up planning
+            try:
+                import record_style as RS
+                item["mood"], item["music"] = "", RS.pick_music("", st.get("record_music_uses") or {})
+            except Exception:
+                item["mood"], item["music"] = "", None
 
 
 def refresh_design_stats(st):

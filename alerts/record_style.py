@@ -4,7 +4,11 @@ record_style.py — 🎥 Record: the 10 designs (title, colours, logo, subtitles
     name = pick_design(uses)                       the least-used design so far (random among ties) → fair test
     plan = plan_popups(ask, json_from, script, lang, title)     6–8 keywords with an emoji, ≤ 3 with a photo query
     pops = schedule(plan, words, duration, work)   matched to the words as spoken; photos from Wikimedia (PD/CC0 only)
-    r    = render(src, out, words, title, region, logo, source, lang, design, pops, work, log)
+    track = pick_music(mood, uses)                 a music bed that fits the story's mood (least used first) → music_path()
+    r    = render(src, out, words, title, region, logo, source, lang, design, pops, work, log, zoom, music)
+Zoom ("pulse"): the camera picture eases in to 1.07× on each pop-up word and back out; the graphics stay still.
+Music: 10 beds composed in code (Newsdesk/music, FluidR3_GM soundfont, MIT) in record_music/, mixed ~22 dB under the
+voice and dipping a little more while Fer talks.
 
 Everything is drawn in Python (Pillow) and piped to ffmpeg as frames over the take, so pop-ups can animate.
 Safe area (1080×1920), clear of what the apps draw on top: top bar 0–230, caption/name/music 1440+, the right rail
@@ -772,8 +776,10 @@ def popup_frame(sprite, side, t, t0, t1, kind):
 POPUP_PROMPT = """You choose small pop-ups for a vertical news video. The presenter reads the script below; when he says a
 key word, an emoji (sometimes a photo) pops up beside his face.
 
-Return JSON only: {{"popups": [{{"say": "...", "emoji": "...", "label": "...", "photo": "..."}}]}}
+Return JSON only: {{"mood": "...", "popups": [{{"say": "...", "emoji": "...", "label": "...", "photo": "..."}}]}}
 Rules:
+- "mood": the tone of the story, for the soft background music: one of calm, serious, tense, warm, relaxed, positive
+  (deaths, war, disasters, crime → serious; good news, records, science wins → positive).
 - 6 to 8 pop-ups, spread from the start to the end of the script, in the order they are said.
 - "say": 1–3 words copied EXACTLY from the script (same spelling), the moment the pop-up appears.
 - "emoji": ONE standard emoji that clearly fits (flags are fine: 🇬🇧 🇫🇷 🇺🇸 …). No skin-tone or rare emoji. Keep it neutral,
@@ -790,22 +796,23 @@ Script ({lang_name}):
 
 
 def plan_popups(ask, json_from, script, lang, title=""):
-    """Asks the writer model for the pop-ups. Returns a list of {say, emoji, label, photo} ([] if it fails)."""
+    """Asks the writer model for the pop-ups and the story's mood. Returns ([{say, emoji, label, photo}], mood or "")."""
     if not script.strip():
-        return []
+        return [], ""
     try:
         out, _ = ask(POPUP_PROMPT.format(lang_name="Spanish (Spain)" if lang == "es" else "English", title=title,
                                          script=script[:3000]), max_tokens=900)
         j = json_from(out) or {}
     except Exception:
-        return []
+        return [], ""
     keep = []
     for p in (j.get("popups") or [])[:10]:
         if not isinstance(p, dict) or not str(p.get("say") or "").strip() or not str(p.get("emoji") or "").strip():
             continue
         keep.append({"say": str(p["say"]).strip()[:40], "emoji": str(p["emoji"]).strip()[:16],
                      "label": str(p.get("label") or "").strip()[:22], "photo": str(p.get("photo") or "").strip()[:60]})
-    return keep
+    mood = str(j.get("mood") or "").strip().lower()
+    return keep, (mood if mood in MOODS else "")
 
 
 def find_photo(query, folder):
@@ -871,6 +878,77 @@ def schedule(plan, words, duration, work, pop_kind="bubble", photos=True):
         side = "R" if side == "L" else "L"
         last = t0
     return out, used
+
+
+# ── zoom "pulse": the camera eases in on each pop-up word and back out (title, subtitles, pop-ups stay still) ──
+FACE = (0.5, 0.47)                                    # the zoom centre: where the face is in the frame
+PULSE = (0.45, 0.9, 0.8, 0.07)                        # ease in (s), hold (s), ease out (s), zoom (+7 %)
+
+
+def _ease(x):
+    return f"(0.5-0.5*cos(PI*clip({x},0,1)))"
+
+
+def zoom_expr(keys, dur):
+    """The zoom over time as an ffmpeg expression in t (1 = no zoom), or None. keys: the pop-up start times."""
+    a, h, r, amp = PULSE
+    terms, last = [], -9.0
+    for k in sorted(keys):
+        t0 = max(0.0, k - 0.2)
+        if t0 < last + 0.3 or t0 + a > dur:           # never two zooms on top of each other
+            continue
+        t1, t2 = t0 + a, t0 + a + h
+        t3 = min(dur, t2 + r)
+        terms.append(f"{amp}*(gte(t,{t0:.3f})*lt(t,{t1:.3f})*{_ease(f'(t-{t0:.3f})/{a}')}+gte(t,{t1:.3f})*lt(t,{t2:.3f})"
+                     f"+gte(t,{t2:.3f})*lt(t,{t3:.3f})*(1-{_ease(f'(t-{t2:.3f})/{r}')}))")
+        last = t3
+    return "1+" + "+".join(terms) if terms else None
+
+
+def zoom_filter(keys, dur):
+    z = zoom_expr(keys, dur)
+    if not z:
+        return ""
+    return (f",scale=w='2*trunc({W}*({z})/2)':h='2*trunc({H}*({z})/2)':eval=frame:flags=bicubic,"
+            f"crop={W}:{H}:x='(in_w-{W})*{FACE[0]}':y='(in_h-{H})*{FACE[1]}'")
+
+
+# ── music beds (made once with Newsdesk/music/make_record_tracks.py) ─────────
+MUSIC_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "record_music")
+MOODS = ("calm", "serious", "tense", "warm", "relaxed", "positive")
+MUSIC_DB = -18                                        # the bed's loudness against the voice (before the dip)
+
+
+def music_tracks():
+    try:
+        return [t for t in json.load(open(os.path.join(MUSIC_DIR, "tracks.json")))["tracks"]
+                if os.path.exists(os.path.join(MUSIC_DIR, t["file"]))]
+    except Exception:
+        return []
+
+
+def pick_music(mood, uses, rng=random):
+    """A track that fits the mood (any track if none fits), the least used so far, random among ties. None if none."""
+    tracks = music_tracks()
+    fit = [t for t in tracks if mood in t.get("moods", [])] or tracks
+    if not fit:
+        return None
+    low = min(int((uses or {}).get(t["name"], 0)) for t in fit)
+    return rng.choice([t["name"] for t in fit if int((uses or {}).get(t["name"], 0)) == low])
+
+
+def music_path(name):
+    p = next((os.path.join(MUSIC_DIR, t["file"]) for t in music_tracks() if t["name"] == name), None)
+    return p if p and os.path.exists(p) else None
+
+
+def music_filter(mus_in, dur):
+    """Voice (input 0) + music bed: the bed ~22 dB under the voice, dipping a little more while Fer talks."""
+    return (f"[0:a]aresample=48000,aformat=channel_layouts=stereo,loudnorm=I=-16:TP=-2:LRA=11,asplit[vo][vk];"
+            f"[{mus_in}:a]aresample=48000,aformat=channel_layouts=stereo,loudnorm=I={-16 + MUSIC_DB}:TP=-6,afade=t=in:d=1.2,"
+            f"afade=t=out:st={max(0.0, dur - 2.5):.2f}:d=2.5[mu];"
+            f"[mu][vk]sidechaincompress=threshold=0.05:ratio=2:attack=40:release=600:makeup=1[md];"
+            f"[vo][md]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.89[a]")
 
 
 # ── the finished video ───────────────────────────────────────────────────────
@@ -947,7 +1025,8 @@ def still(src, t, path):
     return Image.open(path).convert("RGBA") if os.path.exists(path) else None
 
 
-def render(src, out, words, title, region, logo_png=None, source="", lang="en", design=None, pops=(), work=".", log=None):
+def render(src, out, words, title, region, logo_png=None, source="", lang="en", design=None, pops=(), work=".", log=None,
+           zoom="pulse", music=None):
     """One finished Short in the given design with pop-ups. Returns {"path", "duration", "size", "groups", "design"}."""
     os.makedirs(work, exist_ok=True)
     w, h, dur, aud = RV.probe(src)
@@ -987,8 +1066,13 @@ def render(src, out, words, title, region, logo_png=None, source="", lang="en", 
               f"[s2]nullsink;")
     else:
         vf = f"{base}[base];"
-    vf += "[base][1:v]overlay=0:0:format=auto:shortest=1,format=yuv420p[v]"
+    zf = zoom_filter([p[0] for p in pops], dur) if zoom == "pulse" else ""
+    vf += f"[base]null{zf}[bz];[bz][1:v]overlay=0:0:format=auto:shortest=1,format=yuv420p[v]"
     af = "[0:a]aresample=48000,aformat=channel_layouts=stereo,loudnorm=I=-16:TP=-1.5:LRA=11[a]"
+    mpath = music_path(music) if music else None
+    if mpath and aud:
+        af = music_filter(2 + (2 if box else 0), dur)
+        extra += ["-stream_loop", "-1", "-i", mpath]
     cmd = ["ffmpeg", "-y", "-v", "error", "-fflags", "+genpts", "-i", src, "-f", "rawvideo", "-pix_fmt", "rgba",
            "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-"] + extra + ["-filter_complex", vf + (";" + af if aud else ""), "-map", "[v]"]
     cmd += ["-map", "[a]"] if aud else []
@@ -1037,4 +1121,5 @@ def render(src, out, words, title, region, logo_png=None, source="", lang="en", 
     if rc != 0 or not os.path.exists(out):
         raise RuntimeError("ffmpeg failed: " + err[-400:])
     return {"path": out, "duration": round(RV.probe(out)[2], 2), "size": os.path.getsize(out), "groups": len(groups),
-            "design": name, "strips": list(box) if box else None}
+            "design": name, "strips": list(box) if box else None, "zoom": zoom if zf else None,
+            "music": music if (mpath and aud) else None}
