@@ -1,80 +1,114 @@
-date: 2026-12-01
+date: 2026-12-08
 day: Tuesday
 news:
-- title: A strong earthquake strikes southern Mexico and triggers multiple aftershocks
-  source: Lokmat Times
-  url: https://www.lokmattimes.com/international/strong-earthquake-strikes-southern-mexico-triggers-multiple-aftershocks-a001-w01/
+- title: Thousands flood Mexican streets to protest new election rules.
+  source: U.S. News & World Report
+  url: https://www.usnews.com/news/world/articles/2026-12-06/thousands-flood-mexico-streets-in-protest-over-election-rules
   good: false
   trending: false
-  why: ''
-  cat: WEATHER
+  why: Changes to voting laws can alter how elections are conducted.
+  cat: POLITICS
   visual:
     type: map
     country: Mexico
-    place: Southern Mexico
-    lat: 16.5
-    lon: -94.5
+    place: Mexico City
+    lat: 19.4326
+    lon: -99.1332
     span: 12
-  photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/2023_Turkey_Earthquake_Damage_Diyarbakir.jpg/1280px-2023_Turkey_Earthquake_Damage_Diyarbakir.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: VOA · Public domain · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:2023_Turkey_Earthquake_Damage_Diyarbakir.jpg
-    query: earthquake damage rubble
-- title: Israel plans to deploy over 200,000 NVIDIA chips to power AI infrastructure by 2030
-  source: Lokmat Times
-  url: https://www.lokmattimes.com/business/israel-to-deploy-over-200000-nvidia-gpus-to-power-ai-infrastructure-by-2030-a001-w01/
+- title: Mexico's Sheinbaum expects US tariff relief on autos and metals ahead of the G20.
+  source: U.S. News & World Report
+  url: https://www.usnews.com/news/world/articles/2026-12-03/mexicos-sheinbaum-optimistic-on-us-tariff-relief-on-autos-metals-ahead-of-g20
   good: false
   trending: false
-  why: AI infrastructure investments will shape future job markets and digital services.
-  cat: TECH
+  why: ''
+  cat: ECONOMY
   visual:
-    type: icon
+    type: map
+    country: Mexico
+    place: Mexico City
+    lat: 19.4326
+    lon: -99.1332
+    span: 25
   photo:
-    url: https://live.staticflickr.com/4720/39452841025_8876b6be29_b.jpg
-    credit: Diego3336 · CC BY 2.0 · Flickr
-    page: https://www.flickr.com/photos/31018257@N00/39452841025
-    query: microchip processor semiconductor
-  chart_check:
-    result: 'not used: 57 isn''t in the article'
-- title: Peace envoy Mladenov urges Israel to halt unnecessary Gaza strikes and tells Hamas to disarm
-  source: Lokmat Times
-  url: https://www.lokmattimes.com/international/board-of-peace-envoy-mladenov-urges-israel-to-halt-unnecessary-gaza-strikes-and-tells-hamas-to-disarm-a001-w01/
+    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Geely_assembly_line_in_Beilun%2C_Ningbo.JPG/1280px-Geely_assembly_line_in_Beilun%2C_Ningbo.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+    credit: Siyuwj · CC BY-SA 3.0 · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:Geely_assembly_line_in_Beilun,_Ningbo.JPG
+    query: automobile assembly line
+- title: Trump reportedly ignores Netanyahu's call amid push to start a war with Iran.
+  source: Times Now
+  url: https://www.timesnownews.com/world/us/us-news/donald-trump-rejects-netanyahu-call-us-iran-israel-war-latest-updates-article-156631922
+  good: false
+  trending: false
+  why: Regional conflicts can disrupt global stability and spark energy crises.
+  cat: CONFLICT
+  visual:
+    type: map
+    country: United States of America
+    place: Washington
+    lat: 38.8951
+    lon: -77.0364
+    span: 25
+    country2: Israel
+    place2: Jerusalem
+    lat2: 31.7683
+    lon2: 35.2137
+    span2: 25
+  photo:
+    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/Capitol_Building_Full_View.jpg/1280px-Capitol_Building_Full_View.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+    credit: Noclip · Public domain · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:Capitol_Building_Full_View.jpg
+    query: government building exterior
+- title: France warns Russia will step up attacks on Ukrainian civilians and cyber warfare.
+  source: U.S. News & World Report
+  url: https://www.usnews.com/news/world/articles/2026-12-07/france-expects-russia-to-intensify-attacks-on-ukraines-civilians-hybrid-warfare
   good: false
   trending: false
   why: ''
   cat: CONFLICT
   visual:
     type: map
-    country: Israel
-    place: Gaza
-    lat: 31.5
-    lon: 34.47
-    span: 3
-- title: North Korean leader Kim Jong Un arrives in Beijing for his first state visit to China
-  source: WTOP
-  url: https://wtop.com/world/2026/12/north-koreas-kim-heads-to-china-for-first-state-visit/
+    country: France
+    place: Paris
+    lat: 48.8566
+    lon: 2.3522
+    span: 25
+    country2: Ukraine
+    place2: Kyiv
+    lat2: 50.4501
+    lon2: 30.5234
+    span2: 25
+  photo:
+    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/Behind_the_Screens-_378th_ECS_Keeps_Team_Phoenix_Connected_%289040337%29.jpg/1280px-Behind_the_Screens-_378th_ECS_Keeps_Team_Phoenix_Connected_%289040337%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+    credit: U.S. Air Force photo by Senior Airman Kevin Dunkle · Public domain · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:Behind_the_Screens-_378th_ECS_Keeps_Team_Phoenix_Connected_(9040337).jpg
+    query: cyber security screen
+- title: UN water talks try to regain momentum following climate summit divisions.
+  source: Al-Monitor
+  url: https://www.al-monitor.com/originals/2026/12/un-water-talks-seek-momentum-after-climate-summit-divisions
   good: false
   trending: false
   why: ''
-  cat: WORLD
+  cat: CLIMATE
   visual:
-    type: map
-    country: China
-    place: Beijing
-    lat: 39.9
-    lon: 116.4
-    span: 3
-- title: Benz reopens voluntary exit programs in Germany with payouts up to 422,000 euros
-  source: Lokmat Times
-  url: https://www.lokmattimes.com/technology/mercedes-benz-reopens-voluntary-exit-programme-in-germany-with-payouts-up-to-422000-euros-a001-w02/
-  good: false
-  trending: false
-  why: Voluntary exit programs can signal broader economic shifts and job security trends.
-  cat: BUSINESS
-  visual:
-    type: icon
+    type: chart
+    chart: waffle
+    unit: '%'
+    prefix: ''
+    decimals: 1
+    source: Reuters
+    hedge: false
+    title_en: global freshwater used by agriculture
+    labels_en:
+    - of global freshwater used by agriculture
+    values:
+    - 72
+    fallback:
+      type: icon
   photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/Detail_of_1927_Mercedes_630K_-_Mercedes-Benz_Factory_-_Vance_-_Alabama_-_USA_%2834355629966%29.jpg/1280px-Detail_of_1927_Mercedes_630K_-_Mercedes-Benz_Factory_-_Vance_-_Alabama_-_USA_%2834355629966%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: Adam Jones from Kelowna, BC, Canada · CC BY-SA 2.0 · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:Detail_of_1927_Mercedes_630K_-_Mercedes-Benz_Factory_-_Vance_-_Alabama_-_USA_(34355629966).jpg
-    query: Mercedes Benz factory
+    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Water_flowing_rapidly_through_the_L%C3%A5ddej%C3%A5hk%C3%A5_river_%28DSCF1405%29.jpg/1280px-Water_flowing_rapidly_through_the_L%C3%A5ddej%C3%A5hk%C3%A5_river_%28DSCF1405%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+    credit: Trougnouf (Benoit Brummer) · CC BY 4.0 · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:Water_flowing_rapidly_through_the_L%C3%A5ddej%C3%A5hk%C3%A5_river_(DSCF1405).jpg
+    query: flowing river water
+  chart_check:
+    result: ok
+    template: waffle

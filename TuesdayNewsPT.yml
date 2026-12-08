@@ -1,80 +1,117 @@
-date: 2026-12-01
+date: 2026-12-08
 day: Tuesday
 news:
-- title: Forte terremoto atinge o sul do México e provoca várias réplicas
-  source: Lokmat Times
-  url: https://www.lokmattimes.com/international/strong-earthquake-strikes-southern-mexico-triggers-multiple-aftershocks-a001-w01/
+- title: Milhares tomam ruas do México para protestar contra novas regras eleitorais.
+  source: U.S. News & World Report
+  url: https://www.usnews.com/news/world/articles/2026-12-06/thousands-flood-mexico-streets-in-protest-over-election-rules
   good: false
   trending: false
-  why: ''
-  cat: WEATHER
+  why: Mudanças nas leis eleitorais podem alterar a forma como as eleições são realizadas.
+  cat: POLITICS
   visual:
     type: map
     country: Mexico
-    place: Sul do México
-    lat: 16.5
-    lon: -94.5
+    place: Cidade do México
+    lat: 19.4326
+    lon: -99.1332
     span: 12
-  photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/2023_Turkey_Earthquake_Damage_Diyarbakir.jpg/1280px-2023_Turkey_Earthquake_Damage_Diyarbakir.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: VOA · Public domain · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:2023_Turkey_Earthquake_Damage_Diyarbakir.jpg
-    query: earthquake damage rubble
-- title: Israel planeja implantar mais de 200.000 chips da NVIDIA para alimentar infraestrutura de IA até 2030
-  source: Lokmat Times
-  url: https://www.lokmattimes.com/business/israel-to-deploy-over-200000-nvidia-gpus-to-power-ai-infrastructure-by-2030-a001-w01/
+- title: Sheinbaum, do México, espera alívio de tarifas dos EUA sobre carros e metais antes do G20.
+  source: U.S. News & World Report
+  url: https://www.usnews.com/news/world/articles/2026-12-03/mexicos-sheinbaum-optimistic-on-us-tariff-relief-on-autos-metals-ahead-of-g20
   good: false
   trending: false
-  why: Os investimentos em infraestrutura de IA moldarão os futuros mercados de trabalho e serviços digitais.
-  cat: TECH
+  why: ''
+  cat: ECONOMY
   visual:
-    type: icon
+    type: map
+    country: Mexico
+    place: Cidade do México
+    lat: 19.4326
+    lon: -99.1332
+    span: 25
   photo:
-    url: https://live.staticflickr.com/4720/39452841025_8876b6be29_b.jpg
-    credit: Diego3336 · CC BY 2.0 · Flickr
-    page: https://www.flickr.com/photos/31018257@N00/39452841025
-    query: microchip processor semiconductor
-  chart_check:
-    result: 'not used: 57 isn''t in the article'
-- title: Enviado de paz Mladenov insta Israel a suspender ataques desnecessários em Gaza e diz ao Hamas para se desarmar
-  source: Lokmat Times
-  url: https://www.lokmattimes.com/international/board-of-peace-envoy-mladenov-urges-israel-to-halt-unnecessary-gaza-strikes-and-tells-hamas-to-disarm-a001-w01/
+    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Geely_assembly_line_in_Beilun%2C_Ningbo.JPG/1280px-Geely_assembly_line_in_Beilun%2C_Ningbo.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+    credit: Siyuwj · CC BY-SA 3.0 · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:Geely_assembly_line_in_Beilun,_Ningbo.JPG
+    query: automobile assembly line
+- title: Trump teria ignorado ligação de Netanyahu em meio a pressões para iniciar guerra com o Irã.
+  source: Times Now
+  url: https://www.timesnownews.com/world/us/us-news/donald-trump-rejects-netanyahu-call-us-iran-israel-war-latest-updates-article-156631922
+  good: false
+  trending: false
+  why: Conflitos regionais podem perturbar a estabilidade global e desencadear crises energéticas.
+  cat: CONFLICT
+  visual:
+    type: map
+    country: United States of America
+    place: Washington
+    lat: 38.8951
+    lon: -77.0364
+    span: 25
+    country2: Israel
+    place2: Jerusalém
+    lat2: 31.7683
+    lon2: 35.2137
+    span2: 25
+  photo:
+    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/Capitol_Building_Full_View.jpg/1280px-Capitol_Building_Full_View.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+    credit: Noclip · Public domain · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:Capitol_Building_Full_View.jpg
+    query: government building exterior
+- title: França alerta que Rússia intensificará ataques contra civis ucranianos e guerra cibernética.
+  source: U.S. News & World Report
+  url: https://www.usnews.com/news/world/articles/2026-12-07/france-expects-russia-to-intensify-attacks-on-ukraines-civilians-hybrid-warfare
   good: false
   trending: false
   why: ''
   cat: CONFLICT
   visual:
     type: map
-    country: Israel
-    place: Faixa de Gaza
-    lat: 31.5
-    lon: 34.47
-    span: 3
-- title: Líder norte-coreano Kim Jong Un chega a Pequim para sua primeira visita de Estado à China
-  source: WTOP
-  url: https://wtop.com/world/2026/12/north-koreas-kim-heads-to-china-for-first-state-visit/
+    country: France
+    place: Paris
+    lat: 48.8566
+    lon: 2.3522
+    span: 25
+    country2: Ukraine
+    place2: Kiev
+    lat2: 50.4501
+    lon2: 30.5234
+    span2: 25
+  photo:
+    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/Behind_the_Screens-_378th_ECS_Keeps_Team_Phoenix_Connected_%289040337%29.jpg/1280px-Behind_the_Screens-_378th_ECS_Keeps_Team_Phoenix_Connected_%289040337%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+    credit: U.S. Air Force photo by Senior Airman Kevin Dunkle · Public domain · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:Behind_the_Screens-_378th_ECS_Keeps_Team_Phoenix_Connected_(9040337).jpg
+    query: cyber security screen
+- title: Conversas da ONU sobre água tentam retomar impulso após divisões em cúpula do clima.
+  source: Al-Monitor
+  url: https://www.al-monitor.com/originals/2026/12/un-water-talks-seek-momentum-after-climate-summit-divisions
   good: false
   trending: false
   why: ''
-  cat: WORLD
+  cat: CLIMATE
   visual:
-    type: map
-    country: China
-    place: Pequim
-    lat: 39.9
-    lon: 116.4
-    span: 3
-- title: Mercedes-Benz reabre programas de demissão voluntária na Alemanha com indenizações de até 422.000 euros
-  source: Lokmat Times
-  url: https://www.lokmattimes.com/technology/mercedes-benz-reopens-voluntary-exit-programme-in-germany-with-payouts-up-to-422000-euros-a001-w02/
-  good: false
-  trending: false
-  why: Os programas de desligamento voluntário podem indicar mudanças econômicas mais amplas e tendências de segurança no emprego.
-  cat: BUSINESS
-  visual:
-    type: icon
+    type: chart
+    chart: waffle
+    unit: '%'
+    prefix: ''
+    decimals: 1
+    source: Reuters
+    hedge: false
+    title_en: global freshwater used by agriculture
+    labels_en:
+    - of global freshwater used by agriculture
+    values:
+    - 72
+    title_pt: água doce global usada pela agricultura
+    labels_pt:
+    - da água doce global usada pela agricultura
+    fallback:
+      type: icon
   photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/Detail_of_1927_Mercedes_630K_-_Mercedes-Benz_Factory_-_Vance_-_Alabama_-_USA_%2834355629966%29.jpg/1280px-Detail_of_1927_Mercedes_630K_-_Mercedes-Benz_Factory_-_Vance_-_Alabama_-_USA_%2834355629966%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: Adam Jones from Kelowna, BC, Canada · CC BY-SA 2.0 · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:Detail_of_1927_Mercedes_630K_-_Mercedes-Benz_Factory_-_Vance_-_Alabama_-_USA_(34355629966).jpg
-    query: Mercedes Benz factory
+    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Water_flowing_rapidly_through_the_L%C3%A5ddej%C3%A5hk%C3%A5_river_%28DSCF1405%29.jpg/1280px-Water_flowing_rapidly_through_the_L%C3%A5ddej%C3%A5hk%C3%A5_river_%28DSCF1405%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+    credit: Trougnouf (Benoit Brummer) · CC BY 4.0 · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:Water_flowing_rapidly_through_the_L%C3%A5ddej%C3%A5hk%C3%A5_river_(DSCF1405).jpg
+    query: flowing river water
+  chart_check:
+    result: ok
+    template: waffle
