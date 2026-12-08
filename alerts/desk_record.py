@@ -239,7 +239,10 @@ def system_text(langs):
         "exact number as reported. Name the main source ONCE in the script (\"según Reuters\" / \"Reuters reports\"). "
         "If something isn't confirmed, say so. Add no detail the sources don't give.\n"
         "SHAPE (every language): line 1 is the hook (max 8 words: the most surprising fact, or a sharp question); then "
-        "the 2–3 facts; one line on why it matters; the LAST line is a question for viewers to answer in the comments. "
+        "the 2–3 facts; one line on why it matters; then END with two lines: (1) a question for viewers about THIS story "
+        "(specific, easy to answer, not generic), (2) a short invitation to comment that fits the story, e.g. \"Leave "
+        "your comments and let us know what you think\" / \"Déjanoslo en los comentarios\" — natural in each language "
+        "and worded differently each time, not always the same phrase. "
         "Short lines of 3–8 words, one phrase per line, easy to read on a teleprompter. Plain words, no jargon, no "
         "emojis, no hashtags, no stage directions. Numbers in digits. Neutral: no opinions of his own.\n"
         f"LENGTH: {lw} (about 14–22 short lines) — count them.\nLanguages: " + "; ".join(f"{l.upper()} = {want[l]}" for l in langs) + ".\n"
@@ -372,8 +375,10 @@ def check(y, langs):
             warn.append(f"{L}: {n} words (about {secs(lines, l)} s; aim for {lo}–{hi})")
         if len(lines[0].split()) > 10:
             warn.append(f"{L}: the hook (line 1) is long")
-        if not lines[-1].rstrip().endswith("?"):
-            warn.append(f"{L}: the last line isn't a question")
+        if not any(x.rstrip().endswith("?") for x in lines[-3:]):
+            warn.append(f"{L}: no question for viewers at the end")
+        if not re.search(r"coment|comment", " ".join(lines[-2:]), re.I):
+            warn.append(f"{L}: the last line doesn't invite comments")
         long_ = [x for x in lines if len(x.split()) > 10]
         if long_:
             warn.append(f"{L}: {len(long_)} line(s) over 10 words")
