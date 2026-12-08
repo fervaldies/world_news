@@ -14,10 +14,18 @@
   html, body { margin: 0; height: 100%; background: #000; color: #fff; font: 16px/1.4 system-ui, sans-serif;
                overscroll-behavior: none; touch-action: manipulation; }
   button { font: inherit; color: inherit; border: 0; cursor: pointer; }
-  #stage { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-  #frame { position: relative; height: 100%; width: min(100vw, calc(100dvh * 9 / 16)); background: #111; overflow: hidden; }
-  #cam { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #111; }
-  #cam.mirror { transform: scaleX(-1); }
+  #stage { position: fixed; inset: 0; display: flex; align-items: flex-start; justify-content: center; overflow: hidden; }
+  /* exactly 9:16, like the finished video (taller phones get a black strip under it for the buttons) */
+  #frame { position: relative; width: min(100vw, calc(100dvh * 9 / 16)); aspect-ratio: 9 / 16; background: #111;
+           overflow: hidden; }
+  #cam { position: absolute; left: 0; top: 0; width: 2px; height: 2px; opacity: 0; pointer-events: none; }
+  #view { position: absolute; inset: 0; width: 100%; height: 100%; background: #111; }
+  #view.mirror { transform: scaleX(-1); }
+  #zoom { position: fixed; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 118px); display: flex;
+          justify-content: center; gap: 10px; }
+  #zoom button { min-width: 54px; height: 38px; border-radius: 19px; background: rgba(0,0,0,.55); font-size: 15px;
+                 font-weight: 700; border: 1.5px solid rgba(255,255,255,.35); }
+  #zoom button.on { background: var(--yellow); color: #000; border-color: var(--yellow); }
   /* the script, just under the front camera */
   #tp { position: absolute; top: calc(env(safe-area-inset-top) + 6px); left: 50%; transform: translateX(-50%);
         width: var(--tp-width); height: 38%; border-radius: 14px; overflow: hidden;
@@ -37,7 +45,7 @@
   #rec.dot::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #f22;
                      margin-right: 6px; animation: blink 1s infinite; }
   @keyframes blink { 50% { opacity: .2; } }
-  #bar { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 12px calc(env(safe-area-inset-bottom) + 18px);
+  #bar { position: fixed; left: 0; right: 0; bottom: 0; padding: 14px 12px calc(env(safe-area-inset-bottom) + 18px);
          display: flex; justify-content: center; align-items: center; gap: 14px;
          background: linear-gradient(transparent, rgba(0,0,0,.75)); }
   .btn { min-width: 64px; height: 64px; border-radius: 32px; padding: 0 16px; background: rgba(255,255,255,.16);
@@ -76,6 +84,8 @@
 <body>
 <div id="stage"><div id="frame">
   <video id="cam" playsinline muted autoplay></video>
+  <canvas id="view" width="1080" height="1920"></canvas>
+  <div id="zoom" class="hide"></div>
   <div id="tp"><div id="tpInner"></div><div id="tpMark"></div><div id="tpBadge">⏸ text paused · drag to scroll</div></div>
   <div id="hud"><span class="chip" id="who">—</span><span class="chip" id="rec">00:00</span></div>
   <div id="count" class="hide">3</div>
@@ -139,7 +149,8 @@ const TG_MAX = 20 * 1000 * 1000;
 const NAMES = { es: "🇪🇸 Español", en: "🇬🇧 English" };
 const NEXT = { es: "Next: 🇪🇸 Spanish", en: "Next: 🇬🇧 English" };
 const DEF = { font: "system-ui, sans-serif", size: 34, line: 1.35, color: "#ffffff", bg: 0.55, width: 92, speed: 40,
-              count: "1", mirror: "preview", quality: "best" };
+              count: "1", mirror: "preview", quality: "best", zoom: 1 };
+const ZOOMS = [0.6, 0.8, 1, 1.3];
 const $ = (id) => document.getElementById(id);
 const S = Object.assign({}, DEF, JSON.parse(localStorage.getItem("nd_tp_settings") || "{}"));
 let DATA = null, order = [], idx = 0, stream = null, rec = null, mime = "", take = null;
@@ -174,7 +185,7 @@ function applySettings() {
   const r = document.documentElement.style;
   r.setProperty("--tp-font", S.font); r.setProperty("--tp-size", S.size + "px"); r.setProperty("--tp-line", S.line);
   r.setProperty("--tp-color", S.color); r.setProperty("--tp-bg", S.bg); r.setProperty("--tp-width", S.width + "%");
-  $("cam").classList.toggle("mirror", S.mirror === "preview" || S.mirror === "both");
+  $("view").classList.toggle("mirror", S.mirror === "preview" || S.mirror === "both");
   $("tpInner").dataset.mirror = (S.mirror === "text" || S.mirror === "both") ? "1" : "";
   localStorage.setItem("nd_tp_settings", JSON.stringify(S));
   paint();
@@ -189,6 +200,8 @@ for (const [id, k] of Object.entries(SET)) {
 // ── screens ──────────────────────────────────────────────────────────────────
 function show(id) {
   for (const s of ["start", "between", "done", "player", "settings"]) $(s).classList.toggle("hide", s !== id);
+  $("bar").classList.toggle("hide", !!id);
+  buttons();
 }
 function buttons() {
   const on = (id, v) => $(id).classList.toggle("hide", !v);
@@ -196,6 +209,7 @@ function buttons() {
   on("bPause", state === "recording" || state === "paused"); on("bStop", state === "recording" || state === "paused");
   on("bRestart", state !== "ready" && state !== "countdown");
   on("bWatch", state === "stopped"); on("bKeep", state === "stopped");
+  $("zoom").classList.toggle("hide", !(stream && state === "ready" && $("bar") && !$("bar").classList.contains("hide")));
   $("bPause").textContent = state === "paused" ? "▶ Resume" : "⏸ Pause";
   $("rec").classList.toggle("dot", state === "recording");
 }
@@ -214,11 +228,57 @@ function setScript() {
 async function camera() {
   if (stream) return;
   stream = await navigator.mediaDevices.getUserMedia({
-    video: { facingMode: "user", width: { ideal: 1080 }, height: { ideal: 1920 }, frameRate: { ideal: 30 } },
+    video: { facingMode: "user", width: { ideal: 1440 }, height: { ideal: 1920 }, frameRate: { ideal: 30 }, zoom: true },
     audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
   $("cam").srcObject = stream;
   const s = stream.getVideoTracks()[0].getSettings();
   $("camInfo").textContent = `Camera: ${s.width}×${s.height} @ ${Math.round(s.frameRate || 0)} fps · ${pickMime() || "no recorder"}`;
+  const caps = stream.getVideoTracks()[0].getCapabilities ? stream.getVideoTracks()[0].getCapabilities() : {};
+  hwZoom = caps.zoom && caps.zoom.max > caps.zoom.min ? caps.zoom : null;
+  $("camInfo").textContent += hwZoom ? ` · camera zoom ${hwZoom.min}–${hwZoom.max}×` : " · zoom by framing";
+  zoomButtons(); await setZoom(S.zoom);
+}
+
+// ── zoom: the camera's own zoom where Chrome allows it, otherwise framing on a 1080×1920 canvas ──
+let hwZoom = null, digital = 1, canvasStream = null;
+const view = $("view"), vctx = view.getContext("2d");
+const blur = document.createElement("canvas"); blur.width = 27; blur.height = 48;
+const bctx = blur.getContext("2d");
+function zoomButtons() {
+  const box = $("zoom"); box.innerHTML = "";
+  for (const z of ZOOMS) {
+    const b = document.createElement("button"); b.textContent = `${z}×`; b.dataset.z = z;
+    b.className = z === S.zoom ? "on" : ""; b.onclick = () => setZoom(z); box.appendChild(b);
+  }
+}
+async function setZoom(z) {
+  if (state !== "ready") return;
+  S.zoom = z; localStorage.setItem("nd_tp_settings", JSON.stringify(S));
+  let hw = 1;
+  if (hwZoom) {
+    hw = Math.min(hwZoom.max, Math.max(hwZoom.min, z));
+    try { await stream.getVideoTracks()[0].applyConstraints({ advanced: [{ zoom: hw }] }); }
+    catch (e) { hw = 1; }
+  }
+  digital = z / hw;                                  // what the camera can't do, the framing does
+  for (const b of $("zoom").children) b.className = parseFloat(b.dataset.z) === z ? "on" : "";
+}
+function drawView() {
+  const v = $("cam"), W = 1080, H = 1920, vw = v.videoWidth, vh = v.videoHeight;
+  if (!vw || !vh) return;
+  const cover = Math.max(W / vw, H / vh), sc = cover * digital, dw = vw * sc, dh = vh * sc;
+  if (dw < W - 1 || dh < H - 1) {                     // zoomed out past the camera picture: blurred fill behind
+    const bw = vw * Math.max(27 / vw, 48 / vh), bh = vh * Math.max(27 / vw, 48 / vh);
+    bctx.drawImage(v, (27 - bw) / 2, (48 - bh) / 2, bw, bh);
+    vctx.imageSmoothingEnabled = true; vctx.drawImage(blur, 0, 0, W, H);
+    vctx.fillStyle = "rgba(0,0,0,.35)"; vctx.fillRect(0, 0, W, H);
+  }
+  vctx.drawImage(v, (W - dw) / 2, (H - dh) / 2, dw, dh);
+}
+function recordStream() {
+  if (Math.abs(digital - 1) < 0.01) return stream;   // 1× (or the camera's own zoom): straight from the camera
+  if (!canvasStream) canvasStream = view.captureStream(30);
+  return new MediaStream([...canvasStream.getVideoTracks(), ...stream.getAudioTracks()]);
 }
 function pickMime() {
   const c = ["video/mp4;codecs=avc1.640028,mp4a.40.2", "video/mp4;codecs=avc1,mp4a", "video/mp4",
@@ -240,7 +300,7 @@ async function startRec() {
   mime = pickMime();
   const opts = { videoBitsPerSecond: S.quality === "small" ? 2400000 : 8000000, audioBitsPerSecond: 128000 };
   if (mime) opts.mimeType = mime;
-  const r = new MediaRecorder(stream, opts), parts = [];       // each take keeps its own data (Restart is safe)
+  const r = new MediaRecorder(recordStream(), opts), parts = [];       // each take keeps its own data (Restart is safe)
   r.ondataavailable = (e) => { if (e.data && e.data.size) parts.push(e.data); };
   r.onstop = () => {
     if (r._discard) return;
@@ -290,7 +350,7 @@ function frame(t) {
     offset = Math.min(offset, max);
   }
   lastT = state === "recording" ? t : 0;
-  tick(); paint(); requestAnimationFrame(frame);
+  drawView(); tick(); paint(); requestAnimationFrame(frame);
 }
 let dragging = false, downY = 0, downOff = 0, moved = 0;
 $("tp").addEventListener("pointerdown", (e) => { dragging = true; downY = e.clientY; downOff = offset; moved = 0;
@@ -438,6 +498,7 @@ $("bStart").onclick = async () => {
     ". Allow the camera and microphone for this page, and open it in Chrome."; return; }
   idx = 0; setScript(); show(null); buttons();
 };
+window.addEventListener("resize", () => paint());
 $("bRec").onclick = () => startRec();
 $("bPause").onclick = pauseRec;
 $("bStop").onclick = stopRec;
@@ -456,7 +517,7 @@ $("bAgain").onclick = () => {
 };
 window.addEventListener("beforeunload", (e) => { if (state === "recording" || state === "paused" || take) e.preventDefault(); });
 window.__tp = { get state() { return state; }, get offset() { return offset; }, get take() { return take; },
-                get textPaused() { return textPaused; }, S, doneScreen, idb };
+                get textPaused() { return textPaused; }, get digital() { return digital; }, setZoom, S, doneScreen, idb };
 applySettings(); buttons(); load(); requestAnimationFrame(frame);
 </script>
 </body>
