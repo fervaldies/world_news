@@ -405,6 +405,9 @@ def route(st, kind, data, obj):
             return None
         if t in (RECORD.MENU_TEXT, "/record"):                     # 🎥 Record
             return RECORD.begin(st)
+        if low in ("/designs", "designs"):                        # 🎨 which Record design does best
+            RECORD.designs_report(st)
+            return None
         if t == "🧪 Trials":                                      # change 3: make trial videos
             return TRIALS.begin(st)
         if t in ("/trials", "trials"):                            # the Newsdesk trial batches (as before)

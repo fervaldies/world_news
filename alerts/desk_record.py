@@ -38,6 +38,8 @@ TG_SEND_MAX = 49 * 1000 * 1000               # bots can send files up to 50 MB
 REMIND_H = float(os.environ.get("RECORD_REMIND_H") or 4)
 DRIVE_EVERY_MIN = 9
 KEEP_DAYS = 21
+STATS_EVERY_H = 20                                          # design results refreshed from news-metrics about daily
+STATS_MIN_AGE_D = 3                                         # a post counts once it is 3 days old (views settled)
 REGION = {"australia": "AUS", "europe": "EUROPE", "world": "WORLD"}
 LANG_NAME = {"es": "🇪🇸 ES", "en": "🇬🇧 EN"}
 WORDS = {"es": (110, 155), "en": (95, 145)}                  # 40–60 s read aloud
@@ -539,6 +541,8 @@ def tick(st):
             send(f"⏰ {r['code']} “{r['titles'].get(missing[0], r['topic'])}”: the "
                  f"{' + '.join(l.upper() for l in missing)} take hasn't arrived yet.",
                  [[("📜 Teleprompter", teleprompter_url(r, missing, rerecord=True))]])
+    if now - A.parse_iso(st.get("record_stats_at") or "2000-01-01T00:00:00Z") > timedelta(hours=STATS_EVERY_H):
+        refresh_design_stats(st)
     last = st.get("record_drive_at")
     if last and now - A.parse_iso(last) < timedelta(minutes=DRIVE_EVERY_MIN):
         return None
@@ -624,7 +628,7 @@ def caption_text(rec, lang):
     return "\n".join(x for x in body if x is not None).strip() + "\n"
 
 
-def write_post_files(rec, lang, ck, folder, video, dur):
+def write_post_files(rec, lang, ck, folder, video, dur, style=None):
     os.makedirs(folder, exist_ok=True)
     cap = os.path.join(folder, f"caption_{lang}_record.txt")
     with open(cap, "w", encoding="utf-8") as f:
@@ -633,8 +637,8 @@ def write_post_files(rec, lang, ck, folder, video, dur):
     with open(os.path.join(folder, f"meta_{lang}_record.json"), "w", encoding="utf-8") as f:
         json.dump({"channel": ck, "lang": lang, "kind": "record", "trial": False, "voice": True, "presenter": True,
                    "duration_s": dur, "source": "telegram", "record_code": rec["code"], "topic": rec["topic"],
-                   "news_source": rec.get("source", ""), "comment": (q + " 👇") if q else None, "created_at": A.iso()},
-                  f, ensure_ascii=False)
+                   "news_source": rec.get("source", ""), "comment": (q + " 👇") if q else None, "created_at": A.iso(),
+                   **(style or {})}, f, ensure_ascii=False)
     return cap
 
 
@@ -687,11 +691,26 @@ def make_variant(item, ck, logf):
     out = os.path.join(folder, f"reel_{lang}_record.mp4")
     logo = os.path.join(d, f"sting_{lang}.png")
     t0 = time.time()
-    r = RV.render(item["src_path"], out, item["words"], rec["titles"].get(lang) or rec["topic"],
-                  REGION.get(rec.get("channel"), "WORLD"),                       # the story's region; the logo = account
-                  logo if os.path.exists(logo) else None, rec.get("source", ""), lang, work=folder, log=logf)
-    A.log(f"Record: {rec['code']} {lang} rendered for {ck} in {time.time() - t0:.0f} s")
-    cap = write_post_files(rec, lang, ck, folder, out, r["duration"])
+    title = rec["titles"].get(lang) or rec["topic"]
+    logo = logo if os.path.exists(logo) else None
+    try:
+        import record_style as RS
+        r = RS.render(item["src_path"], out, item["words"], title, rec.get("channel") or "world", logo,
+                      rec.get("source", ""), lang, design=item.get("design"), pops=item.get("pops") or [],
+                      work=folder, log=logf)
+    except Exception as e:                                      # the plain look, so a take is never lost
+        with open(logf, "a") as f:
+            f.write(f"\nrecord_style failed: {type(e).__name__}: {e}\n")
+        A.log(f"Record: designed render failed ({type(e).__name__}): plain look used")
+        r = RV.render(item["src_path"], out, item["words"], title, REGION.get(rec.get("channel"), "WORLD"),
+                      logo, rec.get("source", ""), lang, work=folder, log=logf)
+        r["design"] = "00_plain"
+        item["design"], item["pop_used"] = "00_plain", []
+    A.log(f"Record: {rec['code']} {lang} rendered for {ck} in {time.time() - t0:.0f} s ({r['design']})")
+    used = item.get("pop_used") or []
+    cap = write_post_files(rec, lang, ck, folder, out, r["duration"],
+                           {"record_design": r["design"], "record_popups": len(used),
+                            "record_photos": [u["photo"] for u in used if u.get("photo")]})
     item["variants"][ck] = (out, cap, r)
     return item["variants"][ck]
 
@@ -701,7 +720,11 @@ def control_text(item):
     acc = " · ".join(f"{'✅' if c in item['acc'] else '⬜'} {flag(c)} {A.CHANNELS[c]['name']} {lang.upper()}"
                      for c in item["options"])
     how = "🤖 Post automatically" if item["how"] == "auto" else "📲 Send to my phone"
-    return (f"🎥 {rec['code']}_{lang} · {rec['titles'].get(lang, '')} · {item['dur']:.0f} s\n\n"
+    used = item.get("pop_used") or []
+    nph = sum(1 for u in used if u.get("photo"))
+    look = (f"🎨 Design: {design_label(item.get('design'))} · {len(used)} pop-ups" + (f" ({nph} photo{'' if nph == 1 else 's'})" if nph else "")
+            + " · " + " ".join(u["emoji"] for u in used))
+    return (f"🎥 {rec['code']}_{lang} · {rec['titles'].get(lang, '')} · {item['dur']:.0f} s\n{look}\n\n"
             f"Caption:\n{caption_text(rec, lang)}\nAccounts: {acc}\nHow: {how}")
 
 
@@ -816,6 +839,7 @@ def run_job(st, jid):
             for c in item["options"][1:]:
                 if c in (rec.get("fits") or []):
                     item["acc"].append(c)
+            style_item(st, item, os.path.abspath(f"record_work/style_{n}"), logf)
             vid, cap, r = make_variant(item, item["options"][0], logf)
             item["dur"] = r["duration"]
             A.log(f"Record {n + 1}: ready in {time.time() - t0:.0f} s ({r['size'] / 1e6:.0f} MB)")
@@ -937,6 +961,9 @@ def decide(st, jid, items, parts):
         if label in failed or any(label in x for x in failed):
             A.tg_file("sendDocument", "document", alog, chat_id=A.CHAT, caption=f"⚠️ {rec['code']}_{lang} {label}: problem — log")
     rec["got"][lang] = "posted" if (done and it["how"] == "auto") else ("phone" if done else "failed")
+    if done and it.get("design"):
+        uses = st.setdefault("record_design_uses", {})
+        uses[it["design"]] = uses.get(it["design"], 0) + 1
     A.say(f"{'✅' if done and not failed else '⚠️'} {rec['code']}_{lang}: "
           + (("posted on " if it["how"] == "auto" else "sent to your phone: ") + ", ".join(done) if done else "nothing done")
           + (f"\n⚠️ Failed: {', '.join(failed)}" if failed else "") + "".join(notes))
@@ -945,3 +972,108 @@ def decide(st, jid, items, parts):
         A.say(f"⏳ Still waiting for the {' + '.join(l.upper() for l in missing)} take of {rec['code']} — "
               f"I'll remind you once in {REMIND_H:g} h.")
     return out
+
+
+# ── designs: pick one per video, pop-ups, and which design does best ──────────
+def design_label(name):
+    if name == "00_plain":
+        return "plain (fallback)"
+    import record_style as RS
+    return f"{name[:2]} {RS.nice(name)}" if name in RS.DESIGNS else (name or "?")
+
+
+def style_item(st, item, work, logf):
+    """Chooses the design (least used so far) and plans the pop-ups for one take. Never fatal."""
+    try:
+        import record_style as RS
+        miss = RS.ensure_assets()
+        if miss:
+            A.log(f"Record: style assets missing: {', '.join(miss)}")
+        item["design"] = RS.pick_design(st.get("record_design_uses") or {})
+        rec, lang = item["rec"], item["lang"]
+        script = "\n".join(rec["scripts"].get(lang) or []) or " ".join(w["w"] for w in item["words"])
+        plan = RS.plan_popups(A.ask, A.json_from, script, lang, rec["titles"].get(lang) or rec["topic"])
+        pop_kind = RS.DESIGNS[item["design"]].pop
+        item["pops"], item["pop_used"] = RS.schedule(plan, item["words"], item["dur"], work, pop_kind=pop_kind)
+        with open(logf, "a") as f:
+            f.write(f"\nstyle: {item['design']} · planned {len(plan)} pop-ups, used {len(item['pop_used'])}: "
+                    + json.dumps(item["pop_used"], ensure_ascii=False) + "\n")
+    except Exception as e:
+        with open(logf, "a") as f:
+            f.write(f"\nstyle planning failed: {type(e).__name__}: {e}\n")
+        item.setdefault("design", None)
+        item["pops"], item["pop_used"] = [], []
+
+
+def refresh_design_stats(st):
+    """Once a day: the views of every posted Record video, kept in the bot's state (news-metrics only keeps
+    recent days in latest.json), each with the account's usual views at the time as the baseline."""
+    st["record_stats_at"] = A.iso()
+    try:
+        posts = json.loads(A.gh_raw("index/posts.json"))
+        latest = json.loads(A.gh_raw("index/latest.json")).get("posts") or {}
+    except Exception as e:
+        A.log(f"Record: design stats not read ({type(e).__name__})")
+        return False
+    stats = st.setdefault("record_stats", {})
+    rec_posts = [p for p in posts if p.get("kind") == "record" and p.get("record_design")]
+    if not rec_posts:
+        return True
+    others = {}
+    for p in posts:
+        if p.get("kind") != "record" and not p.get("trial") and p.get("posted_at"):
+            k = f"{p.get('platform')}:{p.get('post_id')}"
+            v = (latest.get(k) or {}).get("views")
+            if v is not None:
+                others.setdefault((p.get("channel"), p.get("lang"), p.get("platform")), []).append(
+                    (A.parse_iso(p["posted_at"]), v))
+    for p in rec_posts:
+        k = f"{p.get('platform')}:{p.get('post_id')}"
+        m = latest.get(k)
+        if not m or not p.get("posted_at"):
+            continue
+        when = A.parse_iso(p["posted_at"])
+        near = sorted(v for t, v in others.get((p.get("channel"), p.get("lang"), p.get("platform")), [])
+                      if abs((t - when).days) <= 14)
+        base = near[len(near) // 2] if near else None
+        old = stats.get(k) or {}
+        stats[k] = {"design": p["record_design"], "ch": p.get("channel"), "lang": p.get("lang"),
+                    "pf": p.get("platform"), "at": p["posted_at"], "views": max(m.get("views") or 0, old.get("views") or 0),
+                    "watch": m.get("avg_watch_time_s") or old.get("watch"), "dur": p.get("duration_s"),
+                    "base": base if base is not None else old.get("base"), "pops": p.get("record_popups")}
+    return True
+
+
+def designs_report(st):
+    """/designs — which design does best: views compared with each account's usual views (median), per design."""
+    import record_style as RS
+    refresh_design_stats(st)
+    now = A.now()
+    rows = {}
+    for s in (st.get("record_stats") or {}).values():
+        if now - A.parse_iso(s["at"]) < timedelta(days=STATS_MIN_AGE_D) or not s.get("base"):
+            continue
+        r = rows.setdefault(s["design"], {"rel": [], "watch": [], "views": []})
+        r["rel"].append(s["views"] / max(1, s["base"]))
+        r["views"].append(s["views"])
+        if s.get("watch") and s.get("dur"):
+            r["watch"].append(min(1.5, s["watch"] / s["dur"]))
+    med = lambda xs: sorted(xs)[len(xs) // 2] if xs else None
+    uses = st.get("record_design_uses") or {}
+    lines = ["🎨 Record designs — views compared with each account's usual views (1.0× = usual).",
+             "Each design is used in turn, so they all get about the same number of videos.", ""]
+    ranked = sorted(RS.DESIGNS, key=lambda n: -(med(rows.get(n, {}).get("rel", [])) or -1))
+    for n in ranked + (["00_plain"] if "00_plain" in rows else []):
+        r = rows.get(n) or {}
+        k = len(r.get("rel") or [])
+        if k:
+            w = med(r["watch"])
+            lines.append(f"{design_label(n)}: {med(r['rel']):.2f}× · {k} posts · median {med(r['views']):,} views"
+                         + (f" · watched {w * 100:.0f}%" if w else ""))
+        else:
+            k = uses.get(n, 0)
+            lines.append(f"{design_label(n)}: no results yet · {k} video{'' if k == 1 else 's'} posted")
+    total = sum(len(r["rel"]) for r in rows.values())
+    lines += ["", f"{total} posts counted (older than {STATS_MIN_AGE_D} days)."
+              + (" Too few to judge yet: wait for ~6 posts per design." if total < 6 * len(RS.DESIGNS) else "")]
+    A.tg("sendMessage", chat_id=A.CHAT, text="\n".join(lines)[:4000])

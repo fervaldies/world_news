@@ -162,6 +162,16 @@ jobs:
       - name: "🎥 Record: install faster-whisper"
         if: needs.bot.outputs.record == 'true'
         run: pip install -q faster-whisper pillow numpy google-auth
+      - name: "🎥 Record: design fonts and emoji (cached)"
+        if: needs.bot.outputs.record == 'true'
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/newsdesk-record
+          key: record-style-assets-v1
+      - name: "🎥 Record: get the fonts and emoji if not cached"
+        if: needs.bot.outputs.record == 'true'
+        continue-on-error: true
+        run: python3 -c "import sys; sys.path.insert(0, 'alerts'); import record_style as RS; m = RS.ensure_assets(); print('Record style assets:', 'all there' if not m else 'missing ' + ', '.join(m))"
       - name: Make the videos, approve on Telegram, post
         env:
           TELEGRAM_ALERTS_BOT_TOKEN: ${{ secrets.TELEGRAM_ALERTS_BOT_TOKEN }}
