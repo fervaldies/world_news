@@ -1,40 +1,35 @@
-date: 2026-12-04
+date: 2026-12-11
 day: Friday
 news:
-- title: Ahli Bedah dan Pelopor Jantung Buatan Asal Prancis Alain Carpentier Meninggal Dunia pada Usia 93 Tahun
-  source: Hindustan Times
-  url: https://www.hindustantimes.com/world-news/french-surgeon-alain-carpentier-artificial-heart-pioneer-dies-at-93-101796193454115.html
+- title: Putin Imbau Langsung Warga Inggris dan Eropa, Klaim Rusia Tak Jadi Ancaman
+  source: Moneycontrol
+  url: https://www.moneycontrol.com/world/russia-poses-no-threat-to-you-putin-makes-direct-appeal-to-british-european-citizens-n18g-article-14101238.html
   good: false
   trending: false
-  why: ''
-  cat: HEALTH
+  why: Warga negara Eropa menghadapi ketakutan yang meningkat akan eskalasi konflik militer regional.
+  cat: CONFLICT
   visual:
     type: icon
   photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/Jarvik-7_artificial_heart_prototype.jpg/1280px-Jarvik-7_artificial_heart_prototype.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: Votpuske · CC BY 4.0 · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:Jarvik-7_artificial_heart_prototype.jpg
-    query: artificial heart
-- title: Uni Eropa Sepakat Batasi Visa Turis bagi Warga Rusia Secara Ketat
-  source: NewsBytes
-  url: https://www.newsbytesapp.com/news/world/eu-agrees-to-sharply-restrict-tourist-visas-for-russian-nationals/tldr
+    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/Vista_general_del_Kremlin%2C_Mosc%C3%BA%2C_Rusia%2C_2016-10-03%2C_DD_18-19_HDR.jpg/1280px-Vista_general_del_Kremlin%2C_Mosc%C3%BA%2C_Rusia%2C_2016-10-03%2C_DD_18-19_HDR.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+    credit: Diego Delso · CC BY-SA 4.0 · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:Vista_general_del_Kremlin,_Mosc%C3%BA,_Rusia,_2016-10-03,_DD_18-19_HDR.jpg
+    query: Kremlin Moscow
+- title: Wahana Antariksa Berhasil Berpisah dan Bagikan Foto Pertama Usai Tiba di Merkurius
+  source: ABC17News.com
+  url: https://abc17news.com/cnn-other/2026/12/10/bepicolombo-orbiters-successfully-separate-and-share-first-image-after-bumpy-arrival-around-mercury/
   good: false
   trending: false
-  why: Visa turis yang dibatasi membuat perjalanan ke Eropa lebih sulit bagi warga negara Rusia.
-  cat: POLITICS
+  why: ''
+  cat: SCIENCE
   visual:
-    type: map
-    country: Belgium
-    place: Brussel
-    lat: 50.8503
-    lon: 4.3517
-    span: 12
+    type: icon
   photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Karlsruhe_Palace_Flag_of_Europe_2025-05-09_01.jpg/1280px-Karlsruhe_Palace_Flag_of_Europe_2025-05-09_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: Entbert · CC BY 4.0 · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:Karlsruhe_Palace_Flag_of_Europe_2025-05-09_01.jpg
-    query: European Union flag
-- title: Singapura Akan Negosiasikan Tarif AS dengan Iktikad Baik dan Lindungi Kepentingan Nasionalnya
+    url: https://upload.wikimedia.org/wikipedia/commons/0/0b/Terms_of_%E2%80%9CMercury_Planet%E2%80%9D_in_Ancient_Meitei_and_Modern_Meitei_languages.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled
+    credit: Haoreima · Public domain · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:Terms_of_%E2%80%9CMercury_Planet%E2%80%9D_in_Ancient_Meitei_and_Modern_Meitei_languages.jpg
+    query: planet Mercury
+- title: Singapura Akan Negosiasikan Tarif AS Secara Adil tapi Tolak Kompromikan Kepentingan Nasional
   source: The Star
   url: https://www.thestar.com.my/aseanplus/aseanplus-news/2026/12/01/singapore-to-negotiate-us-tariffs-in-good-faith-but-will-not-compromise-national-interests-vivian
   good: false
@@ -46,20 +41,20 @@ news:
     chart: bars
     unit: '%'
     prefix: ''
-    decimals: 0
-    source: Straits Times/ANN
+    decimals: 1
+    source: Straits Times
     hedge: false
-    title_en: US share of global GDP
+    title_en: US tariff rates and trade
     labels_en:
-    - Past
-    - Today
+    - Tariff rate
+    - Potential halved rate
     values:
-    - 40
-    - 26
-    title_id: Porsiapan PDB global AS
+    - 20
+    - 10
+    title_id: Tarif dan perdagangan AS
     labels_id:
-    - Masa lalu
-    - Hari ini
+    - Tarif
+    - Potensi setengah tarif
     fallback:
       type: map
       country: Singapore
@@ -68,48 +63,73 @@ news:
       lon: 103.8198
       span: 3
   photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Skyline_of_the_Central_Business_District_with_the_Old_Parliament_House_in_Singapore.jpg/1280px-Skyline_of_the_Central_Business_District_with_the_Old_Parliament_House_in_Singapore.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: Basile Morin · CC BY-SA 4.0 · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:Skyline_of_the_Central_Business_District_with_the_Old_Parliament_House_in_Singapore.jpg
-    query: Singapore skyline
+    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/MAERSK_HANOI_Container_Ship_%28Port_Koper_SIKOP%2C_2023%29.jpg/1280px-MAERSK_HANOI_Container_Ship_%28Port_Koper_SIKOP%2C_2023%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+    credit: Petar Milošević · CC BY-SA 4.0 · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:MAERSK_HANOI_Container_Ship_(Port_Koper_SIKOP,_2023).jpg
+    query: Singapore container port
   chart_check:
     result: ok
     template: bars
-- title: Politisi Republik di DPR Desak Marco Rubio Blokir Calon Pemimpin PBB Terkait Rekor Aborsi
-  source: Breitbart News Network
-  url: https://www.breitbart.com/politics/2026/11/24/house-republicans-urge-marco-rubio-to-block-u-n-secretary-general-frontrunner-over-abortion-record/
+- title: Data Paspor Bill Gates, Sam Altman, dan Pemimpin Dunia Bocor dalam Pelanggaran Keamanan Lintas Negara
+  source: Hindustan Times
+  url: https://www.hindustantimes.com/world-news/bill-gates-sam-altman-meghan-markle-prince-harry-world-leaders-passport-data-exposed-in-major-security-breach-across-6-countries-report-101796962439627.html
   good: false
   trending: false
-  why: ''
-  cat: POLITICS
+  why: Paparan data pribadi mengancam keamanan digital dan privasi sehari-hari.
+  cat: TECH
   visual:
-    type: map
-    country: United States of America
-    place: Washington DC
-    lat: 38.8951
-    lon: -77.0364
-    span: 12
+    type: icon
   photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/US_Capitol_dome_Jan_2006.jpg/1280px-US_Capitol_dome_Jan_2006.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: Diliff · CC BY 2.5 · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:US_Capitol_dome_Jan_2006.jpg
-    query: US Capitol building
-- title: Buaya Asli Diselamatkan dari Sungai Yealm Setelah Hujan Lebat
-  source: Devon Live
-  url: https://www.devonlive.com/news/devon-news/crocodile-rescued-river-yealm-after-11265130
+    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Georgia_Guardsman_trains_for_cyber_security_%2814213839498%29.jpg/1280px-Georgia_Guardsman_trains_for_cyber_security_%2814213839498%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+    credit: Georgia National Guard from United States · CC BY 2.0 · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:Georgia_Guardsman_trains_for_cyber_security_(14213839498).jpg
+    query: cyber security code
+  chart_check:
+    result: 'not used: 1.5e+06 isn''t in the article; 1.3e+06 isn''t in the article; 0 isn''t in the article'
+- title: Kondor California Pelopor Sisquoc Lahirkan 17 Anak, Bantu Genjot Populasi Spesies Terancam Punah
+  source: Hindustan Times
+  url: https://www.hindustantimes.com/world-news/us-news/california-condor-sisquoc-the-first-of-his-species-hatched-in-a-zoo-in-1983-fathered-17-chicks-12-of-which-were-released-into-the-wild-101796907630796.html
   good: true
   trending: false
   why: ''
   cat: GOOD NEWS
   visual:
-    type: map
-    country: United Kingdom
-    place: River Yealm
-    lat: 50.35
-    lon: -4.03
-    span: 3
+    type: chart
+    chart: bars
+    unit: ''
+    prefix: ''
+    decimals: 1
+    source: U.S. Fish and Wildlife Service
+    hedge: false
+    title_en: California condor population
+    labels_en:
+    - 1982 world population
+    - 2025 wild population
+    - 2025 total population
+    - Original founders
+    values:
+    - 22
+    - 392
+    - 607
+    - 14
+    title_id: Populasi kondor California
+    labels_id:
+    - Populasi dunia 1982
+    - Populasi liar 2025
+    - Total populasi 2025
+    - Pendiri asli
+    fallback:
+      type: map
+      country: United States of America
+      place: California
+      lat: 36.7783
+      lon: -119.4179
+      span: 12
   photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Flooded_Albizia_Saman_%28rain_tree%29_in_the_Mekong.jpg/1280px-Flooded_Albizia_Saman_%28rain_tree%29_in_the_Mekong.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: Basile Morin · CC BY-SA 4.0 · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:Flooded_Albizia_Saman_(rain_tree)_in_the_Mekong.jpg
-    query: river in rain
+    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/US_199_Redwood_Highway.jpg/1280px-US_199_Redwood_Highway.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+    credit: Acroterion · CC BY-SA 4.0 · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:US_199_Redwood_Highway.jpg
+    query: California redwood forest
+  chart_check:
+    result: ok
+    template: bars
