@@ -30,11 +30,12 @@ import desk_trials as TRIALS                   # change 3: 🧪 Trials makes tri
 import desk_chart as CHART                     # stage 39: 📈 Create chart
 import desk_trends as TRENDS                   # item 6: 📈 Instagram trends + 🎬 story ideas
 import desk_record as RECORD                   # 🎥 Record: Fer on camera, ES + EN
+import desk_plan as PLAN                       # 📅 Plan: topic plans made on the day + the 29-day overview
 
 A = None                                          # alerts module (set by alerts.py)
 # stage 67: a smaller menu — short labels, three per row (4 rows instead of 7). SHORT maps them to the old names.
 MENU = [["🚨 Breaking", "🔴 Special", "📚 Explainer"], ["📈 Chart", "📊 Week charts", "📰 Daily"],
-        ["🗓️ Weekly", "🗣️ Your take", "💬 Comments"], ["🧪 Trials", "🎥 Record", "ℹ️ Status"], ["✖ Cancel"]]
+        ["🗓️ Weekly", "🗣️ Your take", "💬 Comments"], ["🧪 Trials", "🎥 Record", "ℹ️ Status"], ["📅 Plan", "✖ Cancel"]]
 SHORT = {"🚨 Breaking": "🚨 Breaking check", "🔴 Special": "🔴 Special edition", "📈 Chart": "📈 Create chart",
          "📊 Week charts": "📊 Charts of the Week"}
 FLOW_OF = {"🔴 Special edition": "special", "📚 Explainer": "explainer", "🔎 Fact check": "claim",
@@ -393,6 +394,7 @@ def route(st, kind, data, obj):
     CHART.A, CHART.D = A, sys.modules[__name__]
     TRENDS.A, TRENDS.D = A, sys.modules[__name__]
     RECORD.A, RECORD.D = A, sys.modules[__name__]
+    PLAN.A, PLAN.D = A, sys.modules[__name__]
     msg = (obj.get("message") or {}) if kind == "tap" else {}
     if kind == "text" and RECORD.media_of(obj or {}):             # 🎥 a video sent to the chat
         return RECORD.got_media(st, obj)
@@ -408,6 +410,11 @@ def route(st, kind, data, obj):
         if low in ("/designs", "designs"):                        # 🎨 which Record design does best
             RECORD.designs_report(st)
             return None
+        if t in (PLAN.MENU_TEXT, "/plan"):                         # 📅 Plan
+            return PLAN.begin(st)
+        fp = flow(st)
+        if fp and fp.get("flow") == "plan" and fp.get("step") == "text":
+            return PLAN.text(st, fp, t)
         if t == "🧪 Trials":                                      # change 3: make trial videos
             return TRIALS.begin(st)
         if t in ("/trials", "trials"):                            # the Newsdesk trial batches (as before)
@@ -465,6 +472,8 @@ def route(st, kind, data, obj):
         return AUTO.delete_tap(st, parts, msg)
     if parts[0] == "tr" and len(parts) in (2, 3):                # 🧪 Trials: accounts / how many / status
         return TRIALS.tap(st, parts, msg)
+    if parts[0] == "pl" and len(parts) in (2, 3):                # 📅 Plan
+        return PLAN.tap(st, parts, msg)
     if parts[0] in ("rc", "rv"):                                 # 🎥 Record
         return RECORD.tap(st, parts, msg)
     if parts[0] == "trm" and len(parts) == 2:                    # 🧪 Trials: make / rewrite
@@ -806,7 +815,8 @@ def render(task, logf):
             yaml.safe_dump(task["yaml"], f, allow_unicode=True, sort_keys=False, width=1000)
         ok = A.sh(["python", "make_reels_es_en.py", "--yml", "tg_special.yml", "--video", v, "--music", m, "--lang", lang,
                    "--output-dir", out, "--no-week-label", "--title-color", "red"], logf,
-                  {"SPECIAL_TINT": task["tint"]} if task.get("tint") else None, cwd=cwd)
+                  {**({"SPECIAL_TINT": task["tint"]} if task.get("tint") else {}),
+                   **({"STYLE_FORCE": task["look"]} if task.get("look") else {})} or None, cwd=cwd)
         vids, caps = glob.glob(f"{cwd}/{out}/reel_{lang}_*.mp4"), glob.glob(f"{cwd}/{out}/caption_{lang}_*.txt")
         return (vids[0], caps[0]) if ok and vids and caps else None
     if task["type"] == "charts":
@@ -904,10 +914,16 @@ def run_job(st, jid):
                     [[("✅ Post", f"a:{jid}:ok"), ("✖️ Cancel", f"a:{jid}:no")]])
         A.save_state(st)
         if not A.wait_approval(st, jid, [ask]):
-            job["status"] = "cancelled"
-            A.save_state(st)
-            menu("✖️ Not posted.")
-            return
+            if (job.get("plan") or {}).get("auto_if_no_answer"):   # 📅 Plan: no answer → post at the time anyway
+                A.say("📅 No answer: posting it at its time, as the plan says.")
+            else:
+                job["status"] = "cancelled"
+                A.save_state(st)
+                menu("✖️ Not posted.")
+                return
+    if job.get("plan"):                                          # 📅 Plan: made early, posted at its time
+        PLAN.A, PLAN.D = A, sys.modules[__name__]
+        PLAN.wait_for_time(job)
     job["status"] = "posting"
     A.save_state(st)
     done = []

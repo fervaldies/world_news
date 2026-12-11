@@ -68,6 +68,7 @@ def rows(f):
     r = [[(("✅ " if f"{c}:{l}" in f["pick"] else "⬜ ") + label(c, l), f"tr:{c}:{l}")] for c, l in f["acc"]]
     r.append([(f"{n}×", f"tr:n{n}") for n in range(1, 6)])
     r.append([(f"{n}×", f"tr:n{n}") for n in range(6, 11)])          # stage 57: up to 10 each
+    r.append([("🎨 Design test (6)", "tr:design")])                   # 11 Dec 2026: current ×2 + looks A–D
     r.append([("📋 Trial batches status", "tr:status")])
     r.append(D.AUTO.button("trials") if hasattr(D, "AUTO") else [])
     r.append([("✖ Cancel", "x:cancel")])
@@ -84,12 +85,18 @@ def tap(st, parts, msg):
         A.drop_buttons(msg)
         A.say("⌛ That choice has expired — start again with 🧪 Trials.")
         return None
+    if parts[1] == "design":                                     # 6 trials, same story: one per look
+        parts = [parts[0], "n6"]
+        f["design"] = True
     if parts[1].startswith("n") and parts[1][1:].isdigit():
         if not f["pick"]:
             A.tg("sendMessage", chat_id=A.CHAT, text="Tick at least one account.")
             return None
         f["n"], f["step"] = max(1, min(10, int(parts[1][1:]))), "topic"
         A.drop_buttons(msg)
+        if f.get("design"):
+            A.say("🎨 Design test: 6 trials of the same story — current look with voice, current look without "
+                  "voice, A cinematic, B data, C newsroom, D bold.")
         A.say(f"🧪 {f['n']} trial{'s' if f['n'] > 1 else ''} for: {', '.join(label(*k.split(':')) for k in f['pick'])}\n"
               "✍️ Type the topic (a few words).")
         return None
@@ -159,7 +166,11 @@ def reorder(y, order):
     return y2
 
 
-def make_tasks(drafts, pick, n):
+DESIGN = [("current", "current-voice"), ("current, no voice", "current-silent"), ("A cinematic", "look-a"),
+          ("B data", "look-b"), ("C newsroom", "look-c"), ("D bold", "look-d")]
+
+
+def make_tasks(drafts, pick, n, design=False):
     bid = uuid.uuid4().hex[:6]
     tasks = []
     for key in pick:
@@ -168,15 +179,21 @@ def make_tasks(drafts, pick, n):
         if not y or not y.get(f"news_{lang}"):
             continue
         ords = orders(n, len(y.get(f"news_{lang}") or []) or 5)
+        if design:                                               # the looks are the only difference: same order
+            n = len(DESIGN)
+            ords = [list(range(len(y.get(f"news_{lang}") or []) or 5))] * n
         cols = random.sample(TINTS, len(TINTS))                  # stage 57: up to 12 different colours
         for slot, (tname, tint) in enumerate([cols[i % len(cols)] for i in range(n)], 1):
             o = ords[slot - 1]
             moved = o != sorted(o)
             ostr = "-".join(str(x + 1) for x in o)
+            lk = DESIGN[slot - 1] if design else None
             tasks.append({"type": "special", "kind": "trial", "trial": True, "channel": ck, "lang": lang,
+                          "look": lk[1] if lk else None, "look_name": lk[0] if lk else None,
                           "yaml": reorder(y, o) if moved else y, "order": ostr if moved else "",
                           "tint": tint, "tint_name": tname, "slot": slot, "batch": bid,
-                          "label": f"{A.CHANNELS[ck]['flag']} Trial {lang.upper()} #{slot} ({tname}"
+                          "label": f"{A.CHANNELS[ck]['flag']} Trial {lang.upper()} #{slot} ("
+                                   + (f"look: {lk[0]}, " if lk else "") + f"{tname}"
                                    f"{', order ' + ostr if moved else ''})"})
     return tasks
 
@@ -189,7 +206,7 @@ def draft_tap(st, parts, msg):
         return None
     if parts[1] == "claude":
         return got_topic(st, f, f["topic"], "claude")
-    tasks = make_tasks(f["drafts"], f["pick"], f["n"])
+    tasks = make_tasks(f["drafts"], f["pick"], f["n"], design=bool(f.get("design")))
     if not tasks:
         A.say("Nothing to make (no language has a text).")
         return None
@@ -242,7 +259,7 @@ def post_trial(task, vid, cap, logf, cwd, jid, st):
         st.setdefault("trial_posts", []).append({
             "media": mid, "t": A.iso(), "channel": task["channel"], "lang": task["lang"], "topic": job.get("topic", ""),
             "batch": task["batch"], "slot": task["slot"], "tint": task["tint"], "tint_name": task["tint_name"],
-            "order": task.get("order", ""),
+            "order": task.get("order", ""), "look": task.get("look"), "look_name": task.get("look_name"),
             "bg": task.get("bg"), "music": task.get("music"), "job": jid})
         st["trial_posts"] = st["trial_posts"][-120:]
     return bool(ok and mid)
@@ -294,7 +311,8 @@ def baseline(st, ck, lang):
 
 
 def settings_text(p):
-    return (f"{label(p['channel'], p['lang'])} · trial #{p['slot']} · colour {p['tint_name']} ({p['tint']})"
+    return (f"{label(p['channel'], p['lang'])} · trial #{p['slot']}" + (f" · look {p['look_name']}" if p.get("look_name") else "")
+            + f" · colour {p['tint_name']} ({p['tint']})"
             + (f" · stories in order {p['order']}" if p.get("order") else "")
             + (f" · background {p['bg']}" if p.get("bg") else "") + (f" · music {p['music']}" if p.get("music") else ""))
 
@@ -328,6 +346,7 @@ def tick(st):
             continue
         allp.sort(key=lambda p: -(p.get("views") or 0))
         A.say(f"🧪 Trials after 48 h — {allp[0]['topic']}\n" + "\n".join(
-            f"{i}. {p.get('views', '?')} views · {label(p['channel'], p['lang'])} #{p['slot']} {p['tint_name']}"
+            f"{i}. {p.get('views', '?')} views · {label(p['channel'], p['lang'])} #{p['slot']} "
+            + (f"look {p['look_name']}" if p.get("look_name") else p['tint_name'])
             + (f" · order {p['order']}" if p.get("order") else "")
             + (" 🔥" if p.get("viral") else "") for i, p in enumerate(allp, 1)))

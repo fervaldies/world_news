@@ -641,6 +641,11 @@ def run_bot():
     except Exception as e:
         log(f"Trial watch: {type(e).__name__}")
     result = record_tick(st)                                          # 🎥 Record: Drive folder + reminder
+    try:                                                              # 📅 Plan: topic plans made on the day
+        DESK.PLAN.A, DESK.PLAN.D = sys.modules[__name__], DESK
+        DESK.PLAN.tick(st)
+    except Exception as e:
+        log(f"Plan: {type(e).__name__}")
     waiting_jobs = sorted(((j["t"], jid) for jid, j in (st.get("jobs") or {}).items() if j["status"] == "queued"))
     if waiting_jobs and not result:
         result = waiting_jobs[0][1]
