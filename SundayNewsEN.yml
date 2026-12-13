@@ -1,109 +1,85 @@
-date: 2026-12-06
+date: 2026-12-13
 day: Sunday
 news:
-- title: Nvidia's key Asian partner is partly owned by China and linked to its military.
-  source: Moneycontrol
-  url: https://www.moneycontrol.com/world/nvidia-s-core-strategic-partner-in-asia-is-part-owned-by-china-has-military-links-report-article-14096513.html
+- title: Passport data for Bill Gates, Sam Altman, and global leaders exposed in a massive six-country security breach.
+  source: Hindustan Times
+  url: https://www.hindustantimes.com/world-news/bill-gates-sam-altman-meghan-markle-prince-harry-world-leaders-passport-data-exposed-in-major-security-breach-across-6-countries-report-101796962439627.html
   good: false
   trending: false
-  why: It affects global supply chains and national security risks.
+  why: Personal identity data leaks affect your financial and digital security.
   cat: TECH
   visual:
     type: icon
-  photo:
-    url: https://live.staticflickr.com/65535/54242153915_be7810c9be_b.jpg
-    credit: EU-Ukraine cooperation · CC BY-SA 2.0 · Flickr
-    page: https://www.flickr.com/photos/149400054@N04/54242153915
-    query: microchip factory
-- title: Singapore will negotiate US tariffs fairly while protecting its national interests.
-  source: The Star
-  url: https://www.thestar.com.my/aseanplus/aseanplus-news/2026/12/01/singapore-to-negotiate-us-tariffs-in-good-faith-but-will-not-compromise-national-interests-vivian
+  chart_check:
+    result: 'not used: 1.5e+06 isn''t in the article; 1.3e+06 isn''t in the article'
+- title: OpenAI just established its very first subsidiary in China.
+  source: The Manila Times
+  url: https://www.manilatimes.net/2026/12/13/business/openai-sets-up-first-china-subsidiary/2488906
   good: false
   trending: false
-  why: It could impact local prices and job security through trade.
+  why: ''
+  cat: BUSINESS
+  visual:
+    type: map
+    country: China
+    place: China
+    lat: 35.8617
+    lon: 104.1954
+    span: 25
+  photo:
+    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Cummins_Corporate_Office_Building_-_April_2008_-_Holly_Higgins_03.jpg/1280px-Cummins_Corporate_Office_Building_-_April_2008_-_Holly_Higgins_03.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+    credit: Holly Higgins · CC BY 2.0 · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:Cummins_Corporate_Office_Building_-_April_2008_-_Holly_Higgins_03.jpg
+    query: corporate office building
+- title: South America's Mercosur leaders meet as tensions and trade disputes flare between Milei and Lula.
+  source: U.S. News & World Report
+  url: https://www.usnews.com/news/world/articles/2026-12-04/south-americas-mercosur-leaders-gather-amid-milei-lula-tensions-trade-disputes
+  good: false
+  trending: false
+  why: ''
   cat: ECONOMY
   visual:
     type: map
-    country: Singapore
-    place: Singapore
-    lat: 1.3521
-    lon: 103.8198
-    span: 3
-  photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Krasnoyarsk_river_cargo_port_2020-08.jpg/1280px-Krasnoyarsk_river_cargo_port_2020-08.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: Svetlov Artem · CC0 · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:Krasnoyarsk_river_cargo_port_2020-08.jpg
-    query: cargo port shipping
-  chart_check:
-    result: 'not used: a size comparison needs 2–4 amounts'
-- title: An agency compiled a 68-page reading list portraying Donald Trump as a dictator.
-  source: Breitbart News Network
-  url: https://www.breitbart.com/politics/2026/11/30/usaid-files-agency-produced-a-68-page-authoritarianism-reading-list-depicting-trump-as-a-dictator/
+    country: Brazil
+    place: South America
+    lat: -15.7975
+    lon: -47.8919
+    span: 25
+- title: The US military destroyed a suspected drug boat in the Caribbean, leaving six dead.
+  source: Times Now
+  url: https://www.timesnownews.com/world/us/us-news/us-southern-command-blows-up-suspected-drug-boat-in-caribbean-watch-video-article-156591089
   good: false
   trending: false
   why: ''
-  cat: POLITICS
-  visual:
-    type: number
-    number: '68'
-    label: pages reading list
-  photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Compare_ring_and_ringless_binders.jpg/1280px-Compare_ring_and_ringless_binders.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: Jacek · CC BY-SA 4.0 · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:Compare_ring_and_ringless_binders.jpg
-    query: document binder
-- title: House Republicans want Marco Rubio to block a UN leader frontrunner over abortion records.
-  source: Breitbart News Network
-  url: https://www.breitbart.com/politics/2026/11/24/house-republicans-urge-marco-rubio-to-block-u-n-secretary-general-frontrunner-over-abortion-record/
-  good: false
-  trending: false
-  why: ''
-  cat: POLITICS
+  cat: CONFLICT
   visual:
     type: map
     country: United States of America
-    place: Washington
-    lat: 38.8951
-    lon: -77.0364
-    span: 3
+    place: Caribbean
+    lat: 14.155
+    lon: -60.9789
+    span: 25
   photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/Capitol_Building_Full_View.jpg/1280px-Capitol_Building_Full_View.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: Noclip · Public domain · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:Capitol_Building_Full_View.jpg
-    query: capitol building
-  chart_check:
-    result: 'not used: 10 isn''t in the article'
-- title: The OECD warns that an AI market crash and an Iran war could deal a double blow to the global economy.
-  source: Times of India
-  url: https://timesofindia.indiatimes.com/business/international-business/ai-bubble-meets-iran-war-oecd-warns-of-double-blow-to-global-economy/articleshow/136454141.cms
+    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Turkish_Coast_Guard_Kaan_33_class_patrol_boat_312.jpg/1280px-Turkish_Coast_Guard_Kaan_33_class_patrol_boat_312.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+    credit: Eusebius · CC BY 3.0 · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:Turkish_Coast_Guard_Kaan_33_class_patrol_boat_312.jpg
+    query: coast guard boat
+- title: Following a South America tour, Pope Leo joked that reporters were more exhausted than he was.
+  source: U.S. News & World Report
+  url: https://www.usnews.com/news/world/articles/2026-11-17/after-south-america-tour-pope-leo-jokes-reporters-are-more-tired-than-him
   good: false
   trending: false
   why: ''
-  cat: ECONOMY
+  cat: SOCIETY
   visual:
-    type: chart
-    chart: bars
-    unit: '%'
-    prefix: ''
-    decimals: 1
-    source: OECD
-    hedge: false
-    title_en: Global economic growth forecasts
-    labels_en:
-    - September
-    - '2026'
-    - '2027'
-    values:
-    - 2.9
-    - 3.2
-    - 3.3
-    fallback:
-      type: icon
+    type: map
+    country: Vatican City
+    place: South America
+    lat: -15.7975
+    lon: -47.8919
+    span: 25
   photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Stock_market_charts_illustration.jpg/1280px-Stock_market_charts_illustration.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: Unknown author Unknown author · CC0 · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:Stock_market_charts_illustration.jpg
-    query: stock market chart
-  chart_check:
-    result: ok
-    template: bars
+    url: https://live.staticflickr.com/979/28198464088_703f2ef790_b.jpg
+    credit: szeke · CC BY-SA 2.0 · Flickr
+    page: https://www.flickr.com/photos/43355249@N00/28198464088
+    query: historic cathedral interior
