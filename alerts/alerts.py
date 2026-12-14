@@ -659,9 +659,9 @@ def run_bot():
     except Exception as e:
         log(f"Plan: {type(e).__name__}")
     try:                                    # 14 Dec 2026: GitHub skips most of whatif_poster's hourly runs (2–3 a day,
-        kick = st.get("_whatif_kick")       # none for 30 h) → posts went out hours late or failed "late". This bot runs
+        kick = st.get("whatif_kick")       # none for 30 h) → posts went out hours late or failed "late". This bot runs
         if not kick or now() - parse_iso(kick) >= timedelta(minutes=55):      # every ~10 min, so it starts it hourly
-            st["_whatif_kick"] = iso()
+            st["whatif_kick"] = iso()
             gh("POST", f"/repos/{OWNER}/world_news/actions/workflows/whatif_poster.yml/dispatches", {"ref": "main"})
     except Exception as e:
         log(f"What If poster not started ({type(e).__name__})")
