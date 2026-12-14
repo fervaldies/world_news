@@ -665,6 +665,12 @@ def run_bot():
             gh("POST", f"/repos/{OWNER}/world_news/actions/workflows/whatif_poster.yml/dispatches", {"ref": "main"})
     except Exception as e:
         log(f"What If poster not started ({type(e).__name__})")
+    try:                                    # 14 Dec 2026: daily / weekly jobs started on time by the bot (desk_sched)
+        import desk_sched as SCHED
+        SCHED.A = sys.modules[__name__]
+        SCHED.tick(st)
+    except Exception as e:
+        log(f"Schedule: {type(e).__name__}")
     waiting_jobs = sorted(((j["t"], jid) for jid, j in (st.get("jobs") or {}).items() if j["status"] == "queued"))
     if waiting_jobs and not result:
         result = waiting_jobs[0][1]
