@@ -31,11 +31,12 @@ import desk_chart as CHART                     # stage 39: 📈 Create chart
 import desk_trends as TRENDS                   # item 6: 📈 Instagram trends + 🎬 story ideas
 import desk_record as RECORD                   # 🎥 Record: Fer on camera, ES + EN
 import desk_plan as PLAN                       # 📅 Plan: topic plans made on the day + the 29-day overview
+import desk_engage as ENGAGE                   # 🤝 Engage: comments for the day's best posts in our niche
 
 A = None                                          # alerts module (set by alerts.py)
 # stage 67: a smaller menu — short labels, three per row (4 rows instead of 7). SHORT maps them to the old names.
 MENU = [["🚨 Breaking", "🔴 Special", "📚 Explainer"], ["📈 Chart", "📊 Week charts", "📰 Daily"],
-        ["🗓️ Weekly", "🗣️ Your take", "💬 Comments"], ["🧪 Trials", "🎥 Record", "ℹ️ Status"], ["📅 Plan", "✖ Cancel"]]
+        ["🗓️ Weekly", "🗣️ Your take", "💬 Comments"], ["🧪 Trials", "🎥 Record", "ℹ️ Status"], ["📅 Plan", "🤝 Engage", "✖ Cancel"]]
 SHORT = {"🚨 Breaking": "🚨 Breaking check", "🔴 Special": "🔴 Special edition", "📈 Chart": "📈 Create chart",
          "📊 Week charts": "📊 Charts of the Week"}
 FLOW_OF = {"🔴 Special edition": "special", "📚 Explainer": "explainer", "🔎 Fact check": "claim",
@@ -426,6 +427,9 @@ def route(st, kind, data, obj):
             st.pop("desk", None)
             menu("✖ Cancelled.")
             return None
+        if t in ("🤝 Engage", "/engage", "engage"):               # 14 Dec 2026: 🤝 Engage
+            ENGAGE.A, ENGAGE.D = A, sys.modules[__name__]
+            return ENGAGE.begin(st)
         if t.lower() in TRENDS.TEXT_CMDS:                         # item 6: /trends, /ideas
             return TRENDS.command(st, TRENDS.TEXT_CMDS[t.lower()])
         if t in MORE.MENU_TEXTS:                                  # stage 4: Your take, Comments
@@ -466,6 +470,9 @@ def route(st, kind, data, obj):
         return AUTO.start(st, parts[1], msg, "claude" if parts[2:] == ["c"] else "gemini")
     if parts[0] == "tx" and len(parts) == 3:                     # item 6: 📚 explainer from a trend alert
         return TRENDS.explainer_tap(st, parts, msg)
+    if parts[0] == "eg" and len(parts) == 2:                     # 🤝 Engage: how many / writer
+        ENGAGE.A, ENGAGE.D = A, sys.modules[__name__]
+        return ENGAGE.tap(st, parts, msg)
     if parts[0] == "cx" and len(parts) == 2:                     # 📈 Create chart: toggles / rewrite
         return CHART.tap(st, parts, msg)
     if parts[0] == "dl" and len(parts) == 4:                     # 🗑 delete an auto post
