@@ -19,7 +19,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: whatif_poster.py
+          sparse-checkout: |
+            whatif_poster.py
+            whatif_ig_story.py
           sparse-checkout-cone-mode: false
 
       - name: Anything due?

@@ -185,8 +185,10 @@ def post_one(when, r, m):
                     "IG_STORY": "1" if m.get("story") else "0"})
         if m.get("trial"):
             env["IG_TRIAL_GRADUATION"] = "SS_PERFORMANCE"
-        cmd = [sys.executable, os.path.join(os.path.abspath(UPLOADER), "upload_instagram.py"), video, cap, lang] + \
-            (["--trial"] if m.get("trial") else [])
+        # whatif_ig_story.py (= Newsdesk's ig_story.py): the caption exactly as Newsdesk wrote it and the story's own
+        # comment — upload_instagram.py alone adds the daily-news header, hashtags and "top 5 news" comment (fixed 14 Dec)
+        story_up = os.path.join(os.path.dirname(os.path.abspath(__file__)), "whatif_ig_story.py")
+        cmd = [sys.executable, story_up, video, cap, lang] + (["--trial"] if m.get("trial") else [])
         p = subprocess.run(cmd, cwd=os.path.abspath(UPLOADER), env=env, capture_output=True, text=True, timeout=1500)
         out = p.stdout + "\n" + p.stderr
         # world_news is public: only short status lines in the log (no captions, no API answers)
