@@ -1,8 +1,10 @@
 """
 desk.py — the Telegram control desk: Newsdesk's main options from the phone, run by GitHub.
 
-A menu that stays at the bottom of the chat:
-    🔴 Special edition · 📚 Explainer · 📈 Create chart · 📊 Charts of the Week · 📰 Daily · 🗓️ Weekly · ℹ️ Status · ✖ Cancel
+A menu that stays at the bottom of the chat (see MENU):
+    🚨 Breaking · 🔴 Special · 📚 Explainer · 📈 Chart · 📊 Week charts · 📰 Daily · 🗓️ Weekly · 🗣️ Your take ·
+    💬 Comments · 🧪 Trials · 🎥 Record · ℹ️ Status · 📅 Plan · 🤝 Engage (comment suggestions, desk_engage.py) · ✖ Cancel
+The daily/weekly jobs themselves are started on time by desk_sched.py (from alerts.run_bot), not by this menu.
 Each option asks only what it needs with tap buttons (channels, languages, charts), or asks you to type
 (the topic). Then: draft (Gemini, Claude as fallback) → the videos come to the chat → Post / Cancel →
 posted on YouTube, Instagram and Facebook with the duplicate guard and the news-metrics records.
