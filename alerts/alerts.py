@@ -436,32 +436,44 @@ def add_extra(ck, y, prefer="gemini"):
     news = y["news_en"]
     d = datetime.now(SYD)
     failed = []
+    other = "claude" if prefer == "gemini" else "gemini"
     for l, x in EXTRA.items():
-        try:
-            out, _ = ask(f"Translate this news topic and these {len(news)} headlines into {x['style']}. Natural headline "
-                         "style, not literal; keep every number, name, place and organisation exactly; same order; "
-                         "each headline under 18 words; the topic in 3 words max. Return ONLY raw JSON, no markdown:\n"
-                         '{"topic": "...", "news": ["...", "..."]}\n\n'
-                         f"Topic: {topic}\nHeadlines:\n" + "\n".join(f"- {h}" for h in news), prefer=prefer, max_tokens=1500)
-            j = json_from(out)
-            tr = [str(h).strip() for h in j.get("news", []) if str(h).strip()]
-            if len(tr) != len(news):
-                raise ValueError("wrong number of headlines")
-            date = x["date"].format(d=d.day, m=x["months"][d.month - 1], y=d.year)
-            y[f"title_{l}"] = f"{x['names'][ck]}\n{x['label']}\n{j.get('topic') or topic}\n{date}"
-            y[f"news_{l}"] = tr
-        except Exception as e:
-            log(f"{l.upper()} translation failed ({type(e).__name__})")
+        err = None
+        for who in (prefer, prefer, other):            # 14 Dec 2026: a broken answer (bad JSON) is asked again, then
+            try:                                        # the other AI: one bad reply no longer loses PT / ID
+                out, _ = ask(f"Translate this news topic and these {len(news)} headlines into {x['style']}. Natural "
+                             "headline style, not literal; keep every number, name, place and organisation exactly; same "
+                             "order; each headline under 18 words; the topic in 3 words max. Never use double quotes "
+                             "inside a headline (use single quotes). Return ONLY raw JSON, no markdown:\n"
+                             '{"topic": "...", "news": ["...", "..."]}\n\n'
+                             f"Topic: {topic}\nHeadlines:\n" + "\n".join(f"- {h}" for h in news), prefer=who,
+                             max_tokens=3000)
+                j = json_from(out)
+                tr = [str(h).strip() for h in j.get("news", []) if str(h).strip()]
+                if len(tr) != len(news):
+                    raise ValueError("wrong number of headlines")
+                date = x["date"].format(d=d.day, m=x["months"][d.month - 1], y=d.year)
+                y[f"title_{l}"] = f"{x['names'].get(ck, x['names']['world'])}\n{x['label']}\n{j.get('topic') or topic}\n{date}"
+                y[f"news_{l}"] = tr
+                err = None
+                break
+            except Exception as e:
+                err = e
+                log(f"{l.upper()} translation try with {who} failed ({type(e).__name__})")
+        if err is not None:
+            log(f"{l.upper()} translation failed ({type(err).__name__})")
             failed.append(l)
     return failed
 
 
-def preview(draft):
+def preview(draft, langs=None):
+    """langs: the languages asked for (14 Dec 2026: PT / ID that weren't asked for are left out instead of showing
+    "translation failed")."""
     y = draft["yaml"]
     c = CHANNELS[draft["channel"]]
     t = lambda s: " · ".join(x for x in str(s).split("\n") if x.strip())
     blocks = []
-    for l in LANGS:
+    for l in [x for x in LANGS if not langs or x in langs]:
         if y.get(f"news_{l}"):
             blocks.append(f"{FLAGS[l]} {t(y[f'title_{l}'])}\n" + "\n".join(f"{i + 1}. {h}" for i, h in enumerate(y[f"news_{l}"])))
         else:
@@ -646,6 +658,13 @@ def run_bot():
         DESK.PLAN.tick(st)
     except Exception as e:
         log(f"Plan: {type(e).__name__}")
+    try:                                    # 14 Dec 2026: GitHub skips most of whatif_poster's hourly runs (2–3 a day,
+        kick = st.get("_whatif_kick")       # none for 30 h) → posts went out hours late or failed "late". This bot runs
+        if not kick or now() - parse_iso(kick) >= timedelta(minutes=55):      # every ~10 min, so it starts it hourly
+            st["_whatif_kick"] = iso()
+            gh("POST", f"/repos/{OWNER}/world_news/actions/workflows/whatif_poster.yml/dispatches", {"ref": "main"})
+    except Exception as e:
+        log(f"What If poster not started ({type(e).__name__})")
     waiting_jobs = sorted(((j["t"], jid) for jid, j in (st.get("jobs") or {}).items() if j["status"] == "queued"))
     if waiting_jobs and not result:
         result = waiting_jobs[0][1]

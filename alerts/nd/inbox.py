@@ -66,18 +66,35 @@ def accounts(vault, cfg):
 
 
 # ── per-platform readers ─────────────────────────────────────────────────────
-def _ig(vault, acct, since, want_mine=False, max_posts=15):
+MAX_POSTS = 150      # 14 Dec 2026: every post of the window (was the last 15: trial batches pushed the rest out)
+
+
+def _pages(first, path, tok, since, max_posts, when, **params):
+    """Graph API list, newest first, page after page until a post is older than `since` (or max_posts)."""
+    out, after = [], None
+    while len(out) < max_posts:
+        d = first(path, tok, limit=min(50, max_posts), **params, **({"after": after} if after else {}))
+        rows = d.get("data", [])
+        out += rows
+        after = ((d.get("paging") or {}).get("cursors") or {}).get("after")
+        t = S.parse_iso(when(rows[-1])) if rows else None
+        if not rows or not (d.get("paging") or {}).get("next") or not after or (t and t < since):
+            break
+    return out[:max_posts]
+
+
+def _ig(vault, acct, since, want_mine=False, max_posts=MAX_POSTS):
     tok = vault.get("INSTAGRAM_TOKEN")
     me = _g(acct["account_id"], tok, fields="username")["username"]
-    media = _g(f"{acct['account_id']}/media", tok, fields="id,caption,permalink,timestamp,comments_count",
-               limit=max_posts).get("data", [])
+    media = _pages(_g, f"{acct['account_id']}/media", tok, since, max_posts, lambda m: m.get("timestamp"),
+                   fields="id,caption,permalink,timestamp,comments_count")
     items, pairs = [], []
-    for m in media:
-        t = S.parse_iso(m.get("timestamp"))
-        if not m.get("comments_count") or (t and t < since):
-            continue
-        cs = _g(f"{m['id']}/comments", tok, fields="id,text,username,timestamp,replies{id,text,username,timestamp}",
-                limit=50).get("data", [])
+    todo = [m for m in media if m.get("comments_count") and not ((S.parse_iso(m.get("timestamp")) or since) < since)]
+    with ThreadPoolExecutor(8) as ex:                  # 14 Dec 2026: the posts' comments 8 at a time (more posts now)
+        got = list(ex.map(lambda m: _g(f"{m['id']}/comments", tok, limit=50,
+                                       fields="id,text,username,timestamp,replies{id,text,username,timestamp}"
+                                       ).get("data", []), todo))
+    for m, cs in zip(todo, got):
         video = (m.get("caption") or "").split("\n")[0][:140]
         for c in cs:
             if c.get("username") == me:
@@ -92,12 +109,12 @@ def _ig(vault, acct, since, want_mine=False, max_posts=15):
     return items, pairs
 
 
-def _fb(vault, acct, since, want_mine=False, max_posts=15):
+def _fb(vault, acct, since, want_mine=False, max_posts=MAX_POSTS):
     page = acct["account_id"]
     page_tok = _g(page, vault.get("INSTAGRAM_TOKEN"), fields="access_token,name")
     tok, pname = page_tok["access_token"], page_tok.get("name", page)
-    vids = _g(f"{page}/video_reels", tok, fields="id,description,created_time,permalink_url,comments.limit(0).summary(true)",
-              limit=max_posts).get("data", [])
+    vids = _pages(_g, f"{page}/video_reels", tok, since, max_posts, lambda v: v.get("created_time"),
+                  fields="id,description,created_time,permalink_url,comments.limit(0).summary(true)")
     items, pairs = [], []
     for v in vids:
         t = S.parse_iso(v.get("created_time"))
@@ -139,16 +156,27 @@ def _yt_get(tok, path, **params):
     return d
 
 
-def _yt(vault, acct, since, want_mine=False, max_posts=15):
+def _yt(vault, acct, since, want_mine=False, max_posts=MAX_POSTS):
     tok = yt_token(vault, acct["secret"])
     ch = _yt_get(tok, "channels", part="id,snippet,contentDetails", mine="true")["items"][0]
     cid, cname = ch["id"], ch["snippet"]["title"]
     uploads = ch["contentDetails"]["relatedPlaylists"]["uploads"]
-    vids = [i["contentDetails"]["videoId"] for i in
-            _yt_get(tok, "playlistItems", part="contentDetails", playlistId=uploads, maxResults=max_posts).get("items", [])]
+    vids, nxt = [], None
+    while len(vids) < max_posts:                      # 14 Dec 2026: back to `since`, not just the last 15
+        d = _yt_get(tok, "playlistItems", part="contentDetails", playlistId=uploads, maxResults=50,
+                    **({"pageToken": nxt} if nxt else {}))
+        rows = d.get("items", [])
+        vids += [i["contentDetails"]["videoId"] for i in rows]
+        nxt = d.get("nextPageToken")
+        t = S.parse_iso((rows[-1].get("contentDetails") or {}).get("videoPublishedAt")) if rows else None
+        if not rows or not nxt or (t and t < since):
+            break
+    vids = vids[:max_posts]
     if not vids:
         return [], []
-    info = {v["id"]: v for v in _yt_get(tok, "videos", part="snippet,statistics", id=",".join(vids)).get("items", [])}
+    info = {}
+    for i in range(0, len(vids), 50):
+        info.update({v["id"]: v for v in _yt_get(tok, "videos", part="snippet,statistics", id=",".join(vids[i:i + 50])).get("items", [])})
     items, pairs = [], []
     for vid in vids:
         v = info.get(vid) or {}

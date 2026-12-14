@@ -27,6 +27,7 @@ REPO = os.environ.get("QUEUE_REPO", "fervaldies/whatif-queue")
 TOKEN = os.environ.get("GH_PAT", "")
 UPLOADER = os.environ.get("UPLOADER_DIR", "wnr")          # sparse checkout of world-news-reels
 MAX_TRIES = 3
+MAX_MB = 95                                               # GitHub refuses files over 100 MB (Instagram's public link)
 TOO_LATE_H = 12                                           # more than this late (workflow was off): don't post, tell Fer
 FLAGS = {"en": "🇬🇧", "es": "🇪🇸"}
 
@@ -120,6 +121,40 @@ def download(r, folder):
     return names
 
 
+def fit(video):
+    """14 Dec 2026: a queued video over MAX_MB is made smaller here (720p when needed) — the uploader's public link
+    goes through GitHub, which refuses files over 100 MB, so it failed every try (What If Bangkok: 111 and 126 MB)."""
+    mb = os.path.getsize(video) / 1e6
+    if mb <= MAX_MB:
+        return video
+    p = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", video],
+                       capture_output=True, text=True)
+    dur = float(p.stdout.strip() or 0) or 600
+    kbps = int(max(500, MAX_MB * 0.92 * 8000 / dur - 160))
+    w, h = (1080, 1920) if kbps >= 2000 else (720, 1280)
+    out = video.rsplit(".", 1)[0] + "_fit.mp4"
+    p = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", video, "-vf",
+                        f"scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},fps=30", "-c:v", "libx264",
+                        "-profile:v", "high", "-pix_fmt", "yuv420p", "-b:v", f"{kbps}k", "-maxrate", f"{kbps}k",
+                        "-bufsize", f"{kbps * 2}k", "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-ac", "2",
+                        "-movflags", "+faststart", out], capture_output=True, text=True, timeout=1500)
+    if p.returncode != 0 or os.path.getsize(out) / 1e6 > MAX_MB:
+        raise RuntimeError(f"the video is {mb:.0f} MB and couldn't be made smaller than {MAX_MB} MB")
+    print(f"📦 Video {mb:.0f} MB → {os.path.getsize(out) / 1e6:.0f} MB ({w}p) — GitHub's limit is 100 MB")
+    os.replace(out, video)                                # same name: the caption / cover / meta still match
+    return video
+
+
+def why(out):
+    """The uploader's real error, one short line (no tokens, no API answers with ids)."""
+    for l in reversed(out.strip().splitlines()):
+        l = l.strip()
+        if l.startswith(("Exception:", "RuntimeError:", "urllib.error", "KeyError:", "SystemExit:")) or "Error:" in l[:40]:
+            l = l.split("access_token")[0]
+            return l[:180]
+    return ""
+
+
 def post_one(when, r, m):
     tag, lang, key = r["name"], m["lang"], m.get("channel", "whatif")
     title = m.get("title", "")
@@ -142,6 +177,7 @@ def post_one(when, r, m):
         video, cap = files.get(m["video"]), files.get(m["caption"])
         if not video or not cap:
             raise RuntimeError("video or caption missing in the queue item")
+        video = fit(video)
         env = {k: v for k, v in os.environ.items() if not k.endswith("_USER_ID") and k not in ("GH_PAT",)}
         env.update({f"INSTAGRAM_{lang.upper()}_TOKEN": os.environ.get("INSTAGRAM_TOKEN", ""),
                     f"INSTAGRAM_{lang.upper()}_USER_ID": user_id,
@@ -158,8 +194,9 @@ def post_one(when, r, m):
                         and "access_token" not in l and "Bearer" not in l))
         ids = re.findall(r"🆔 Instagram media id:\s*(\S+)", out)
         if p.returncode != 0 or not ids:
+            w = why(out)
             raise RuntimeError(f"upload_instagram.py ended with code {p.returncode}"
-                               + ("" if ids else " and no media id"))
+                               + ("" if ids else " and no media id") + (f": {w}" if w else ""))
     write_done(tag, {"status": "ok", "media_id": ids[-1], "tag": tag,
                      "posted_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")})
     call("DELETE", f"{API}/repos/{REPO}/releases/{r['id']}")

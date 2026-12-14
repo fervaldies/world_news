@@ -22,7 +22,7 @@ A = None                                       # alerts module (set by desk.py)
 D = None                                       # desk module
 KINDS = {"breaking": "🚨 Breaking news", "special": "🔴 Special edition", "explainer": "📚 Explainer", "trials": "🧪 Trials"}
 CAP = int(os.environ.get("AUTO_DAILY_CAP") or 10)            # stage 60: 10 a day unless the AUTO_DAILY_CAP variable says
-LANGS = [l.strip() for l in (os.environ.get("AUTO_LANGS") or "en,es").split(",") if l.strip()]
+LANGS = [l.strip() for l in (os.environ.get("AUTO_LANGS") or "en,es,pt,id").split(",") if l.strip()]   # 14 Dec: + PT, ID
 DELETE_MIN = 30
 HEDGE = ("\n\n(AUTOMATIC POST — nobody checks this before it is published. Use only facts that your sources confirm; "
          "for anything not confirmed by two sources write \"reports say\" / \"según informes\". No guesses, no numbers "
@@ -105,16 +105,22 @@ def write(kind, ck, topic, langs, headline=None, writer="gemini"):
     """(yaml, writer). Gemini first (or Claude first when writer is claude); if the text fails the checks, the other
     one once. Raises if both fail."""
     last = None
+    core = [l for l in langs if l in ("en", "es")] or langs     # 14 Dec 2026: only EN / ES must pass; PT / ID are extra
     for prefer in (("claude", "gemini") if writer == "claude" else ("gemini", "claude")):
         try:
             if kind == "explainer":
                 y, who = D.write_explainer(ck, topic, prefer)     # its system text already says: hedge the unconfirmed
-                bad = check_explainer(y, langs)
+                bad = check_explainer(y, core)
             else:
                 y, who = A.write_special(ck, topic, (headline or topic) + HEDGE, prefer)
                 if any(l in langs for l in ("pt", "id")):
                     A.add_extra(ck, y, prefer)
-                bad = check_special(y, langs)
+                bad = check_special(y, core)
+                for l in [x for x in langs if x not in core]:   # a PT / ID text that fails is left out, never blocks
+                    if y.get(f"news_{l}") and check_special(y, [l]):
+                        A.log(f"auto: {l.upper()} failed a check — left out")
+                        y.pop(f"news_{l}", None)
+                        y.pop(f"title_{l}", None)
             if not bad:
                 return y, who
             last = bad
@@ -178,7 +184,8 @@ def got_topic(st, f, topic):
     tasks = []
     for lang in langs:
         if kind == "explainer":
-            tasks.append(D.explainer_task(ck, lang, y))
+            if lang in ("en", "es"):                          # explainers are EN + ES videos only
+                tasks.append(D.explainer_task(ck, lang, y))
         elif y.get(f"news_{lang}"):
             if kind == "breaking":
                 y["breaking_lead"] = True                     # the small red BREAKING tag on the lead story

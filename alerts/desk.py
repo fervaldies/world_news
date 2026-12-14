@@ -573,7 +573,7 @@ def after_channels(st, f):
         return None
     f["step"] = "langs"
     opts = lang_options(f)
-    f["langs"] = [l for l, _ in opts] if f["flow"] in ("explainer", "claim") else ["en", "es"]
+    f["langs"] = ["en", "es"] if f["flow"] == "chartx" else [l for l, _ in opts]   # 14 Dec 2026: PT + ID on too
     m = ask_buttons("Which languages?", toggles("l", opts, f["langs"]))
     f["msg"] = (m or {}).get("message_id")
     return None
@@ -656,7 +656,8 @@ def draft(st, f, prefer):
                 if any(l in f["langs"] for l in ("pt", "id")):
                     A.add_extra(ck, y, "claude" if who == "claude" else "gemini")
                 f["drafts"][ck] = y
-                previews.append(A.preview({"channel": ck, "yaml": y, "writer": "Claude" if who == "claude" else "Gemini"}))
+                previews.append(A.preview({"channel": ck, "yaml": y, "writer": "Claude" if who == "claude" else "Gemini"},
+                                          f["langs"]))
             elif f["flow"] == "explainer":
                 y, who = write_explainer(ck, topic, prefer)
                 f["drafts"][ck] = y
@@ -794,6 +795,31 @@ def reels_dir(ck):
     return f"reels_{ck}"
 
 
+_PHOTOS = {}                                                     # English headline → {cat, photo} (one search per job)
+
+
+def with_photos(y):
+    """14 Dec 2026: a photo + category per story for the new looks (A–D), like Newsdesk's special editions: the same
+    open-licence search (alerts/nd/special_photos.py, an exact copy). Specials and trials written here had none, so
+    the looks showed the placeholder. Keyed by headline, so reordered trials keep the right photo. Never fatal."""
+    news = [str(x) for x in (y.get("news_en") or [])][:5]
+    if not news or y.get("stories"):
+        return y
+    if any(h not in _PHOTOS for h in news):
+        try:
+            m = MORE.nd()
+            from nd import special_photos as SPH
+            got = SPH.find(m.vault, m.cfg, {"title_en": y.get("title_en", ""), "news_en": news}, log=lambda t: None)
+            for h, s_ in zip(news, got or []):
+                _PHOTOS[h] = s_
+            A.log(f"Story photos: {sum(1 for x in got or [] if x.get('photo'))} of {len(news)}")   # public log: count only
+        except Exception as e:
+            A.log(f"Story photos skipped ({type(e).__name__})")
+        for h in news:
+            _PHOTOS.setdefault(h, {"cat": "WORLD"})                  # no second search for the same story
+    return {**y, "stories": [_PHOTOS[h] for h in news]}
+
+
 def render(task, logf):
     """Make one video. Returns (video, caption) paths, or None."""
     if task["type"] in ("take", "take2"):                        # stage 4: Your take Part 1 / Part 2
@@ -812,7 +838,7 @@ def render(task, logf):
     subprocess.run(["rm", "-rf", os.path.join(cwd, out)])
     if task["type"] == "special":
         with open(os.path.join(cwd, "tg_special.yml"), "w", encoding="utf-8") as f:
-            yaml.safe_dump(task["yaml"], f, allow_unicode=True, sort_keys=False, width=1000)
+            yaml.safe_dump(with_photos(task["yaml"]), f, allow_unicode=True, sort_keys=False, width=1000)
         ok = A.sh(["python", "make_reels_es_en.py", "--yml", "tg_special.yml", "--video", v, "--music", m, "--lang", lang,
                    "--output-dir", out, "--no-week-label", "--title-color", "red"], logf,
                   {**({"SPECIAL_TINT": task["tint"]} if task.get("tint") else {}),

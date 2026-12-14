@@ -117,7 +117,8 @@ def got_topic(st, f, topic, prefer="gemini"):
         try:
             y, who = A.write_special(ck, topic, topic, prefer)
             f["drafts"][ck] = y
-            A.say(A.preview({"channel": ck, "yaml": y, "writer": "Claude" if who == "claude" else "Gemini"}))
+            A.say(A.preview({"channel": ck, "yaml": y, "writer": "Claude" if who == "claude" else "Gemini"},
+                            sorted({k.split(":")[1] for k in f["pick"] if k.startswith(ck + ":")})))   # trials: EN / ES
         except Exception as e:
             A.log(f"trial draft failed ({type(e).__name__})")
             A.say(f"⚠️ {A.CHANNELS[ck]['flag']} couldn't write it ({type(e).__name__}).")
