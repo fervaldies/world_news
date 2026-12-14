@@ -1,98 +1,92 @@
-date: 2026-12-07
+date: 2026-12-14
 day: Monday
 news:
-- title: Over 800 migrants cross in small boats to reach the UK in a single day
-  source: ITV News
-  url: https://www.itv.com/news/2026-12-06/more-than-800-migrants-arrive-in-uk-after-small-boat-crossing-in-one-day
+- title: Global warming exceeded 2 degrees for an entire month for the first time
+  source: EUROPE SAYS
+  url: https://www.europesays.com/3439401/
   good: false
   trending: false
-  why: Strains local public services and immigration processing resources.
-  cat: SOCIETY
+  why: It shows accelerated warming affecting global weather and living conditions.
+  cat: CLIMATE
   visual:
-    type: map
-    country: United Kingdom
-    place: English Channel
-    lat: 50.824
-    lon: 1.316
-    span: 3
+    type: icon
   photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Soccorso_migranti_sul_gommone_-_Per_undas_ad_hospitem.jpg/1280px-Soccorso_migranti_sul_gommone_-_Per_undas_ad_hospitem.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: Lcrimi · CC BY-SA 4.0 · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:Soccorso_migranti_sul_gommone_-_Per_undas_ad_hospitem.jpg
-    query: rubber dinghy at sea
-- title: Guatemalan mayoral candidate Cristhian Quinonez shot dead
-  source: Hindustan Times
-  url: https://www.hindustantimes.com/world-news/guatemalan-mayoral-candidate-cristhian-quinonez-shot-dead-101796535476570.html
+    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Arctic_ice_melt.jpg/1280px-Arctic_ice_melt.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+    credit: Harley D. Nygren · Public domain · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:Arctic_ice_melt.jpg
+    query: melting Arctic ice
+- title: Putin makes a direct appeal telling British and European citizens Russia is no threat
+  source: Moneycontrol
+  url: https://www.moneycontrol.com/world/russia-poses-no-threat-to-you-putin-makes-direct-appeal-to-british-european-citizens-n18g-article-14101238.html
   good: false
   trending: false
   why: ''
   cat: CONFLICT
   visual:
     type: map
-    country: Guatemala
-    place: Guatemala
-    lat: 15.7835
-    lon: -90.2308
-    span: 25
+    country: United Kingdom
+    place: London
+    lat: 51.5074
+    lon: -0.1278
+    span: 3
   photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Flag_of_Guatemala_%2816-9%29.png/1280px-Flag_of_Guatemala_%2816-9%29.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: Cloudcounter · CC0 · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:Flag_of_Guatemala_(16-9).png
-    query: Guatemalan flag
-- title: UN chief warns that security council paralysis is putting the world at risk
-  source: The Morning Star
-  url: https://morningstaronline.co.uk/article/guterres-warns-failures-due-un-security-council-paralysis
+    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/Vista_general_del_Kremlin%2C_Mosc%C3%BA%2C_Rusia%2C_2016-10-03%2C_DD_18-19_HDR.jpg/1280px-Vista_general_del_Kremlin%2C_Mosc%C3%BA%2C_Rusia%2C_2016-10-03%2C_DD_18-19_HDR.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+    credit: Diego Delso · CC BY-SA 4.0 · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:Vista_general_del_Kremlin,_Mosc%C3%BA,_Rusia,_2016-10-03,_DD_18-19_HDR.jpg
+    query: Kremlin Moscow
+- title: Passport data for Bill Gates, Sam Altman, and world leaders exposed in a major six-country security breach
+  source: Hindustan Times
+  url: https://www.hindustantimes.com/world-news/bill-gates-sam-altman-meghan-markle-prince-harry-world-leaders-passport-data-exposed-in-major-security-breach-across-6-countries-report-101796962439627.html
   good: false
   trending: false
   why: ''
-  cat: WORLD
+  cat: TECH
   visual:
-    type: map
-    country: United States of America
-    place: United Nations Headquarters
-    lat: 40.7499
-    lon: -73.9683
-    span: 3
+    type: number
+    number: '6'
+    label: countries breached
   photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/Headquarters_of_the_United_Nations%2C_New_York_City%2C_20231001_1103_1006.jpg/1280px-Headquarters_of_the_United_Nations%2C_New_York_City%2C_20231001_1103_1006.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: Jakub Hałun · CC BY 4.0 · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:Headquarters_of_the_United_Nations,_New_York_City,_20231001_1103_1006.jpg
-    query: United Nations building
-- title: Telangana on high alert across multiple districts following Nipah virus cases
-  source: Times Now
-  url: https://www.timesnownews.com/india/nipah-virus-alert-in-telangana-multiple-districts-on-watch-govt-issues-prevention-advisory-article-156624358
+    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/La_Gard_3740M_Dead_Bolt_Electronic_Digital_Lock.JPG/1280px-La_Gard_3740M_Dead_Bolt_Electronic_Digital_Lock.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+    credit: Binarysequence · CC BY-SA 4.0 · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:La_Gard_3740M_Dead_Bolt_Electronic_Digital_Lock.JPG
+    query: digital security lock
+  chart_check:
+    result: 'not used: 1.5e+06 isn''t in the article; 1.3e+06 isn''t in the article'
+- title: Amnesty warns Nigeria is failing to stop election violence ahead of the 2027 vote
+  source: U.S. News & World Report
+  url: https://www.usnews.com/news/world/articles/2026-12-10/nigeria-failing-to-stem-election-related-violence-ahead-of-2027-vote-amnesty-says
   good: false
-  trending: true
-  why: Risks local outbreaks and threatens public health safety measures.
-  cat: HEALTH
+  trending: false
+  why: ''
+  cat: JUSTICE
   visual:
     type: map
-    country: India
-    place: Telangana
-    lat: 17.385
-    lon: 78.4867
+    country: Nigeria
+    place: Abuja
+    lat: 9.0765
+    lon: 7.3986
     span: 12
   photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Nikon_Optiphot_Phase_Contrast_Trinocular_Laboratory_Microscope_%2815983505825%29.jpg/1280px-Nikon_Optiphot_Phase_Contrast_Trinocular_Laboratory_Microscope_%2815983505825%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: Kitmondo Marketplace · CC BY 2.0 · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:Nikon_Optiphot_Phase_Contrast_Trinocular_Laboratory_Microscope_(15983505825).jpg
-    query: medical laboratory microscope
-- title: France's Le Pen plans Italian and Spanish alliance to reshape Europe
-  source: Breitbart News Network
-  url: https://www.breitbart.com/news/frances-le-pen-sees-alliance-with-italy-spain-to-reform-europe/
+    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Nigeria_flag_at_Shehu_Musa_Yar%27Adua_Centre.jpg/1280px-Nigeria_flag_at_Shehu_Musa_Yar%27Adua_Centre.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+    credit: Fawaz.tairou · CC BY-SA 4.0 · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:Nigeria_flag_at_Shehu_Musa_Yar%27Adua_Centre.jpg
+    query: Nigerian flag
+- title: Spain turns to nationalist politics amid a broader European economic crisis
+  source: Scroll.in
+  url: https://scroll.in/article/1097556/spain-election-results-a-europe-in-economic-crisis-turns-to-nationalist-politics
   good: false
   trending: false
   why: ''
   cat: POLITICS
   visual:
     type: map
-    country: France
-    place: Paris
-    lat: 48.8566
-    lon: 2.3522
-    span: 25
+    country: Spain
+    place: Madrid
+    lat: 40.4168
+    lon: -3.7038
+    span: 6
   photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/European_Parliament_Strasbourg_Hemicycle_-_Diliff.jpg/1280px-European_Parliament_Strasbourg_Hemicycle_-_Diliff.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: Diliff · CC BY-SA 3.0 · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:European_Parliament_Strasbourg_Hemicycle_-_Diliff.jpg
-    query: European Parliament building
+    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/British_Columbia_Parliament_Building_in_Victoria%2C_British_Columbia%2C_Canada_07.jpg/1280px-British_Columbia_Parliament_Building_in_Victoria%2C_British_Columbia%2C_Canada_07.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+    credit: Michal Klajban · CC BY-SA 4.0 · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:British_Columbia_Parliament_Building_in_Victoria,_British_Columbia,_Canada_07.jpg
+    query: Spanish parliament building
