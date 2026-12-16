@@ -1,118 +1,113 @@
-date: 2026-12-09
+date: 2026-12-16
 day: Wednesday
 news:
-- title: Italia Peringatkan Ledakan Teknologi Saat Ini Sangat Mirip Krisis Keuangan 2008
-  source: The Star
-  url: https://www.thestar.com.my/tech/tech-news/2026/12/08/italy-warns-039tech-bubble039-has-parallels-with-2008-financial-crisis
+- title: India dan UE Segera Teken Perjanjian Dagang Besar di Brussel
+  source: Lokmat Times
+  url: https://www.lokmattimes.com/business/india-and-eu-to-sign-landmark-free-trade-agreement-in-brussels-tomorrow-a001-w01/
   good: false
   trending: false
-  why: ''
+  why: Ini mengubah harga dan ketersediaan barang impor bagi warga negara.
   cat: BUSINESS
   visual:
     type: map
-    country: Italy
-    place: Italia
-    lat: 41.8719
-    lon: 12.5674
-    span: 25
+    country: Belgium
+    place: Brussel
+    lat: 50.8503
+    lon: 4.3517
+    span: 3
   photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/0/07/Financial_District%2C_Hyderabad_-_Wide_panoramic_skyline_view_from_Nanakramguda_to_Gachibowli.jpg/1280px-Financial_District%2C_Hyderabad_-_Wide_panoramic_skyline_view_from_Nanakramguda_to_Gachibowli.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: iMahesh · CC BY-SA 4.0 · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:Financial_District,_Hyderabad_-_Wide_panoramic_skyline_view_from_Nanakramguda_to_Gachibowli.jpg
-    query: financial district skyline
-- title: Ribuan Orang Turun ke Jalan di Meksiko Protes Perubahan Aturan Pemilu
-  source: U.S. News & World Report
-  url: https://www.usnews.com/news/world/articles/2026-12-06/thousands-flood-mexico-streets-in-protest-over-election-rules
-  good: false
-  trending: false
-  why: Perubahan aturan pemilu berdampak langsung pada hak suara demokratis warga negara.
-  cat: POLITICS
-  visual:
-    type: map
-    country: Mexico
-    place: Kota Meksiko
-    lat: 19.4326
-    lon: -99.1332
-    span: 12
-- title: Meksiko Tangkap 138 Pejabat Aktif dan Mantan Pejabat dalam Penyelidikan Korupsi Besar Serta Kejahatan Terorganisir
-  source: Lokmat Times
-  url: https://www.lokmattimes.com/international/mexico-reports-138-current-and-former-officials-arrested-in-corruption-and-organised-crime-probes-a001-w02/
-  good: false
-  trending: false
-  why: ''
-  cat: JUSTICE
-  visual:
-    type: chart
-    chart: bars
-    unit: ''
-    prefix: ''
-    decimals: 0
-    source: Xinhua
-    hedge: false
-    title_en: Officials arrested in corruption probes
-    labels_en:
-    - Total public officials
-    - Mayors
-    - Former mayors
-    values:
-    - 138
-    - 26
-    - 11
-    title_id: Pejabat ditangkap dalam penyelidikan korupsi
-    labels_id:
-    - Total pejabat publik
-    - Wali kota
-    - Mantan wali kota
-    fallback:
-      type: map
-      country: Mexico
-      place: Meksiko
-      lat: 23.6345
-      lon: -102.5528
-      span: 25
-  photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Exterior_of_the_Birch_Bayh_Federal_Building_%26_U.S._Courthouse_-_Jan_2012.jpg/1280px-Exterior_of_the_Birch_Bayh_Federal_Building_%26_U.S._Courthouse_-_Jan_2012.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: Richie Diesterheft · CC BY-SA 2.0 · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:Exterior_of_the_Birch_Bayh_Federal_Building_%26_U.S._Courthouse_-_Jan_2012.jpg
-    query: courthouse building exterior
+    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Karlsruhe_Palace_Flag_of_Europe_2025-05-09_01.jpg/1280px-Karlsruhe_Palace_Flag_of_Europe_2025-05-09_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+    credit: Entbert · CC BY 4.0 · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:Karlsruhe_Palace_Flag_of_Europe_2025-05-09_01.jpg
+    query: European Union flag
   chart_check:
-    result: ok
-    template: bars
-- title: Otoritas AS Sita Rekor 468 Ton Bahan Kimia Pembuat Narkoba dari China
-  source: Lokmat Times
-  url: https://www.lokmattimes.com/international/us-authorities-seize-record-468-tonnes-of-drug-precursor-chemicals-from-china-a001-w02/
-  good: false
-  trending: false
-  why: Penyitaan bahan kimia prekursor secara besar-besaran membantu menekan ketersediaan obat terlarang di seluruh negeri.
-  cat: ECONOMY
-  visual:
-    type: map
-    country: United States of America
-    place: Amerika Serikat
-    lat: 37.0902
-    lon: -95.7129
-    span: 25
-  photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Shipping_container_-_Port_of_Rotterdam_-_2017_-_3.jpg/1280px-Shipping_container_-_Port_of_Rotterdam_-_2017_-_3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: AgainErick · CC BY-SA 4.0 · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:Shipping_container_-_Port_of_Rotterdam_-_2017_-_3.jpg
-    query: shipping port containers
-- title: Politikus Demokrat AS Tantang Nvidia Terkait Penjualan Cip ke China
-  source: Lokmat Times
-  url: https://www.lokmattimes.com/international/us-democrat-challenges-nvidia-over-china-chip-sales-a001-w02/
+    result: 'not used: a waffle needs 1–3 shares, each with a label'
+- title: Kazakhstan Bergabung dengan Artemis Accords Pimpinan AS untuk Eksplorasi Bulan
+  source: Space.com
+  url: https://www.space.com/space-exploration/artemis/kazakhstan-home-of-baikonur-cosmodrome-signs-us-led-artemis-accords-for-moon-exploration
   good: false
   trending: false
   why: ''
-  cat: TECH
+  cat: SCIENCE
   visual:
     type: map
     country: United States of America
     place: Washington
     lat: 38.8951
     lon: -77.0364
+    span: 25
+  photo:
+    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Space_Shuttle_Columbia_launching.jpg/1280px-Space_Shuttle_Columbia_launching.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+    credit: NASA · Public domain · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:Space_Shuttle_Columbia_launching.jpg
+    query: space rocket launch
+- title: Para Pemimpin Mercosur di Amerika Selatan Berkumpul di Tengah Ketegangan Politik dan Sengketa Dagang yang Meningkat
+  source: U.S. News & World Report
+  url: https://www.usnews.com/news/world/articles/2026-12-04/south-americas-mercosur-leaders-gather-amid-milei-lula-tensions-trade-disputes
+  good: false
+  trending: false
+  why: ''
+  cat: ECONOMY
+  visual:
+    type: map
+    country: Brazil
+    place: Amerika Selatan
+    lat: -15.7975
+    lon: -47.8919
+    span: 25
+  photo:
+    url: https://live.staticflickr.com/2914/14009197899_1311de4bc1_b.jpg
+    credit: wbaiv · CC BY-SA 2.0 · Flickr
+    page: https://www.flickr.com/photos/9998127@N06/14009197899
+    query: commercial shipping port
+- title: Sebuah Kota di Jepang Ajukan Banding atas Putusan Pengadilan yang Akui Pernikahan Sesama Jenis
+  source: U.S. News & World Report
+  url: https://www.usnews.com/news/world/articles/2026-12-15/japan-city-appeals-landmark-ruling-recognising-overseas-same-sex-marriage
+  good: false
+  trending: false
+  why: ''
+  cat: JUSTICE
+  visual:
+    type: map
+    country: Japan
+    place: Jepang
+    lat: 35.6762
+    lon: 139.6503
     span: 12
   photo:
-    url: https://live.staticflickr.com/7169/6682471937_1fe31a48d3_b.jpg
-    credit: 狐☯忠 ❂ Fidelis · CC BY 2.0 · Flickr
-    page: https://www.flickr.com/photos/64548789@N05/6682471937
-    query: computer microchip processor
+    url: https://upload.wikimedia.org/wikipedia/commons/9/97/Potter_County_District_Courts_Building_-_Amarillo_Texas_USA.jpg
+    credit: Who What Where Nguyen Why · CC BY-SA 3.0 · Wikimedia
+    page: https://commons.wikimedia.org/w/index.php?curid=710555
+    query: district court building
+- title: Saham Tesla Naik Usai UE Setujui Perangkat Lunak Mengemudi Bantuannya
+  source: NewsBytes
+  url: https://www.newsbytesapp.com/news/business/tesla-stock-rises-after-eu-approves-assisted-driving-software/tldr
+  good: false
+  trending: false
+  why: ''
+  cat: TECH
+  visual:
+    type: chart
+    chart: bignum
+    unit: '%'
+    prefix: ''
+    decimals: 2
+    source: Tesla
+    hedge: false
+    title_en: Tesla stock change
+    value: 1.88
+    label_en: Tesla shares increased
+    change_unit: '%'
+    change: 1.88
+    title_id: Perubahan saham Tesla
+    label_id: Saham Tesla naik
+    fallback:
+      type: icon
+  photo:
+    url: https://upload.wikimedia.org/wikipedia/commons/9/9e/Electric_car_driving_track_%284274850045%29.jpg
+    credit: Jay Clark from Chicago, IL, USA · CC BY 2.0 · Wikimedia
+    page: https://commons.wikimedia.org/w/index.php?curid=116457992
+    query: electric car driving
+  chart_check:
+    result: ok
+    template: bignum
