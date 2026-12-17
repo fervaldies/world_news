@@ -62,6 +62,12 @@ def gemini(prompt, system=None, search=False, max_tokens=8000, json_out=False, m
                 return text, srcs
             except urllib.error.HTTPError as e:
                 last = e
+                if e.code == 429:
+                    try:
+                        if "quota" in e.read().decode("utf-8", "ignore").lower() and not search:
+                            QUOTA_OUT.add(m)                    # daily free quota used up (search has its own)
+                    except Exception:
+                        pass
                 if e.code in (400, 403, 404, 429):            # quota / not allowed: the next model, no retry
                     break
                 time.sleep(3 * (attempt + 1))
@@ -146,6 +152,9 @@ def _wait_for_gemini(prompt, system, search, max_tokens, json_out, log):
     log(f"Claude off or over the ${BUDGET:.2f} budget (spent ${cost_usd():.2f}) — waiting for Gemini "
         f"(up to {GEMINI_WAIT // 60} min)")
     while time.time() < t_end:
+        if {GEMINI_MODEL, "gemini-3.5-flash"} <= QUOTA_OUT:   # waiting won't help: it resets at midnight US Pacific
+            raise QuotaOut("Gemini's free daily quota is used up — it resets at midnight US Pacific "
+                           "(7 pm Sydney in summer). Try again after that.")
         time.sleep(min(120, max(0, t_end - time.time())))
         try:
             text, srcs = gemini(prompt, system, search, max_tokens=max_tokens, json_out=json_out)
@@ -180,6 +189,11 @@ def ask(prompt, system=None, search=False, prefer="gemini", json_out=False, max_
 
 
 _DOWN = {"gemini": 0.0}
+QUOTA_OUT = set()                                         # Gemini models whose daily quota is used up
+
+
+class QuotaOut(RuntimeError):
+    pass
 GEMINI_REST = 300
 
 
