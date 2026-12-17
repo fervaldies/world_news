@@ -723,7 +723,8 @@ def run_bot():
         log(f"Videos requested ({len(job['tasks'])})")
         if out:
             with open(out, "a") as f:
-                f.write(f"post=true\njob={result}\nrecord={'true' if job.get('label') == 'record' else 'false'}\n" + "".join(f"need_{c}={'true' if c in need else 'false'}\n"
+                f.write(f"post=true\njob={result}\nrecord={'true' if job.get('label') == 'record' else 'false'}\n"
+                        f"quick={'true' if job.get('label') == 'quick' else 'false'}\n" + "".join(f"need_{c}={'true' if c in need else 'false'}\n"
                                                               for c in CHANNELS))
     elif out:
         with open(out, "a") as f:

@@ -1,0 +1,11 @@
+{
+  "name": "newsdesk-quick",
+  "private": true,
+  "description": "Quick explainer renderer: HyperFrames (Apache-2.0) + GSAP (standard no-charge licence, installed at run time, not committed) + flag-icons (MIT) + Tabler icons (MIT)",
+  "dependencies": {
+    "hyperframes": "0.10.46",
+    "gsap": "3.15.1",
+    "flag-icons": "7.9.0",
+    "@tabler/icons": "3.59.0"
+  }
+}

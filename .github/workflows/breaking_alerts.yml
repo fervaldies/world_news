@@ -36,6 +36,7 @@ jobs:
       need_world: ${{ steps.bot.outputs.need_world }}
       need_europe: ${{ steps.bot.outputs.need_europe }}
       record: ${{ steps.bot.outputs.record }}
+      quick: ${{ steps.bot.outputs.quick }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -153,6 +154,31 @@ jobs:
           python -m pip install -q --upgrade pip
           for d in reels_*; do [ -f "$d/requirements.txt" ] && pip install -q -r "$d/requirements.txt"; done
           pip install -q pyyaml google-auth-oauthlib google-api-python-client edge-tts
+      # ⚡ Quick explainer (alerts/quick/): HyperFrames renders HTML + GSAP pages in headless Chrome. GSAP, HyperFrames,
+      # flag-icons and Tabler icons come from npm here (package-lock.json) — none of them is committed to this repo.
+      - name: "⚡ Quick: Node 22"
+        if: needs.bot.outputs.quick == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: alerts/quick/package-lock.json
+      - name: "⚡ Quick: render browser (cached)"
+        if: needs.bot.outputs.quick == 'true'
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/hyperframes/chrome
+          key: hyperframes-chrome-0.10.46
+      - name: "⚡ Quick: install the renderer"
+        if: needs.bot.outputs.quick == 'true'
+        working-directory: alerts/quick
+        env:
+          HYPERFRAMES_TELEMETRY: "0"
+          DO_NOT_TRACK: "1"
+        run: |
+          npm ci --no-audit --no-fund --loglevel=error
+          npx hyperframes browser ensure
+          pip install -q numpy edge-tts
       - name: "🎥 Record: speech-to-text model (cached)"
         if: needs.bot.outputs.record == 'true'
         uses: actions/cache@v4
@@ -183,6 +209,8 @@ jobs:
           ALERT_APPROVE_VIDEO: ${{ vars.ALERT_APPROVE_VIDEO }}
           AUTO_DAILY_CAP: ${{ vars.AUTO_DAILY_CAP }}
           JOB_ID: ${{ needs.bot.outputs.job }}
+          HYPERFRAMES_TELEMETRY: "0"
+          DO_NOT_TRACK: "1"
           GDRIVE_SERVICE_ACCOUNT_JSON: ${{ secrets.GDRIVE_SERVICE_ACCOUNT_JSON }}
           RECORD_DRIVE_FOLDER_ID: ${{ vars.RECORD_DRIVE_FOLDER_ID }}
           RECORD_GOOGLE_CLIENT_ID: ${{ vars.RECORD_GOOGLE_CLIENT_ID }}

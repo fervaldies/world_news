@@ -3,7 +3,8 @@ desk.py — the Telegram control desk: Newsdesk's main options from the phone, r
 
 A menu that stays at the bottom of the chat (see MENU):
     🚨 Breaking · 🔴 Special · 📚 Explainer · 📈 Chart · 📊 Week charts · 📰 Daily · 🗓️ Weekly · 🗣️ Your take ·
-    💬 Comments · 🧪 Trials · 🎥 Record · ℹ️ Status · 📅 Plan · 🤝 Engage (comment suggestions, desk_engage.py) · ✖ Cancel
+    💬 Comments · 🧪 Trials · 🎥 Record · ℹ️ Status · 📅 Plan · 🤝 Engage (comment suggestions, desk_engage.py) ·
+    ⚡ Quick (data explainer reels, desk_quick.py + alerts/quick/) · ✖ Cancel
 The daily/weekly jobs themselves are started on time by desk_sched.py (from alerts.run_bot), not by this menu.
 Each option asks only what it needs with tap buttons (channels, languages, charts), or asks you to type
 (the topic). Then: draft (Gemini, Claude as fallback) → the videos come to the chat → Post / Cancel →
@@ -34,11 +35,14 @@ import desk_trends as TRENDS                   # item 6: 📈 Instagram trends +
 import desk_record as RECORD                   # 🎥 Record: Fer on camera, ES + EN
 import desk_plan as PLAN                       # 📅 Plan: topic plans made on the day + the 29-day overview
 import desk_engage as ENGAGE                   # 🤝 Engage: comments for the day's best posts in our niche
+import desk_quick as QUICK                     # ⚡ Quick explainer: research → checked script → HyperFrames reels
 
 A = None                                          # alerts module (set by alerts.py)
 # stage 67: a smaller menu — short labels, three per row (4 rows instead of 7). SHORT maps them to the old names.
-MENU = [["🚨 Breaking", "🔴 Special", "📚 Explainer"], ["📈 Chart", "📊 Week charts", "📰 Daily"],
-        ["🗓️ Weekly", "🗣️ Your take", "💬 Comments"], ["🧪 Trials", "🎥 Record", "ℹ️ Status"], ["📅 Plan", "🤝 Engage", "✖ Cancel"]]
+# 18 Dec 2026: + ⚡ Quick (still three per row; ✖ Cancel on its own row at the end)
+MENU = [["🚨 Breaking", "🔴 Special", "📚 Explainer"], ["⚡ Quick", "📈 Chart", "📊 Week charts"],
+        ["📰 Daily", "🗓️ Weekly", "🗣️ Your take"], ["💬 Comments", "🧪 Trials", "🎥 Record"],
+        ["ℹ️ Status", "📅 Plan", "🤝 Engage"], ["✖ Cancel"]]
 SHORT = {"🚨 Breaking": "🚨 Breaking check", "🔴 Special": "🔴 Special edition", "📈 Chart": "📈 Create chart",
          "📊 Week charts": "📊 Charts of the Week"}
 FLOW_OF = {"🔴 Special edition": "special", "📚 Explainer": "explainer", "🔎 Fact check": "claim",
@@ -398,6 +402,7 @@ def route(st, kind, data, obj):
     TRENDS.A, TRENDS.D = A, sys.modules[__name__]
     RECORD.A, RECORD.D = A, sys.modules[__name__]
     PLAN.A, PLAN.D = A, sys.modules[__name__]
+    QUICK.A, QUICK.D = A, sys.modules[__name__]
     msg = (obj.get("message") or {}) if kind == "tap" else {}
     if kind == "text" and RECORD.media_of(obj or {}):             # 🎥 a video sent to the chat
         return RECORD.got_media(st, obj)
@@ -415,6 +420,8 @@ def route(st, kind, data, obj):
             return None
         if t in (PLAN.MENU_TEXT, "/plan"):                         # 📅 Plan
             return PLAN.begin(st)
+        if t in (QUICK.MENU_TEXT, "/quick"):                       # ⚡ Quick explainer
+            return QUICK.begin(st)
         fp = flow(st)
         if fp and fp.get("flow") == "plan" and fp.get("step") == "text":
             return PLAN.text(st, fp, t)
@@ -458,6 +465,8 @@ def route(st, kind, data, obj):
             return RECORD.got_topic(st, f, t)
         if f and f.get("flow") == "chartx" and f.get("step") == "topic":  # 📈 Create chart: the typed topic
             return CHART.got_topic(st, f, t)
+        if f and f.get("flow") == "quick" and f.get("step") == "topic":   # ⚡ Quick: the typed topic / link
+            return QUICK.got_topic(st, f, t)
         if f and f.get("step") == "topic":                      # the typed topic
             return got_topic(st, f, t)
         return NOT_MINE
@@ -485,6 +494,8 @@ def route(st, kind, data, obj):
         return PLAN.tap(st, parts, msg)
     if parts[0] in ("rc", "rv"):                                 # 🎥 Record
         return RECORD.tap(st, parts, msg)
+    if parts[0] == "qk" and len(parts) in (2, 3):                # ⚡ Quick
+        return QUICK.tap(st, parts, msg)
     if parts[0] == "trm" and len(parts) == 2:                    # 🧪 Trials: make / rewrite
         return TRIALS.draft_tap(st, parts, msg)
     if parts[0] not in ("c", "l", "w", "g", "x", "k"):
@@ -911,6 +922,9 @@ def run_job(st, jid):
     if (job or {}).get("label") == "record":                     # 🎥 Record: its own job (process, preview, post)
         RECORD.A, RECORD.D = A, sys.modules[__name__]
         return RECORD.run_job(st, jid)
+    if (job or {}).get("label") == "quick" and job.get("status") == "queued":   # ⚡ Quick: its own job
+        QUICK.A, QUICK.D = A, sys.modules[__name__]
+        return QUICK.run_job(st, jid)
     if not job or job["status"] != "queued":
         A.log("Nothing queued")
         return

@@ -1,0 +1,90 @@
+name: "⚡ Quick explainer — test render (never posts)"
+
+# Makes one ⚡ Quick explainer on a GitHub runner to measure render time: research → checked script → EN render →
+# Gemini review → trial → translations → all videos. NOTHING is posted and no video is uploaded anywhere.
+# The public log shows only timings and counts (the full log stays on the runner).
+# The real ⚡ Quick button runs inside breaking_alerts.yml (post job) via alerts/desk_quick.py.
+on:
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: "Topic (a few words)"
+        required: true
+      secs:
+        description: "Length in seconds"
+        default: "75"
+      langs:
+        description: "Languages"
+        default: "en es pt id"
+      claude:
+        description: "Claude as backup when Gemini fails (on = may cost up to $2; off = Gemini only, waits for it)"
+        type: choice
+        options: ["off", "on"]
+        default: "off"
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: alerts
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: alerts/quick/package-lock.json
+      - name: Render browser (cached)
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/hyperframes/chrome
+          key: hyperframes-chrome-0.10.46
+      - name: Install
+        working-directory: alerts/quick
+        env:
+          HYPERFRAMES_TELEMETRY: "0"
+          DO_NOT_TRACK: "1"
+        run: |
+          sudo apt-get install -y -qq ffmpeg > /dev/null
+          npm ci --no-audit --no-fund --loglevel=error
+          npx hyperframes browser ensure
+          pip install -q numpy edge-tts
+          nproc
+      - name: Make the videos (not posted)
+        working-directory: alerts
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GNEWS_API_KEY: ${{ secrets.GNEWS_API_KEY }}
+          HYPERFRAMES_TELEMETRY: "0"
+          DO_NOT_TRACK: "1"
+          TOPIC: ${{ inputs.topic }}
+          SECS: ${{ inputs.secs }}
+          LANGS: ${{ inputs.langs }}
+          QUICK_CLAUDE: ${{ inputs.claude }}
+        run: |
+          set +e
+          python3 -m quick.run "$TOPIC" --secs "$SECS" --langs $LANGS --out "$RUNNER_TEMP/quick" > "$RUNNER_TEMP/quick.log" 2>&1
+          echo "exit code $?"
+          python3 - <<'EOF'
+          import json, os
+          p = os.path.join(os.environ["RUNNER_TEMP"], "quick", "manifest.json")
+          if not os.path.exists(p):
+              print("no manifest — the run failed (full log stays on the runner)")
+              raise SystemExit(1)
+          m = json.load(open(p))
+          print("times (s):", json.dumps(m["times"]))
+          for v in m["videos"]:
+              if v["channel"] == m["channels"][0]:
+                  print(f"{v['lang']} {v['version']}: {v['dur']:.0f} s video, rendered in {v['render_s']:.0f} s")
+          print("videos:", len(m["videos"]), "· channels:", len(m["channels"]))
+          print("AI:", json.dumps({k: m["ai"][k] for k in ("gemini_calls", "claude_searches", "claude_cost_usd")}))
+          print("review:", "skipped" if m["review"].get("skipped") else f"{len(m['review'].get('problems', []))} problem(s)")
+          EOF
