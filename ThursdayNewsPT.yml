@@ -1,124 +1,93 @@
-date: 2026-12-10
+date: 2026-12-17
 day: Thursday
 news:
-- title: Brasil ameaça retaliação se a UE bloquear o acordo de níquel da Anglo-MMG, dizem fontes
-  source: Hindustan Times
-  url: https://www.hindustantimes.com/world-news/brazil-warns-eu-of-retaliation-if-anglo-mmg-nickel-deal-is-blocked-sources-say-101796841291094.html
+- title: Cazaquistão adere aos Acordos Artemis liderados pelos EUA para exploração lunar
+  source: Space.com
+  url: https://www.space.com/space-exploration/artemis/kazakhstan-home-of-baikonur-cosmodrome-signs-us-led-artemis-accords-for-moon-exploration
+  good: false
+  trending: false
+  why: ''
+  cat: TECH
+  visual:
+    type: map
+    country: Kazakhstan
+    place: Cazaquistão
+    lat: 48.0196
+    lon: 66.9237
+    span: 25
+  photo:
+    url: https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvbnMxNTc3My1pbWFnZS1rd3lzMDF5MC5qcGc.jpg
+    credit: Unknown author · CC0 · Rawpixel
+    page: https://www.rawpixel.com/image/5967395/moon-surface-craters
+    query: moon surface crater
+- title: UE permite exportações de sucata metálica para a Índia apesar de restrições comerciais habituais
+  source: Devdiscourse
+  url: https://www.devdiscourse.com/article/business/4022150-eu-allows-ferrous-scrap-exports-to-india-despite-restrictions-on-non-oecd-countries
   good: false
   trending: false
   why: ''
   cat: BUSINESS
   visual:
     type: map
-    country: Brazil
-    place: Brazil
-    lat: -14.235
-    lon: -51.925
+    country: India
+    place: Índia
+    lat: 20.5937
+    lon: 78.9629
     span: 25
   photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Taganito_Mining_Corp._nickel_ore_conveyor_belts_-_Flickr.jpg/1280px-Taganito_Mining_Corp._nickel_ore_conveyor_belts_-_Flickr.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: The EITI from Oslo, Norway · CC BY-SA 2.0 · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:Taganito_Mining_Corp._nickel_ore_conveyor_belts_-_Flickr.jpg
-    query: nickel mining ore
-- title: Bolívia deporta chefe do crime para o Brasil após homens armados invadirem clínica para resgatá-lo
-  source: Hindustan Times
-  url: https://www.hindustantimes.com/world-news/bolivia-sends-crime-boss-back-to-brazil-after-masked-men-attack-clinic-in-bid-to-free-him-101796747778314.html
+    url: https://live.staticflickr.com/5125/5250736660_9a36ef57ed_b.jpg
+    credit: Patrick Feller · CC BY 2.0 · Flickr
+    page: https://www.flickr.com/photos/32345848@N07/5250736660
+    query: scrap metal yard
+- title: Israel admite que obus de artilharia atingiu por engano instalação da ONU
+  source: San Diego Union-Tribune
+  url: https://www.sandiegouniontribune.com/2026/12/16/israel-says-one-of-its-artillery-shells-mistakenly-hit-a-un-facility-and-other-mideast-news/
+  good: false
+  trending: false
+  why: Ataques não intencionais a instalações da ONU correm o risco de escalar o conflito regional e as vítimas.
+  cat: CONFLICT
+  visual:
+    type: map
+    country: Israel
+    place: Israel
+    lat: 31.0461
+    lon: 34.8516
+    span: 12
+  photo:
+    url: https://live.staticflickr.com/3634/3644851733_264227fdbf_b.jpg
+    credit: futureatlas.com · CC BY 2.0 · Flickr
+    page: https://www.flickr.com/photos/87913776@N00/3644851733
+    query: artillery shell military
+- title: Arábia Saudita intercepta míssil de cruzeiro disparado por forças houthis
+  source: St. Paul Pioneer Press
+  url: https://www.twincities.com/2026/12/16/saudi-arabia-intercepts-cruise-missile-fired-by-houthis-and-other-mideast-news/
+  good: false
+  trending: false
+  why: Ataques de mísseis ameaçam a segurança civil e a estabilidade nas rotas globais de transporte de energia.
+  cat: CONFLICT
+  visual:
+    type: map
+    country: Saudi Arabia
+    place: Arábia Saudita
+    lat: 23.8859
+    lon: 45.0792
+    span: 25
+- title: Presidente do Cazaquistão discute cooperação em espaço, IA e tecnologia com empresas dos EUA antes do G20
+  source: Euronews
+  url: https://www.euronews.com/2026/12/14/tokayev-discusses-space-ai-and-industrial-cooperation-with-us-companies-ahead-of-g20
   good: false
   trending: false
   why: ''
-  cat: JUSTICE
+  cat: TECH
   visual:
     type: map
-    country: Bolivia
-    place: Bolivia
-    lat: -16.2902
-    lon: -63.5887
+    country: Kazakhstan
+    place: Cazaquistão
+    lat: 48.0196
+    lon: 66.9237
     span: 25
   photo:
-    url: https://upload.wikimedia.org/wikipedia/commons/c/c7/Prison_Bars_Jail_Cell.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled
-    credit: Jobs For Felons Hub · CC BY 2.0 · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:Prison_Bars_Jail_Cell.jpg
-    query: prison cell bars
-- title: Índia responde por quase um terço das mortes globais por água e saneamento não seguros, diz a OMS
-  source: Times Now
-  url: https://www.timesnownews.com/health/india-accounts-for-31-of-worlds-deaths-from-unsafe-water-and-sanitation-says-who-article-156645993
-  good: false
-  trending: false
-  why: A água imprópria para consumo ameaça diretamente a saúde da comunidade e a sobrevivência básica.
-  cat: HEALTH
-  visual:
-    type: chart
-    chart: bars
-    unit: ''
-    prefix: ''
-    decimals: 1
-    source: WHO
-    hedge: false
-    title_en: Deaths from unsafe water
-    labels_en:
-    - India
-    - Nigeria
-    - Pakistan
-    - Democratic Republic of the Congo
-    - Ethiopia
-    values:
-    - 372000
-    - 132000
-    - 51900
-    - 46700
-    - 42700
-    title_pt: Mortes por água não potável
-    labels_pt:
-    - Índia
-    - Nigéria
-    - Paquistão
-    - República Democrática do Congo
-    - Etiópia
-    fallback:
-      type: map
-      country: India
-      place: India
-      lat: 20.5937
-      lon: 78.9629
-      span: 25
-  photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Umagaj%C5%8D-Water-purification-plant-office.jpg/1280px-Umagaj%C5%8D-Water-purification-plant-office.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: B.Wisp · CC BY-SA 4.0 · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:Umagaj%C5%8D-Water-purification-plant-office.jpg
-    query: water purification plant
-  chart_check:
-    result: ok
-    template: bars
-- title: Chefe de saúde da ONU pede trégua para combater surto de Ebola no Congo
-  source: Breitbart News Network
-  url: https://www.breitbart.com/news/un-health-chief-urges-un-to-demand-a-truce-to-tackle-ebola-epidemic-in-congo/
-  good: false
-  trending: false
-  why: As epidemias se espalham rapidamente e colocam em risco as populações globalmente sem contenção local.
-  cat: HEALTH
-  visual:
-    type: map
-    country: Democratic Republic of the Congo
-    place: Congo
-    lat: -4.0383
-    lon: 21.7587
-    span: 25
-  photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Nikon_Optiphot_Phase_Contrast_Trinocular_Laboratory_Microscope_%2815983505825%29.jpg/1280px-Nikon_Optiphot_Phase_Contrast_Trinocular_Laboratory_Microscope_%2815983505825%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: Kitmondo Marketplace · CC BY 2.0 · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:Nikon_Optiphot_Phase_Contrast_Trinocular_Laboratory_Microscope_(15983505825).jpg
-    query: medical laboratory microscope
-- title: Enviado especial dos EUA Witkoff discute construção de paz duradoura na Europa
-  source: Lokmat Times
-  url: https://www.lokmattimes.com/technology/laying-foundations-for-enduring-peace-in-europe-us-special-envoy-witkoff-on-euro-atlantic-security-a001-w01-4/
-  good: false
-  trending: false
-  why: ''
-  cat: POLITICS
-  visual:
-    type: map
-    country: United States of America
-    place: United States
-    lat: 37.0902
-    lon: -95.7129
-    span: 25
+    url: https://live.staticflickr.com/3563/3462606643_fd5d1e350d_b.jpg
+    credit: torkildr · CC BY-SA 2.0 · Flickr
+    page: https://www.flickr.com/photos/8718930@N07/3462606643
+    query: server room technology
