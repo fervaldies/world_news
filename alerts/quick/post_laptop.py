@@ -167,7 +167,10 @@ def main():
                     ok = {"youtube": sh([sys.executable, "upload_youtube.py", vid, cap, lang],
                                         {"YT_TITLE": (v.get("title") or m["topic"])[:95] + " #Shorts"}),
                           "instagram_facebook": sh([sys.executable, "upload_instagram.py", ig, cap, lang])}
-            links = re.findall(r"https://(?:youtube\.com/shorts|www\.instagram\.com|www\.facebook\.com)/\S+", open(log).read())
+            txt = open(log, encoding="utf-8", errors="replace").read()
+            links = re.findall(r"https://(?:youtube\.com/shorts|www\.instagram\.com|www\.facebook\.com)/\S+", txt)
+            links += [f"https://youtube.com/shorts/{i}" for i in re.findall(r"Video ID: ([\w-]{6,})", txt)]
+            links += [f"instagram post {i}" for i in re.findall(r"Published! Post ID: (\d+)", txt)]
             results.append({"channel": ck, "lang": lang, "version": ver, "ok": ok, "links": sorted(set(links)), "log": log})
             print(f"{ck} {lang} {ver}: " + ", ".join(f"{k} {'✅' if x else '❌'}" for k, x in ok.items()))
             if all(ok.values()):
