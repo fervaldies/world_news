@@ -4,7 +4,7 @@ desk.py — the Telegram control desk: Newsdesk's main options from the phone, r
 A menu that stays at the bottom of the chat (see MENU):
     🚨 Breaking · 🔴 Special · 📚 Explainer · 📈 Chart · 📊 Week charts · 📰 Daily · 🗓️ Weekly · 🗣️ Your take ·
     💬 Comments · 🧪 Trials · 🎥 Record · ℹ️ Status · 📅 Plan · 🤝 Engage (comment suggestions, desk_engage.py) ·
-    ⚡ Quick (data explainer reels, desk_quick.py + alerts/quick/) · ✖ Cancel
+    ✖ Cancel  (⚡ Quick: /quick only, not in the menu since 18 Dec 2026)
 The daily/weekly jobs themselves are started on time by desk_sched.py (from alerts.run_bot), not by this menu.
 Each option asks only what it needs with tap buttons (channels, languages, charts), or asks you to type
 (the topic). Then: draft (Gemini, Claude as fallback) → the videos come to the chat → Post / Cancel →
@@ -39,10 +39,11 @@ import desk_quick as QUICK                     # ⚡ Quick explainer: research �
 
 A = None                                          # alerts module (set by alerts.py)
 # stage 67: a smaller menu — short labels, three per row (4 rows instead of 7). SHORT maps them to the old names.
-# 18 Dec 2026: + ⚡ Quick (still three per row; ✖ Cancel on its own row at the end)
-MENU = [["🚨 Breaking", "🔴 Special", "📚 Explainer"], ["⚡ Quick", "📈 Chart", "📊 Week charts"],
-        ["📰 Daily", "🗓️ Weekly", "🗣️ Your take"], ["💬 Comments", "🧪 Trials", "🎥 Record"],
-        ["ℹ️ Status", "📅 Plan", "🤝 Engage"], ["✖ Cancel"]]
+# 18 Dec 2026: ⚡ Quick left the menu (made on the laptop in Claude Code, no AI API: quick/prepared.py);
+# /quick still works if typed.
+MENU = [["🚨 Breaking", "🔴 Special", "📚 Explainer"], ["📈 Chart", "📊 Week charts", "📰 Daily"],
+        ["🗓️ Weekly", "🗣️ Your take", "💬 Comments"], ["🧪 Trials", "🎥 Record", "ℹ️ Status"],
+        ["📅 Plan", "🤝 Engage", "✖ Cancel"]]
 SHORT = {"🚨 Breaking": "🚨 Breaking check", "🔴 Special": "🔴 Special edition", "📈 Chart": "📈 Create chart",
          "📊 Week charts": "📊 Charts of the Week"}
 FLOW_OF = {"🔴 Special edition": "special", "📚 Explainer": "explainer", "🔎 Fact check": "claim",

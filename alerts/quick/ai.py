@@ -31,6 +31,8 @@ def _post(url, body, headers=None, timeout=240):
 
 
 def gemini(prompt, system=None, search=False, max_tokens=8000, json_out=False, model=None):
+    if os.environ.get("QUICK_NO_AI") == "1":
+        raise RuntimeError("no-AI mode: an AI API call was blocked")
     key = os.environ.get("GEMINI_API_KEY")
     if not key:
         raise RuntimeError("no Gemini key")
@@ -78,6 +80,8 @@ def gemini(prompt, system=None, search=False, max_tokens=8000, json_out=False, m
 
 
 def claude(prompt, system=None, search=False, max_tokens=16000, json_out=False):
+    if os.environ.get("QUICK_NO_AI") == "1":
+        raise RuntimeError("no-AI mode: an AI API call was blocked")
     if os.environ.get("QUICK_CLAUDE", "").lower() in ("off", "0", "no"):
         raise RuntimeError("Claude switched off (QUICK_CLAUDE=off)")    # no Claude spend at all
     if not claude_ok():

@@ -63,6 +63,8 @@ REVIEW_BUDGET = int(os.environ.get("QUICK_REVIEW_BUDGET") or 420)       # second
 
 
 def review(video, script, res, log=print):
+    if os.environ.get("QUICK_NO_AI") == "1":
+        return {"ok": True, "problems": [], "skipped": "no-AI mode (frames are checked in Claude Code)"}
     key = os.environ.get("GEMINI_API_KEY")
     if not key:
         return {"ok": True, "problems": [], "skipped": "no Gemini key"}

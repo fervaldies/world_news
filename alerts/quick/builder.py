@@ -673,6 +673,21 @@ def _norm(w):
     return re.sub(r"[^\w%$€£¥]", "", w.lower())
 
 
+def _check_js(page, outdir):
+    """One JavaScript error and the whole video is blank (18 Dec: '--' in a map tween): check it before rendering."""
+    import subprocess
+    code = "\n".join(re.findall(r"<script>(.*?)</script>", page, flags=re.S))
+    if not code.strip() or not shutil.which("node"):
+        return
+    f = os.path.join(outdir, "_check.js")
+    open(f, "w", encoding="utf-8").write(code)
+    r = subprocess.run(["node", "--check", f], capture_output=True, text=True)
+    os.remove(f)
+    if r.returncode != 0:
+        err = [l for l in (r.stderr or "").splitlines() if "Error" in l] or ["?"]
+        raise RuntimeError("page script has an error: " + err[0][:200])
+
+
 def build(script, timing, outdir, lang="en", logo=None, key_tone="green", music=None):
     clean_tones(script)
     if script.get("mood") not in MOOD:
@@ -807,6 +822,7 @@ def build(script, timing, outdir, lang="en", logo=None, key_tone="green", music=
         pass                                              # mixed after the render (sound.py)
     page = PAGE.format(W=W, H=H, DUR=dur, CSS=CSS, ELS="\n".join(els_html), JS="\n".join(js))
     open(os.path.join(outdir, "index.html"), "w", encoding="utf-8").write(page)
+    _check_js(page, outdir)
     return {"dur": dur, "sfx": sorted(sfx), "beats": len(beats)}
 
 
@@ -949,7 +965,7 @@ def _map_step(mid, info, k, t, first=False):
         else:
             a = info["cam"]
         out.append(f'(function(){{var c=document.getElementById("{mid}cam"),o={{s:0}};function put(k){{'
-                   f'var S={a[0]:.5f}+({s:.5f}-{a[0]:.5f})*k,X={a[1]:.2f}+({tx:.2f}-{a[1]:.2f})*k,Y={a[2]:.2f}+({ty:.2f}-{a[2]:.2f})*k;'
+                   f'var S=({a[0]:.5f})+(({s:.5f})-({a[0]:.5f}))*k,X=({a[1]:.2f})+(({tx:.2f})-({a[1]:.2f}))*k,Y=({a[2]:.2f})+(({ty:.2f})-({a[2]:.2f}))*k;'
                    f'c.setAttribute("transform","translate("+X+","+Y+") scale("+S+")");_mapLabels("{mid}",X,Y,S);}}'
                    f'tl.fromTo(o,{{s:0}},{{s:1,duration:{1.3 if first else .9},ease:"power2.inOut",onUpdate:function(){{put(o.s);}}}},{t:.3f});'
                    + (f'put(0);' if first else '') + '})();')

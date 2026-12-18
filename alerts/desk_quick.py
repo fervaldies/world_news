@@ -326,7 +326,7 @@ def post_all(st, jid, m, logf):
         shutil.copy(v["video"], vid)
         cap = os.path.join(folder, f"caption_{lang}_{KIND}.txt")
         with open(cap, "w", encoding="utf-8") as fh:
-            fh.write(v.get("description", "") + "\n")
+            fh.write((v.get("title") or m["topic"]).strip() + "\n" + v.get("description", "") + "\n")   # line 1 = title (upload scripts)
         with open(os.path.join(folder, f"meta_{lang}_{KIND}.json"), "w", encoding="utf-8") as fh:
             json.dump({"channel": ck, "lang": lang, "kind": KIND, "trial": ver == "trial", "voice": True,
                        "duration_s": v["dur"], "music": v.get("music"), "comment": "", "cover": None, "source": "telegram",

@@ -27,25 +27,36 @@ def _j(path, o):
 
 
 def laptop_logo(ch, lang):
-    root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-    p = os.path.join(root, "profile_images", f"{ch.capitalize()} {lang.upper()}.png")
-    return p if os.path.exists(p) else None
+    """The channel's logo: the reels repo next to world_news (same sting_<lang>.png the bot uses), else profile_images."""
+    here = os.path.dirname(os.path.abspath(__file__))           # repos/world_news/alerts/quick
+    repos = os.path.abspath(os.path.join(here, "..", "..", ".."))
+    for p in (os.path.join(repos, f"{ch}-news-reels", f"sting_{lang}.png"),
+              os.path.join(repos, "..", "profile_images", f"{ch.capitalize()} {lang.upper()}.png")):
+        if os.path.exists(p):
+            return os.path.abspath(p)
+    return None
 
 
 def run(topic, link=None, secs=75, langs=("en", "es", "pt", "id"), channels="auto", trial=True, review=True,
         quality="standard", out=None, jobs=1, workers=None, logo_for=laptop_logo, log=print, research=None, script=None,
-        stills_only=False):
+        stills_only=False, prepared=None):
     t0 = time.time()
     out = out or os.path.join(os.getcwd(), "quick_out")
     os.makedirs(out, exist_ok=True)
     times = {}
 
     # 0. Claude budget: the steps this run needs, and their worst case if Claude had to do all of them
+    if prepared:                                  # no-AI mode: everything was written in Claude Code
+        os.environ["QUICK_NO_AI"] = "1"
+        review = False
     n_tr = len([l for l in langs if l != "en"])
     ai.plan((["research", "verify"] if research is None else []) + ([] if script else ["script"]) +
             (["review_fix"] if review else []) + (["trial"] if trial else []) + ["translate"] * n_tr + ["texts"] * len(langs))
-    log(f"Claude backup: worst case ${ai.worst_case():.2f} if Gemini fails at every step (budget ${ai.BUDGET:.2f}; "
-        "Claude is used only while the rest still fits — otherwise it waits for Gemini)")
+    if prepared:
+        log("no-AI mode: every text was written in Claude Code — no Gemini or Claude API call can be made")
+    else:
+        log(f"Claude backup: worst case ${ai.worst_case():.2f} if Gemini fails at every step (budget ${ai.BUDGET:.2f}; "
+            "Claude is used only while the rest still fits — otherwise it waits for Gemini)")
 
     # 1. research + verify
     if research is None:
@@ -85,7 +96,7 @@ def run(topic, link=None, secs=75, langs=("en", "es", "pt", "id"), channels="aut
     en_dir = os.path.join(out, "work_en_normal")
     r_en = R.render_version(sc, "en", en_dir, quality, workers, log=log)
     times["render_en"] = r_en["secs"]
-    rev = {"skipped": "turned off"}
+    rev = {"skipped": "no-AI mode (frames are checked in Claude Code)" if prepared else "turned off"}
     if review:
         rev = RV.review(r_en["video"], sc, res, log=log)
         _j(os.path.join(out, "review_1.json"), rev)
@@ -110,21 +121,31 @@ def run(topic, link=None, secs=75, langs=("en", "es", "pt", "id"), channels="aut
     # 4. trial + translations
     t = time.time()
     versions = {"normal": sc}
-    if trial:
+    if prepared:
+        scripts = {}
+        order = prepared["scripts"]["en"].get("trial_order")
+        for lang in langs:
+            base = prepared["scripts"][lang]
+            scripts[(lang, "normal")] = {k: v for k, v in base.items() if k not in ("alt_hook", "trial_order")}
+            if trial and lang in TRIAL_LANGS and base.get("alt_hook") and order:
+                scripts[(lang, "trial")] = WR.apply_trial(base, base["alt_hook"], order, "prepared")
+        scripts[("en", "normal")] = sc
+    elif trial:
         ai.step("trial")
         tr = WR.trial_of(sc, res, log=log)
         versions["trial"] = tr
         sc_alt = {**sc, "alt_hook": tr["hook"]}
     else:
         sc_alt = sc
-    scripts = {}
-    for lang in langs:
-        if lang != "en":
-            ai.step("translate")
-        base = WR.translate(sc_alt, lang, log=log) if lang != "en" else dict(sc_alt)
-        scripts[(lang, "normal")] = {k: v for k, v in base.items() if k != "alt_hook"}
-        if trial and lang in TRIAL_LANGS:
-            scripts[(lang, "trial")] = WR.apply_trial(base, base["alt_hook"], versions["trial"]["order"], versions["trial"].get("hook_kind"))
+    if not prepared:
+      scripts = {}
+      for lang in langs:
+          if lang != "en":
+              ai.step("translate")
+          base = WR.translate(sc_alt, lang, log=log) if lang != "en" else dict(sc_alt)
+          scripts[(lang, "normal")] = {k: v for k, v in base.items() if k != "alt_hook"}
+          if trial and lang in TRIAL_LANGS:
+              scripts[(lang, "trial")] = WR.apply_trial(base, base["alt_hook"], versions["trial"]["order"], versions["trial"].get("hook_kind"))
     for (lang, ver), s in scripts.items():
         _j(os.path.join(out, f"script_{lang}_{ver}.json"), s)
     times["translate"] = round(time.time() - t, 1)
@@ -151,7 +172,8 @@ def run(topic, link=None, secs=75, langs=("en", "es", "pt", "id"), channels="aut
         shutil.copy(r["video"], plain)
         if lang not in text_cache:
             ai.step("texts")
-            text_cache[lang] = WR.texts(scripts[(lang, "normal")], res, lang, log=log)
+            text_cache[lang] = (WR.describe(prepared["texts"][lang], scripts[(lang, "normal")], lang) if prepared
+                                else WR.texts(scripts[(lang, "normal")], res, lang, log=log))
         for ch in chs:
             if ch == "crypto" and lang not in ("en", "es"):
                 continue
@@ -185,7 +207,20 @@ def main():
     ap.add_argument("--research", help="reuse a res.json (skips research + verify)")
     ap.add_argument("--script", help="reuse an EN script json (skips writing; it is checked again)")
     ap.add_argument("--stills-only", action="store_true", help="premium step 1: EN stills on one sheet, no videos")
+    ap.add_argument("--prepared", help="no-AI mode: a folder written in Claude Code (res.json, script_<lang>.json, "
+                                       "texts_<lang>.json) — no AI API is called; see quick/prepared.py")
     a = ap.parse_args()
+    if a.prepared:
+        from . import prepared as PR
+        os.environ["QUICK_NO_AI"] = "1"
+        pr = PR.load(a.prepared, a.langs)
+        problems = PR.check(pr, a.secs)
+        if problems:
+            raise SystemExit("prepared folder has problems:\n- " + "\n- ".join(problems))
+        run(a.topic, a.link, a.secs, a.langs, a.channels, not a.no_trial, False, a.quality, a.out, a.jobs, a.workers,
+            log=lambda t: print(t, flush=True), research=pr["res"], script=pr["scripts"]["en"], stills_only=a.stills_only,
+            prepared=pr)
+        return
     res = json.load(open(a.research)) if a.research else None
     sc = None
     if a.script:

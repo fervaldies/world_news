@@ -749,6 +749,12 @@ def texts(sc, res, lang, log=_log):
         t = ai.json_from(text)
     except Exception:
         t = {"title": sc.get("topic", "")[:70], "caption": spoken[:200], "hashtags": []}
+    return describe(t, sc, lang)
+
+
+def describe(t, sc, lang):
+    """title/caption/hashtags → + description (caption, hashtags, the sources the video used)."""
+    t = dict(t)
     used = {b.get("src") for b in _beats(sc)}
     lines = [f"• {s['name']}" + (f" — {s['url']}" if s.get("url") else "") for s in sc.get("sources", []) if s["id"] in used]
     t["description"] = (t.get("caption", "") + "\n\n" + " ".join(t.get("hashtags", [])) +
