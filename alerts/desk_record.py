@@ -716,6 +716,72 @@ def make_variant(item, ck, logf):
     return item["variants"][ck]
 
 
+def clean_and_hear(raw, lang, script, n, logf):
+    """The clean copy of the take (record_align.normalize) and what was heard. Without stable-ts: the old way."""
+    import record_video as RV
+    try:
+        import record_align as RA
+        import stable_whisper  # noqa: F401  (the aligner must be there before the clean copy is used)
+    except Exception as e:
+        with open(logf, "a") as f:
+            f.write(f"\nrecord_align not usable ({type(e).__name__}: {e}): old timing\n")
+        A.log("Record: forced alignment not available — old timing used")
+        heard, lang = RV.transcribe(raw, lang, script, work="record_work")
+        return raw, heard, lang, None
+    clean = RA.normalize(raw, os.path.abspath(f"record_work/clean_{n}.mp4"), log=logf)
+    with open(logf, "a") as f:
+        f.write(f"\ntake: {RA.av_info(raw)}\nclean: {RA.av_info(clean)}\n")
+    heard, lang = RA.transcribe(clean, lang, "record_work", script)
+    return clean, heard, lang, RA
+
+
+def time_words(RA, src, lang, script, heard, logf):
+    """Subtitle words with their times: forced alignment of what was said (script + changes heard)."""
+    import record_video as RV
+    if RA is None:
+        return RV.align(heard, script), {}
+    try:
+        words, said = RA.timed_words(src, lang, script, heard, work="record_work")
+    except Exception as e:
+        with open(logf, "a") as f:
+            f.write(f"\nforced alignment failed ({type(e).__name__}: {e}): old timing\n")
+        A.log(f"Record: forced alignment failed ({type(e).__name__}) — old timing used")
+        return RV.align(heard, script), {}
+    with open(logf, "a") as f:                                   # the private log (sent to Telegram on failure)
+        f.write(f"\nalignment: {json.dumps(said, ensure_ascii=False)}\n")
+    A.log(f"Record: {said.get('words')} words timed · heard {int(said.get('coverage', 0) * 100)} % of the script · "
+          f"{len(said.get('changes') or [])} changes · {said.get('repaired', 0)} repaired")
+    return words, said
+
+
+def sync_check(RA, item, vid, cap, r, logf):
+    """Hears the finished preview again: subtitles more than 0.3 s off in a stretch → moved once and re-rendered;
+    still off → said in the preview message (item['sync_text'])."""
+    if RA is None:
+        item["sync_text"] = "⚠️ Subtitle timing not checked (old timing used)"
+        return vid, cap, r
+    script = " ".join(item["rec"]["scripts"].get(item["lang"]) or [])
+    try:
+        t0 = time.time()
+        rep = RA.check(vid, item["words"], item["lang"], "record_work", script)
+        if not rep["ok"] and rep["off"]:
+            words, moved = RA.fix_from_check(item["words"], vid, item["lang"], "record_work")
+            if moved:
+                item["words"], item["variants"] = words, {}
+                vid, cap, r = make_variant(item, item["options"][0], logf)
+                rep = RA.check(vid, item["words"], item["lang"], "record_work", script)
+                rep["fixed"] = moved
+        item["sync"] = rep
+        item["sync_text"] = RA.check_text(rep) + (f" (moved {rep['fixed']} words and made it again)" if rep.get("fixed") else "")
+        with open(logf, "a") as f:
+            f.write(f"\nsubtitle check: {json.dumps(rep, default=float)}\n")
+        A.log(f"Record: subtitle check {'ok' if rep['ok'] else 'NOT ok'} in {time.time() - t0:.0f} s")
+    except Exception as e:
+        item["sync_text"] = f"⚠️ Subtitle timing not checked ({type(e).__name__})"
+        A.log(f"Record: subtitle check failed ({type(e).__name__})")
+    return vid, cap, r
+
+
 def control_text(item):
     rec, lang = item["rec"], item["lang"]
     acc = " · ".join(f"{'✅' if c in item['acc'] else '⬜'} {flag(c)} {A.CHANNELS[c]['name']} {lang.upper()}"
@@ -726,7 +792,12 @@ def control_text(item):
     look = (f"🎨 Design: {design_label(item.get('design'))} · {len(used)} pop-ups" + (f" ({nph} photo{'' if nph == 1 else 's'})" if nph else "")
             + " · " + " ".join(u["emoji"] for u in used)
             + "\n🎵 Music: " + (f"{item['music'].replace('_', ' ')} ({item.get('mood') or 'any'} mood)" if item.get("music") else "none"))
-    return (f"🎥 {rec['code']}_{lang} · {rec['titles'].get(lang, '')} · {item['dur']:.0f} s\n{look}\n\n"
+    said = item.get("said") or {}
+    ch = said.get("changes") or []
+    subs = (item.get("sync_text") or "⚠️ Subtitle timing not checked") + (
+        "\n✍️ Subtitles show what you said, not the script, in " + str(len(ch)) + " place" + ("" if len(ch) == 1 else "s")
+        + ": " + "; ".join(f"“{c['script'] or '—'}” → “{c['said'] or '—'}”" for c in ch[:6]) if ch else "")
+    return (f"🎥 {rec['code']}_{lang} · {rec['titles'].get(lang, '')} · {item['dur']:.0f} s\n{look}\n{subs}\n\n"
             f"Caption:\n{caption_text(rec, lang)}\nAccounts: {acc}\nHow: {how}")
 
 
@@ -817,14 +888,15 @@ def run_job(st, jid):
         logf = os.path.abspath(f"logs/record_{n}.log")
         t0 = time.time()
         try:
-            src = download(task, os.path.abspath(f"record_work/take_{n}"), logf)
-            w, h, dur, aud = RV.probe(src)
+            raw = download(task, os.path.abspath(f"record_work/take_{n}"), logf)
+            w, h, dur, aud = RV.probe(raw)
             if not aud:
                 raise ValueError("the video has no sound")
             code, lang = task.get("code"), task.get("lang") or None
             rec = records(st).get(code or "")
             script = " ".join((rec or {}).get("scripts", {}).get(lang or "", [])) if rec else ""
-            heard, lang = RV.transcribe(src, lang, script, work="record_work")
+            t1 = time.time()
+            src, heard, lang, RA = clean_and_hear(raw, lang, script, n, logf)     # 18 Dec 2026: one clean copy
             if not rec:
                 m = match_record(st, heard, lang)
                 rec = records(st)[m[0]] if m else adhoc_record(st, heard, lang)
@@ -834,15 +906,17 @@ def run_job(st, jid):
                 rec["langs"].append(lang)
             rec["src"][lang] = task["src"]
             rec.setdefault("first_at", A.iso())
-            words = RV.align(heard, " ".join(rec["scripts"].get(lang) or []))
+            words, said = time_words(RA, src, lang, " ".join(rec["scripts"].get(lang) or []), heard, logf)
+            A.log(f"Record {n + 1}: timed in {time.time() - t1:.0f} s")
             item = {"rec": rec, "lang": lang, "src_path": src, "words": words, "variants": {}, "logf": logf,
-                    "options": accounts_for(rec, lang), "how": "auto", "state": "open", "dur": dur}
+                    "options": accounts_for(rec, lang), "how": "auto", "state": "open", "dur": dur, "said": said}
             item["acc"] = [item["options"][0]]
             for c in item["options"][1:]:
                 if c in (rec.get("fits") or []):
                     item["acc"].append(c)
             style_item(st, item, os.path.abspath(f"record_work/style_{n}"), logf)
             vid, cap, r = make_variant(item, item["options"][0], logf)
+            vid, cap, r = sync_check(RA, item, vid, cap, r, logf)               # 18 Dec 2026: heard again
             item["dur"] = r["duration"]
             A.log(f"Record {n + 1}: ready in {time.time() - t0:.0f} s ({r['size'] / 1e6:.0f} MB)")
             items.append(item)
@@ -996,7 +1070,9 @@ def style_item(st, item, work, logf):
             A.log(f"Record: style assets missing: {', '.join(miss)}")
         item["design"] = RS.pick_design(st.get("record_design_uses") or {})
         rec, lang = item["rec"], item["lang"]
-        script = "\n".join(rec["scripts"].get(lang) or []) or " ".join(w["w"] for w in item["words"])
+        # 18 Dec 2026: the pop-ups follow what was said (the timed words: script + what was said differently),
+        # so every planned phrase can be found in the subtitles; the script only when no words were timed
+        script = " ".join(w["w"] for w in item["words"]) or "\n".join(rec["scripts"].get(lang) or [])
         plan, item["mood"] = RS.plan_popups(A.ask, A.json_from, script, lang, rec["titles"].get(lang) or rec["topic"])
         item["music"] = RS.pick_music(item["mood"], st.get("record_music_uses") or {})
         pop_kind = RS.DESIGNS[item["design"]].pop

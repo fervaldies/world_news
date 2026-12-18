@@ -185,9 +185,14 @@ jobs:
         with:
           path: ~/.cache/huggingface
           key: whisper-small-v1
-      - name: "🎥 Record: install faster-whisper"
+      - name: "🎥 Record: install faster-whisper + stable-ts (forced alignment of the script)"
         if: needs.bot.outputs.record == 'true'
-        run: pip install -q faster-whisper pillow numpy google-auth
+        run: |
+          pip install -q faster-whisper pillow numpy google-auth
+          # stable-ts (MIT) aligns the known script to the sound. CPU torch only; no triton (GPU-only, 1 GB).
+          pip install -q --index-url https://download.pytorch.org/whl/cpu torch torchaudio
+          pip install -q --no-deps stable-ts openai-whisper
+          pip install -q tiktoken more-itertools tqdm numba
       - name: "🎥 Record: design fonts and emoji (cached)"
         if: needs.bot.outputs.record == 'true'
         uses: actions/cache@v4

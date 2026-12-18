@@ -318,11 +318,32 @@ def settings_text(p):
             + (f" · background {p['bg']}" if p.get("bg") else "") + (f" · music {p['music']}" if p.get("music") else ""))
 
 
+def merge_file_posts(st):
+    """18 Dec 2026: trials posted by trial_all_post.yml (alerts/trial_file.py) join the viral watch. That workflow
+    never writes the bot's state; it lists its posts in alerts-state:alerts/trial_file_posts.json. Never fatal."""
+    try:
+        import base64
+        r = A.gh("GET", f"/repos/{A.STATE_REPO}/contents/alerts/trial_file_posts.json?ref={A.STATE_BRANCH}")
+        if r.get("sha") == st.get("trial_file_sha"):
+            return
+        got = json.loads(base64.b64decode(r.get("content") or "").decode() or "[]")
+        have = {p.get("media") for p in st.get("trial_posts", [])}
+        new = [p for p in got if p.get("media") and p["media"] not in have
+               and A.now() - A.parse_iso(p.get("t", "")) < timedelta(hours=WATCH_H + 2)]
+        st.setdefault("trial_posts", []).extend(new)
+        st["trial_posts"] = st["trial_posts"][-120:]
+        st["trial_file_sha"] = r.get("sha")
+    except Exception as e:
+        if getattr(e, "code", None) != 404:
+            A.log(f"Trial file posts not read ({type(e).__name__})")
+
+
 def tick(st):
     last = st.get("_trial_tick")
     if last and A.now() - A.parse_iso(last) < timedelta(minutes=55):
         return
     st["_trial_tick"] = A.iso()
+    merge_file_posts(st)
     batches = {}
     for p in st.get("trial_posts", []):
         age_h = (A.now() - A.parse_iso(p["t"])).total_seconds() / 3600

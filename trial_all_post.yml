@@ -1,0 +1,5 @@
+# 🧪 All Trials — paste the YAML from the "All Trials" Claude project here and commit.
+# Every account that can post trial reels (or the `accounts:` you list) gets the same 6 trials as the Telegram
+# button 🎨 Design test (6), posted only as Instagram trial reels (never promoted). No AI is called.
+# Workflow: .github/workflows/trial_all.yml · Commit with "[skip ci]" to save without posting.
+# With no channel section (as now), nothing is posted.
