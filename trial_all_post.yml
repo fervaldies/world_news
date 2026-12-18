@@ -1,5 +1,64 @@
-# 🧪 All Trials — paste the YAML from the "All Trials" Claude project here and commit.
-# Every account that can post trial reels (or the `accounts:` you list) gets the same 6 trials as the Telegram
-# button 🎨 Design test (6), posted only as Instagram trial reels (never promoted). No AI is called.
-# Workflow: .github/workflows/trial_all.yml · Commit with "[skip ci]" to save without posting.
-# With no channel section (as now), nothing is posted.
+topic: "Global cyberattack wave"
+world:
+  title_en: "World News\nSpecial Edition\nCyber Attacks\nDecember 18, 2026"
+  title_es: "Noticias del Mundo\nEdición Especial\nCiberataques\n18 de diciembre de 2026"
+  news_en:
+    - "AI-assisted hackers exploit Microsoft flaw to plant backdoors on over 80 US government servers"
+    - "Global police operation disrupts Akira ransomware gang, seizing over 300 servers; victims paid nearly $400 million"
+    - "Maryland declares emergency as suspected AI-driven attacks disrupt unemployment systems in at least 17 states"
+    - "Nestlé confirms hackers accessed staff and customer data as one group demands $80 million"
+    - "Australia hit by wave of hacks as Woolworths loses A$180 million in sales in six days"
+  news_es:
+    - "Hackers con IA usan un fallo de Microsoft para entrar en más de 80 servidores del Gobierno estadounidense"
+    - "Golpe policial a la banda Akira: más de 300 servidores neutralizados; cobró casi 400 millones de dólares"
+    - "Maryland declara la emergencia: presuntos ciberataques con IA tumban sistemas de desempleo en al menos 17 estados"
+    - "Nestlé confirma que hackers accedieron a datos de empleados y clientes; un grupo exige 80 millones de dólares"
+    - "Ola de ciberataques en Australia: Woolworths pierde 180 millones de dólares australianos en ventas en seis días"
+  photos:
+    - {photo: "US Capitol building Washington", alt: "server room", cat: TECH}
+    - {photo: "Europol headquarters The Hague", alt: "police car Europe", cat: JUSTICE}
+    - {photo: "Maryland State House Annapolis", alt: "US state government building", cat: POLITICS}
+    - {photo: "Nestlé headquarters Vevey", alt: "Nestlé logo", cat: BUSINESS}
+    - {photo: "Woolworths supermarket Sydney", alt: "Australian supermarket", cat: ECONOMY}
+australia:
+  title_en: "Australia News\nSpecial Edition\nCyber Attacks\nDecember 18, 2026"
+  title_es: "Noticias de Australia\nEdición Especial\nCiberataques\n18 de diciembre de 2026"
+  news_en:
+    - "Woolworths loses A$180 million in sales in six days after hackers force online shopping offline"
+    - "Australia Post says hackers accessed data of about 5 million customers and 335,000 staff"
+    - "Bunnings, David Jones, NAB and government agencies among more than a dozen organisations hit by hacks"
+    - "Albanese to convene National Cabinet next week on wave of suspected AI-powered cyberattacks"
+    - "Big companies urged to put security before availability as Burke warns AI has democratised hacking"
+  news_es:
+    - "Woolworths pierde 180 millones de dólares australianos en seis días tras el cierre de su tienda online"
+    - "Australia Post: hackers accedieron a datos de unos 5 millones de clientes y 335.000 empleados"
+    - "Bunnings, David Jones, NAB y organismos públicos, entre más de una docena de entidades atacadas"
+    - "Albanese convocará el Gabinete Nacional la próxima semana por la ola de presuntos ciberataques con IA"
+    - "Piden a las grandes empresas priorizar la seguridad: Burke advierte de que la IA ha democratizado el hackeo"
+  photos:
+    - {photo: "Woolworths supermarket Sydney", alt: "Australian supermarket", cat: ECONOMY}
+    - {photo: "Australia Post office", alt: "Australian post box", cat: BUSINESS}
+    - {photo: "Bunnings Warehouse store", alt: "Sydney shopping street", cat: BUSINESS}
+    - {photo: "Parliament House Canberra", alt: "Canberra government building", cat: POLITICS}
+    - {photo: "Sydney CBD office towers", alt: "data centre", cat: TECH}
+europe:
+  title_en: "Europe News\nSpecial Edition\nCyber Attacks\nDecember 18, 2026"
+  title_es: "Noticias de Europa\nEdición Especial\nCiberataques\n18 de diciembre de 2026"
+  news_en:
+    - "Czech Interior Ministry pulls systems offline after aggressive cyberattack, halting passports, ID cards and licences"
+    - "France's Treasury hacked via critical Microsoft flaw overnight December 9–10; several services taken offline"
+    - "UK Atomic Energy Authority suspends some operations after cyber breach; national cyber centre investigating"
+    - "Europol-coordinated raid hits Akira ransomware: arrest in Romania, 300 servers disrupted, 12,000 victims identified"
+    - "Sainsbury's, Tesco and Travis Perkins among UK firms reporting cyber incidents in run-up to Christmas"
+  news_es:
+    - "Interior checo desconecta sus sistemas por un ciberataque: sin pasaportes, carnés de identidad ni de conducir"
+    - "Hackean el Tesoro francés de madrugada aprovechando un fallo crítico de Microsoft; varios servicios, desconectados"
+    - "La Autoridad de Energía Atómica británica suspende parte de su actividad tras una brecha informática"
+    - "Golpe coordinado por Europol a Akira: un detenido en Rumanía, 300 servidores neutralizados y 12.000 víctimas identificadas"
+    - "Sainsbury's, Tesco y Travis Perkins, entre las empresas británicas con incidentes cibernéticos antes de Navidad"
+  photos:
+    - {photo: "Czech Ministry of Interior Prague", alt: "Prague government building", cat: POLITICS}
+    - {photo: "Bercy Ministry of Economy Paris", alt: "Paris government building", cat: ECONOMY}
+    - {photo: "Culham Science Centre", alt: "fusion reactor", cat: SCIENCE}
+    - {photo: "Europol headquarters The Hague", alt: "police car Europe", cat: JUSTICE}
+    - {photo: "Sainsbury's supermarket London", alt: "UK supermarket", cat: BUSINESS}
