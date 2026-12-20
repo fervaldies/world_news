@@ -1,24 +1,13 @@
-date: 2026-12-13
+date: 2026-12-20
 day: Sunday
 news:
-- title: Data paspor Bill Gates, Sam Altman, and pemimpin global bocor dalam pelanggaran keamanan besar-besaran di enam negara.
-  source: Hindustan Times
-  url: https://www.hindustantimes.com/world-news/bill-gates-sam-altman-meghan-markle-prince-harry-world-leaders-passport-data-exposed-in-major-security-breach-across-6-countries-report-101796962439627.html
+- title: Pestisida terlarang dan sayuran terkontaminasi ungkap celah besar keamanan pangan China
+  source: Lokmat Times
+  url: https://www.lokmattimes.com/international/banned-pesticides-and-chemically-treated-vegetables-expose-gaps-in-chinas-food-safety-a001-w02/
   good: false
   trending: false
-  why: Kebocoran data identitas pribadi memengaruhi keamanan finansial dan digital Anda.
-  cat: TECH
-  visual:
-    type: icon
-  chart_check:
-    result: 'not used: 1.5e+06 isn''t in the article; 1.3e+06 isn''t in the article'
-- title: OpenAI baru saja mendirikan anak perusahaan pertamanya di Tiongkok.
-  source: The Manila Times
-  url: https://www.manilatimes.net/2026/12/13/business/openai-sets-up-first-china-subsidiary/2488906
-  good: false
-  trending: false
-  why: ''
-  cat: BUSINESS
+  why: Makanan yang terkontaminasi mengancam kesehatan dan keselamatan konsumen sehari-hari.
+  cat: HEALTH
   visual:
     type: map
     country: China
@@ -27,59 +16,82 @@ news:
     lon: 104.1954
     span: 25
   photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Cummins_Corporate_Office_Building_-_April_2008_-_Holly_Higgins_03.jpg/1280px-Cummins_Corporate_Office_Building_-_April_2008_-_Holly_Higgins_03.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: Holly Higgins · CC BY 2.0 · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:Cummins_Corporate_Office_Building_-_April_2008_-_Holly_Higgins_03.jpg
-    query: corporate office building
-- title: Para pemimpin Mercosur Amerika Selatan bertemu di tengah meningkatnya ketegangan dan sengketa dagang antara Milei dan Lula.
-  source: U.S. News & World Report
-  url: https://www.usnews.com/news/world/articles/2026-12-04/south-americas-mercosur-leaders-gather-amid-milei-lula-tensions-trade-disputes
-  good: false
-  trending: false
-  why: ''
-  cat: ECONOMY
-  visual:
-    type: map
-    country: Brazil
-    place: Amerika Selatan
-    lat: -15.7975
-    lon: -47.8919
-    span: 25
-- title: Militer AS menghancurkan kapal yang diduga membawa narkoba di Karibia, menewaskan enam orang.
-  source: Times Now
-  url: https://www.timesnownews.com/world/us/us-news/us-southern-command-blows-up-suspected-drug-boat-in-caribbean-watch-video-article-156591089
-  good: false
-  trending: false
-  why: ''
-  cat: CONFLICT
-  visual:
-    type: map
-    country: United States of America
-    place: Karibia
-    lat: 14.155
-    lon: -60.9789
-    span: 25
-  photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Turkish_Coast_Guard_Kaan_33_class_patrol_boat_312.jpg/1280px-Turkish_Coast_Guard_Kaan_33_class_patrol_boat_312.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: Eusebius · CC BY 3.0 · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:Turkish_Coast_Guard_Kaan_33_class_patrol_boat_312.jpg
-    query: coast guard boat
-- title: Menyusul tur Amerika Selatan, Paus Leo bercanda bahwa para wartawan lebih kelelahan daripadanya.
-  source: U.S. News & World Report
-  url: https://www.usnews.com/news/world/articles/2026-11-17/after-south-america-tour-pope-leo-jokes-reporters-are-more-tired-than-him
+    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Fruits_and_Vegetables_in_Boquete%2C_Panama.jpg/1280px-Fruits_and_Vegetables_in_Boquete%2C_Panama.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+    credit: FranHogan · CC BY-SA 4.0 · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:Fruits_and_Vegetables_in_Boquete,_Panama.jpg
+    query: fresh vegetables market
+- title: China batalkan penayangan Dune Part Three akibat laporan keterkaitan dengan Dalai Lama
+  source: Hindustan Times
+  url: https://www.hindustantimes.com/world-news/china-cancels-premiere-early-screenings-of-dune-part-three-over-reported-dalai-lama-link-101797675440555.html
   good: false
   trending: false
   why: ''
   cat: SOCIETY
   visual:
     type: map
-    country: Vatican City
-    place: Amerika Selatan
-    lat: -15.7975
-    lon: -47.8919
+    country: China
+    place: China
+    lat: 35.8617
+    lon: 104.1954
     span: 25
   photo:
-    url: https://live.staticflickr.com/979/28198464088_703f2ef790_b.jpg
-    credit: szeke · CC BY-SA 2.0 · Flickr
-    page: https://www.flickr.com/photos/43355249@N00/28198464088
-    query: historic cathedral interior
+    url: https://live.staticflickr.com/28/53245733_657c6e6227_b.jpg
+    credit: jojocake · CC BY-SA 2.0 · Flickr
+    page: https://www.flickr.com/photos/42128471@N00/53245733
+    query: cinema movie screen
+  chart_check:
+    result: 'not used: 3.59e+08 isn''t in the article; 2.68e+08 isn''t in the article'
+- title: India tuan rumah pertemuan BRICS dan bersiap serahkan keketuaan 2027 kepada China
+  source: Lokmat Times
+  url: https://www.lokmattimes.com/national/india-hosts-brics-sherpa-meeting-to-formally-hand-over-2027-chairship-to-china-a001-w02/
+  good: false
+  trending: false
+  why: ''
+  cat: ECONOMY
+  visual:
+    type: map
+    country: India
+    place: India
+    lat: 20.5937
+    lon: 78.9629
+    span: 25
+- title: Zelenskyy sebut gencatan senjata mendatang dengan Rusia tawarkan peluang bagus untuk perdamaian abadi
+  source: The Guardian
+  url: https://www.theguardian.com/world/2026/dec/19/ukraine-war-briefing-zelenskyy-says-upcoming-truces-with-russia-offer-good-chance-for-longer-ceasefire
+  good: false
+  trending: false
+  why: ''
+  cat: CONFLICT
+  visual:
+    type: map
+    country: Ukraine
+    place: Ukraina
+    lat: 48.3794
+    lon: 31.1656
+    span: 25
+  photo:
+    url: https://live.staticflickr.com/7231/7224812156_7b742f9ba9_b.jpg
+    credit: ketrin1407 · CC BY 2.0 · Flickr
+    page: https://www.flickr.com/photos/65986072@N00/7224812156
+    query: peace dove symbol
+- title: Hungaria dan Slovakia blokir Ukraina dan Moldova bergabung dengan UE
+  source: EUROPE SAYS
+  url: https://www.europesays.com/3454016/
+  good: false
+  trending: false
+  why: Perluasan Uni Eropa berdampak pada keamanan regional dan peluang ekonomi bagi warga negara.
+  cat: WORLD
+  visual:
+    type: map
+    country: Hungary
+    place: Hungaria
+    lat: 47.1625
+    lon: 19.5033
+    span: 12
+  photo:
+    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Flutting_European_Union_flag.jpg/1280px-Flutting_European_Union_flag.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+    credit: Gioele Serra · CC BY-SA 4.0 · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:Flutting_European_Union_flag.jpg
+    query: European Union flags
+  chart_check:
+    result: 'not used: places not recognised for a map'
