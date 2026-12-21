@@ -98,7 +98,7 @@ def tiktok(url):
 def read(platform, url, media_id, username=None, watch=(), cache=None):
     if platform == "instagram":
         r = instagram(media_id, username, watch, cache=cache)
-    elif platform == "youtube":
+    elif platform in ("youtube", "youtube_long"):
         r = youtube(url)
     else:
         r = tiktok(url)
@@ -108,7 +108,7 @@ def read(platform, url, media_id, username=None, watch=(), cache=None):
 
 def is_thin(src, note=""):
     cap = re.sub(r"#\w+|@\w+|https?://\S+", " ", (src.get("caption") or "") + " " + (note or ""))
-    return len(re.findall(r"\w+", cap)) < THIN_WORDS and src.get("platform") != "youtube"
+    return len(re.findall(r"\w+", cap)) < THIN_WORDS and src.get("platform") not in ("youtube", "youtube_long")
 
 
 # ── the brief (Gemini, free tier) ─────────────────────────────────────────────────────────────────────────────
@@ -170,6 +170,68 @@ def brief(src, url, note="", screenshot=None, log=print):
     chs = [c for c in (b.get("channels") or []) if c in ("world", "australia", "europe", "crypto")]
     b["channels"] = chs or (["whatif"] if b["kind"] == "whatif" else ["world"])
     b["langs"] = [l for l in (b.get("langs") or ["en", "es"]) if l in ("en", "es", "pt", "id")] or ["en", "es"]
+    return b
+
+
+# ── 🎬 Long (21 Dec 2026): a long YouTube video → the brief for OUR OWN long story (Story Simulator, laptop) ──
+LONG_MIN_S, LONG_MAX_S = 240, 900             # our story: 4–15 min (about the source's length, capped at 15 min)
+LONG_FPS = 0.2                                # Gemini looks at 1 frame every 5 s: a 20-min video ≈ 100k tokens (free tier)
+
+LONG_BRIEF_SYS = """You plan OUR OWN long video (an animated What If / science / history explainer, 16:9 + 9:16)
+on the same topic and in the same FORMAT as a long YouTube video someone liked. You never copy: not its wording, title,
+hook sentence, script, jokes, characters, music, footage or images. Watch the video and describe it. JSON only:
+{"topic": "the question or story in plain words (under 14 words)",
+ "query": "3–6 plain key words to research it",
+ "claims": ["each fact or number the video states, as a claim to re-check (max 15)"],
+ "format": {"hook_type": "question first | shock reveal | number first | what if | contrast | story first",
+            "chapters": [{"t": "0:00", "what": "what this part does, in our words (no quotes)"}],
+            "structure": "one line: how it escalates (e.g. 'year by year, each step bigger, then the far future')",
+            "visual_types": ["e.g. animated characters, maps, charts, big numbers, timeline, 3D scenes"],
+            "narration": "one line: tone and voice (e.g. 'calm, curious, one narrator, dry jokes')",
+            "length_s": 600, "pacing": "fast | medium | slow"},
+ "length_s": 600,
+ "langs": ["en", "es"],
+ "risk": {"celebrity": false, "unverified": false, "copyright_heavy": false, "graphic": false,
+          "note": "one short line, or empty"},
+ "source_hook": "the video's first spoken sentence as far as you can tell, or empty",
+ "summary": ["3 short lines: what it's about · how it's built · what we'd do differently"]}
+length_s = the source video's real length in seconds. claims are what the video says, not the truth."""
+
+
+def long_brief(src, url, note="", log=print):
+    """Gemini (free tier) watches the long video and writes the brief. Raises GeminiLimit if it can't."""
+    import quick.ai as ai
+    known = {k: src.get(k) for k in ("account", "title") if src.get(k)}
+    prompt = ("What we know about the video:\n" + json.dumps(known, ensure_ascii=False)
+              + (f"\nThe editor says: {note}" if note else "")
+              + "\nThe video itself is attached (watch it: spoken content, chapters, visuals, length).")
+    vid = {"file_data": {"file_uri": url}, "video_metadata": {"fps": LONG_FPS}}
+    b, last = None, None
+    old = ai.GEMINI_TIMEOUT, ai.GEMINI_BUDGET
+    ai.GEMINI_TIMEOUT, ai.GEMINI_BUDGET = max(old[0], 300), max(old[1], 420)     # watching 20 min takes a while
+    try:
+        for parts in ([vid], []):                               # the video, then the title only
+            try:
+                text, _ = ai.gemini(prompt if parts else prompt.replace("The video itself is attached", "(video not available)"),
+                                    LONG_BRIEF_SYS, json_out=True, max_tokens=6000, parts=parts)
+                b = ai.json_from(text)
+                b["watched"] = bool(parts)
+                break
+            except Exception as e:
+                last = e
+    finally:
+        ai.GEMINI_TIMEOUT, ai.GEMINI_BUDGET = old
+    if b is None:
+        raise GeminiLimit(str(last)[:120])
+    f = b.setdefault("format", {})
+    try:
+        src_len = int(b.get("length_s") or f.get("length_s") or 0)
+    except (TypeError, ValueError):
+        src_len = 0
+    b["source_length_s"] = src_len or None
+    f["length_s"] = max(LONG_MIN_S, min(LONG_MAX_S, src_len or 600))
+    b["kind"], b["channels"] = "long", ["whatif"]
+    b["langs"] = [l for l in (b.get("langs") or ["en", "es"]) if l in ("en", "es")] or ["en", "es"]
     return b
 
 

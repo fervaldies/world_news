@@ -18,6 +18,11 @@ title, the hook). Steps:
           Post (news): a post job takes the videos from the vault, posts with the ⚡ Quick posting (kind "replicate",
           source link in the private records only), deletes the vault copy. What If: the laptop schedules it with
           the What If calendar (autopilot). No automatic retries.
+🎬 Long (21 Dec 2026): a long YouTube video (🎬 Long video button inside 🔁 Replicate, /long, or any youtube.com/watch
+  link) → Gemini watches it (free tier, 1 frame / 5 s) → the long brief → laptop only: Claude Code makes OUR OWN Story
+  Simulator story (EN + ES, 16:9 + 9:16, about the source's length, 4–15 min). Preview = a 60 s sample per language
+  (a full video is too big for Telegram); the full videos stay on the laptop. Post → the laptop schedules it with the
+  What If autopilot (YouTube long + Facebook). Daily limit settings.long_per_day (1).
 🔥 Viral: replicate/digest.py, daily at settings.digest_hour_sydney and from the menu (replaces the 📈 trend alerts).
 Inbox / settings / watchlist: replicate/store.py (private news-metrics, alerts-state). Public log: ids + status only.
 Button codes: rp:<action>:<rid> · rq:<action>:<rid> (preview) · rh:<ch>:<rid> (channels) · rx:r|s:<n> (digest).
@@ -40,6 +45,8 @@ from replicate import digest as DG
 A = None                                      # alerts module
 D = None                                      # desk module
 MENU_TEXT = "🔁 Replicate"
+LONG_TEXTS = ("🎬 Long", "🎬 Long video", "/long")
+LAPTOP_ONLY = ("whatif", "long")                # kinds made on the laptop only (Story Simulator)
 VIRAL_TEXT = "🔥 Viral"
 KIND = "replicate"
 CHS = {"world": "🌍 World", "europe": "🇪🇺 Europe", "australia": "🇦🇺 Australia", "crypto": "🪙 Crypto"}
@@ -60,6 +67,16 @@ def R(st):
 
 def _syd_day(t=None):
     return (t or A.now()).astimezone(A.SYD).strftime("%Y-%m-%d")
+
+
+def _k(it):
+    """the daily-limit kind: news | whatif | long"""
+    k = (it or {}).get("kind")
+    return k if k in LAPTOP_ONLY else "news"
+
+
+def _mins(s):
+    return f"{int(s) // 60}:{int(s) % 60:02d}"
 
 
 def _log(rid, what):
@@ -90,20 +107,36 @@ def begin(st):
             x["buttons"] = send_buttons(rid, f"⏳ Waiting for your OK: {(it.get('brief') or {}).get('topic') or it['link']}")
     D.start_flow(st, "replicate", step="link")
     D.ask_buttons("🔁 Send me the reel link (Instagram, YouTube Shorts or TikTok).\n"
-                  "Tip: in Instagram, Share → Telegram → this bot, or paste the copied link. Add @account if you know it.",
+                  "Tip: in Instagram, Share → Telegram → this bot, or paste the copied link. Add @account if you know it.\n"
+                  "🎬 A long YouTube video instead? Tap 🎬 Long video (made on the laptop).",
+                  [[("🎬 Long video", "rp:L:0"), ("✖ Cancel", "x:cancel")]])
+    return None
+
+
+def begin_long(st):
+    D.start_flow(st, "replicate", step="long_link")
+    D.ask_buttons("🎬 Send me the YouTube link of the long video (youtube.com/watch… or youtu.be/…).\n"
+                  "We make OUR OWN story on that topic and format, about the same length (4–15 min), EN + ES, "
+                  "16:9 + 9:16 — on your laptop (Newsdesk must be open). Add a line if you want to steer it.",
                   [[("✖ Cancel", "x:cancel")]])
     return None
 
 
-def new_item(st, text, ask=True):
-    got = LK.find(text)
+def new_item(st, text, ask=True, long=False):
+    got = LK.find(text, long)
     if not got:
         return None
     platform, url, media_id = got
+    is_long = platform == "youtube_long"
     hint = re.search(r"(?<![\w/])@([A-Za-z0-9._]{2,30})", text)
     rid = uuid.uuid4().hex[:6]
     it = {"id": rid, "created": A.iso(), "status": "new", "link": url, "platform": platform, "media_id": media_id,
           "account_hint": hint.group(1) if hint else None, "where": None, "history": []}
+    if is_long:
+        it.update(kind="long", channels=["whatif"], langs=["en", "es"])
+        note = LK._FIND.sub(" ", text or "").strip()
+        if len(note) > 3:
+            it["note"] = note[:500]
     dup = _dup_link(url)
     store().save(it)
     _index(st, it)
@@ -113,7 +146,8 @@ def new_item(st, text, ask=True):
                       [[("Yes, again", f"rp:y:{rid}"), ("No", f"rp:n:{rid}")]])
         return rid
     if ask:
-        D.ask_buttons(f"🔁 Replicate this {platform} reel?", [[("Yes", f"rp:y:{rid}"), ("No", f"rp:n:{rid}")]])
+        q = "🎬 Make our own long video on this YouTube video?" if is_long else f"🔁 Replicate this {platform} reel?"
+        D.ask_buttons(q, [[("Yes", f"rp:y:{rid}"), ("No", f"rp:n:{rid}")]])
         return rid
     return start(st, it)
 
@@ -150,6 +184,10 @@ def _watch():
 
 def start(st, it):
     """Yes → read the source → (one question) → brief → choice."""
+    if it.get("platform") == "youtube_long":
+        A.say("🎬 Gemini is watching the video (free tier, no download) — about 1–3 min…")
+        it["source"] = RD.read(it["platform"], it["link"], it["media_id"])
+        return make_brief(st, it)
     A.say("🔎 Reading what's allowed about the reel (no download)…")
     watch = [u for g, us in _watch().items() if g != "motivation" for u in us]
     hint = it.get("account_hint")
@@ -204,7 +242,10 @@ def make_brief(st, it, shot=None):
     import quick.ai as ai
     before = ai.USAGE["gemini_calls"]
     try:
-        b = RD.brief(it.get("source") or {}, it["link"], it.get("note", ""), shot, log=A.log)
+        if it.get("platform") == "youtube_long":
+            b = RD.long_brief(it.get("source") or {}, it["link"], it.get("note", ""), log=A.log)
+        else:
+            b = RD.brief(it.get("source") or {}, it["link"], it.get("note", ""), shot, log=A.log)
     except RD.GeminiLimit:
         it["gemini_calls"] = it.get("gemini_calls", 0) + ai.USAGE["gemini_calls"] - before
         set_status(it, "choosing", brief=None)
@@ -236,17 +277,27 @@ def choice(st, it, edit_msg=None):
     summ = b.get("summary") or []
     if isinstance(summ, str):
         summ = [x.strip() for x in re.split(r"\s+·\s+|\n", summ) if x.strip()]
-    lines = [f"🔁 {b.get('topic', '?')} · {it.get('kind', '?')} · {chs}"] + [f"• {x}" for x in summ[:3]]
-    lines.append(f"Format: {b.get('format', {}).get('hook_type', '?')} hook, ~{it.get('secs', 75)} s, "
-                 f"{', '.join((b.get('format') or {}).get('visual_types') or [])[:80]}")
+    if it.get("kind") == "long":
+        f = b.get("format") or {}
+        lines = [f"🎬 {b.get('topic', '?')} · long · {chs}"] + [f"• {x}" for x in summ[:3]]
+        lines.append(f"Source: {(it.get('source') or {}).get('title', '?')} — "
+                     + (_mins(b["source_length_s"]) if b.get("source_length_s") else "length unknown")
+                     + ("" if b.get("watched") else " (Gemini couldn't watch it: from the title only)"))
+        lines.append(f"Ours: ~{_mins(it.get('secs') or 600)}, {len(f.get('chapters') or [])} chapters, "
+                     f"{f.get('hook_type', '?')} hook — EN + ES, 16:9 + 9:16")
+    else:
+        lines = [f"🔁 {b.get('topic', '?')} · {it.get('kind', '?')} · {chs}"] + [f"• {x}" for x in summ[:3]]
+        lines.append(f"Format: {b.get('format', {}).get('hook_type', '?')} hook, ~{it.get('secs', 75)} s, "
+                     f"{', '.join((b.get('format') or {}).get('visual_types') or [])[:80]}")
     if flags or risk.get("note"):
         lines.append(f"⚠️ Risk: {', '.join(flags) or ''} {risk.get('note', '')}".strip())
     if risk.get("celebrity"):
         lines.append("(Living celebrities: facts only — never in invented scenes or words.)")
     rid = it["id"]
-    if it.get("kind") == "whatif":
+    if it.get("kind") in LAPTOP_ONLY:
         rows = [[("💻 Laptop", f"rp:l:{rid}"), ("💻 Laptop + Autopost", f"rp:la:{rid}")], [("Skip", f"rp:s:{rid}")]]
-        lines.append("(What If is made on the laptop only.)")
+        lines.append("(Long videos are made on the laptop only — about 1–4 h, Claude Pro usage.)" if it.get("kind") == "long"
+                     else "(What If is made on the laptop only.)")
     else:
         rows = [[("GitHub", f"rp:g:{rid}"), ("GitHub + Autopost", f"rp:ga:{rid}"), ("💻 Laptop", f"rp:l:{rid}")],
                 [("💻 Laptop + Autopost", f"rp:la:{rid}"), ("Edit channels", f"rp:e:{rid}"), ("Skip", f"rp:s:{rid}")]]
@@ -257,10 +308,10 @@ def choice(st, it, edit_msg=None):
 
 def counts(st, day=None):
     day = day or _syd_day()
-    c = {"news": 0, "whatif": 0, "overrides": R(st)["overrides"].get(day, 0)}
+    c = {"news": 0, "whatif": 0, "long": 0, "overrides": R(st)["overrides"].get(day, 0)}
     for rid, x in R(st)["items"].items():
         if x.get("started_day") == day and x.get("status") not in ("skipped", "failed"):
-            c["whatif" if x.get("kind") == "whatif" else "news"] += 1
+            c[_k(x)] += 1
     return c
 
 
@@ -269,7 +320,7 @@ def over_limit(st, it):
     if it.get("started_day") == _syd_day():                    # already counted (e.g. Laptop → GitHub instead)
         return None
     s = store().settings()
-    k = "whatif" if it.get("kind") == "whatif" else "news"
+    k = _k(it)
     lim = s[f"{k}_per_day"] + R(st).get("overrides_by_kind", {}).get(f"{_syd_day()}:{k}", 0)
     made = counts(st)[k]
     return (made, lim) if made >= lim else None
@@ -289,7 +340,7 @@ def go(st, it, where, autopost, msg):
     set_status(it, "laptop", where="laptop", laptop_t=A.iso())
     _index(st, it)
     A.say(f"💻 Sent to the laptop{' (autopost)' if autopost else ' (preview first)'} — Newsdesk picks it up within 2 min "
-          "if it's open.")
+          "if it's open." + (" A long video takes about 1–4 h." if it.get("kind") == "long" else ""))
     return None
 
 
@@ -310,6 +361,9 @@ def tap(st, parts, msg):
     code, act = parts[0], parts[1]
     if code == "rx":                                             # 🔥 digest buttons
         return digest_tap(st, act, parts[2], msg)
+    if code == "rp" and act == "L":                              # 🎬 Long video (inside 🔁 Replicate)
+        A.drop_buttons(msg)
+        return begin_long(st)
     rid = parts[2]
     it = store().item(rid)
     if code == "rh":                                             # channel toggles
@@ -357,15 +411,15 @@ def tap(st, parts, msg):
         if it.get("status") not in ("choosing", "laptop", "failed"):
             A.say(f"That reel is already {it.get('status')}.")
             return None
-        if act.startswith("g") and it.get("kind") == "whatif":
-            A.say("What If is made on the laptop only.")
+        if act.startswith("g") and it.get("kind") in LAPTOP_ONLY:
+            A.say("Long videos and What If are made on the laptop only.")
             return choice(st, it)
         if act.startswith("g") and not it.get("brief"):
             A.say("No brief yet (Gemini was busy) — tap 🔁 Try again first, or Laptop.")
             return None
         return go(st, it, "github" if act.startswith("g") else "laptop", act.endswith("a"), msg)
     if act == "m":                                               # ➕ one more today
-        k = "whatif" if it.get("kind") == "whatif" else "news"
+        k = _k(it)
         day = _syd_day()
         R(st)["overrides"][day] = R(st)["overrides"].get(day, 0) + 1
         ob = R(st).setdefault("overrides_by_kind", {})
@@ -504,13 +558,16 @@ def to_vault_and_preview(st, it, m, out, logf=None):
 def send_preview(it, man, folder=None):
     """the EN videos + all texts + sources + originality → the 5 buttons."""
     rid = it["id"]
+    long = it.get("kind") == "long"
+    names = ((("sample_en", "🎬 EN — a 60 s sample (the full video is on the laptop)"), ("sample_es", "🎬 ES — a 60 s sample"))
+             if long else (("en_normal", "🔁 EN normal"), ("en_trial", "🔁 EN trial (other hook + order)"), ("es_normal", "🔁 ES normal")))
     if folder is None:
         folder = os.path.abspath(f"replicate_prev_{rid}")
         try:
-            VT.download(A.PAT, rid, folder, only={"plain_en_normal.mp4", "plain_en_trial.mp4", "plain_es_normal.mp4"})
+            VT.download(A.PAT, rid, folder, only={f"{n}.mp4" for n, _ in names} | {f"plain_{n}.mp4" for n, _ in names})
         except Exception as e:
             A.log(f"Replicate {rid}: preview videos not fetched ({type(e).__name__})")
-    for name, cap in (("en_normal", "🔁 EN normal"), ("en_trial", "🔁 EN trial (other hook + order)"), ("es_normal", "🔁 ES normal")):
+    for name, cap in names:
         p = next((x for x in (os.path.join(folder, f"{name}.mp4"), os.path.join(folder, f"plain_{name}.mp4")) if os.path.exists(x)), None)
         if p:
             A.tg_file("sendVideo", "video", p, chat_id=A.CHAT, supports_streaming="true", caption=cap)
@@ -541,9 +598,16 @@ def preview_rows(rid):
 def preview_text(it, man):
     vids = man.get("videos", [])
     langs = sorted({v["lang"] for v in vids})
-    lines = [f"🔁 {man.get('topic')} ({it.get('kind', 'news')})",
-             f"Channels: {', '.join(CHS.get(c, c) for c in man.get('channels') or [])}",
-             f"Videos: {len(vids)} — " + ", ".join(sorted({v["lang"].upper() + ("·trial" if v["version"] == "trial" else "") for v in vids})),
+    if it.get("kind") == "long":
+        head = [f"🎬 {man.get('topic')} (long — Story Simulator)", "Goes to: the What If calendar (YouTube long + Facebook)",
+                "Videos: " + ", ".join(f"{v['lang'].upper()} {_mins(v['dur'])}" if v.get("dur") else v["lang"].upper()
+                                       for v in vids) + " — 16:9 + 9:16 each, on the laptop"
+                + (f" (story {man['pid']})" if man.get("pid") else "")]
+    else:
+        head = [f"🔁 {man.get('topic')} ({it.get('kind', 'news')})",
+                f"Channels: {', '.join(CHS.get(c, c) for c in man.get('channels') or [])}",
+                f"Videos: {len(vids)} — " + ", ".join(sorted({v["lang"].upper() + ("·trial" if v["version"] == "trial" else "") for v in vids}))]
+    lines = head + [
              OG.summary(man.get("originality") or {"ok": True, "longest_run": 0, "limit": OG.RUN, "title_overlap": 0, "hook_overlap": 0})]
     rv = man.get("review") or {}
     if rv.get("skipped"):
@@ -607,7 +671,7 @@ def preview_tap(st, it, act, msg):
 
 
 def _approve(st, it, at):
-    if it.get("kind") == "whatif":                       # What If: the laptop schedules it with the calendar rules
+    if it.get("kind") in LAPTOP_ONLY:                   # What If / 🎬 Long: the laptop schedules it (calendar rules)
         set_status(it, "post_approved", post_at=at)
         _index(st, it)
         A.say("✅ OK — Newsdesk will schedule it in the What If calendar (next time it's open).")
@@ -759,12 +823,12 @@ def tick(st):
             s = s or store().settings()
             if waited > timedelta(minutes=LAPTOP_TELL_MIN) and not told.get("closed"):
                 told["closed"] = A.iso()
-                rows = [[("Do it on GitHub instead", f"rp:g:{rid}")]] if it.get("kind") != "whatif" else [[("Skip", f"rp:s:{rid}")]]
+                rows = [[("Do it on GitHub instead", f"rp:g:{rid}")]] if it.get("kind") not in LAPTOP_ONLY else [[("Skip", f"rp:s:{rid}")]]
                 D.ask_buttons("⏳ Waiting for your laptop (Newsdesk closed).", rows)
             elif told.get("closed") and A.now() - A.parse_iso(told["closed"]) > timedelta(hours=s["laptop_wait_ask_h"]) \
                     and not told.get("asked12"):
                 told["asked12"] = A.iso()
-                rows = [[("Keep waiting", f"rp:w:{rid}")] + ([("GitHub instead", f"rp:g:{rid}")] if it.get("kind") != "whatif" else []),
+                rows = [[("Keep waiting", f"rp:w:{rid}")] + ([("GitHub instead", f"rp:g:{rid}")] if it.get("kind") not in LAPTOP_ONLY else []),
                         [("Skip", f"rp:s:{rid}")]]
                 D.ask_buttons(f"⏳ Still waiting for the laptop after {s['laptop_wait_ask_h']} h: "
                               f"{(it.get('brief') or {}).get('topic') or it['link']}", rows)
@@ -904,6 +968,8 @@ def route_text(st, t, obj, f):
     """None = handled; False = not mine."""
     if t in (MENU_TEXT, "/replicate"):
         return begin(st)
+    if t in LONG_TEXTS:
+        return begin_long(st)
     if t in (VIRAL_TEXT, "/viral", "/trends", "trends"):
         A.say("🔥 Reading the watched accounts… (a minute)")
         viral(st, dry=t.endswith("dry"))
@@ -913,7 +979,8 @@ def route_text(st, t, obj, f):
         return None
     if re.match(r"^\s*(➕\s*)?(watch|unwatch)\s+@", t, re.I):
         return None if watch_cmd(st, t) else False
-    if f and f.get("flow") == "replicate" and f.get("step") in ("about", "edit") and LK.find(t):
+    if f and f.get("flow") == "replicate" and f.get("step") == "about" and LK.find(t):   # (not in ✍️ Edit text:
+                                                                                             # a description may hold a link)
         old = store().item(f.get("rid"))                       # a NEW reel link while I was asking: start fresh
         if old and old.get("status") == "asking":
             set_status(old, "skipped", error="replaced by a new link")
@@ -921,6 +988,14 @@ def route_text(st, t, obj, f):
         st.pop("desk", None)
         f = None
     if f and f.get("flow") == "replicate":
+        if f.get("step") == "long_link":
+            got = LK.find(t, long=True)
+            if not got or got[0] != "youtube_long":
+                A.say("That isn't a long YouTube video link (youtube.com/watch… or youtu.be/…) — send it again, or ✖ Cancel.")
+                return None
+            st.pop("desk", None)
+            new_item(st, t, ask=False, long=True)
+            return None
         if f.get("step") == "link":
             if not LK.find(t):
                 A.say("That isn't an Instagram, YouTube Shorts or TikTok reel link — send it again, or ✖ Cancel.")

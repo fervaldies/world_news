@@ -18,7 +18,7 @@ BRANCH = "alerts-state"
 DIR = "replicate"
 
 DEFAULT_SETTINGS = {"news_per_day": 2, "whatif_per_day": 1, "digest_hour_sydney": 8, "digest": True,
-                    "laptop_wait_ask_h": 12, "laptop_job_min": 90, "digest_news": 5, "digest_whatif": 3,
+                    "laptop_wait_ask_h": 12, "laptop_job_min": 90, "long_per_day": 1, "long_job_min": 240, "digest_news": 5, "digest_whatif": 3,
                     "min_lift": 2.0}
 ACTIVE = ("new", "asking", "choosing", "github", "laptop", "rendering", "preview", "post_queued", "posting",
           "waiting_claude", "post_approved")
