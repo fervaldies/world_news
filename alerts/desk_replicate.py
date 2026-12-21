@@ -389,6 +389,7 @@ def ch_rows(it):
 
 # ── 3. the GitHub job (inside the post job; alerts/desk.run_job sends label "quick" + "replicate" here) ─────────
 def run_job(st, jid):
+    D.QUICK.A, D.QUICK.D = A, D                     # the ⚡ Quick code (render, ensure_reels, post_all) needs the bot
     job = st["jobs"][jid]
     if job.get("replicate_do") == "post":
         return post_job(st, jid)
@@ -773,6 +774,28 @@ def tick(st):
             it = store().item(rid)
             if it and it.get("status") == "preview":
                 x["buttons"] = send_buttons(rid, f"🔁 {(it.get('brief') or {}).get('topic') or it['link']} — post it?")
+    for rid, x in list(r["items"].items()):                     # a post / render job that crashed (no auto retry)
+        if x.get("status") not in ("posting", "github", "rendering") or x.get("where") == "laptop" and x["status"] == "rendering":
+            continue
+        it = store().item(rid)
+        job = (st.get("jobs") or {}).get((it or {}).get("job") or "", {})
+        if not it or it.get("status") != x["status"] or job.get("status") not in ("making", "posting", "queued"):
+            continue
+        if A.now() - A.parse_iso(job.get("t") or A.iso()) < timedelta(minutes=20) or job.get("status") == "queued":
+            continue                                             # still running / about to run
+        job["status"] = "failed"
+        topic = (it.get("brief") or {}).get("topic") or it["link"]
+        if it["status"] == "posting":
+            set_status(it, "preview", error="post job stopped")
+            _index(st, it)
+            A.say(f"⚠️ Posting \"{topic}\" stopped with an error before it finished. Check your channels: if it isn't "
+                  "there, tap ✅ Post again (nothing is retried by itself).")
+            x["buttons"] = send_buttons(rid, "Post it?")
+        else:
+            set_status(it, "choosing", error="render job stopped")
+            _index(st, it)
+            D.ask_buttons(f"⚠️ Making \"{topic}\" on GitHub stopped with an error — nothing was made.",
+                          [[("🔁 Try again on GitHub", f"rp:g:{rid}"), ("💻 Laptop", f"rp:l:{rid}"), ("Skip", f"rp:s:{rid}")]])
     # items whose time has come
     got = due_posts(st)
     if got:
