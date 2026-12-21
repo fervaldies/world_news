@@ -137,8 +137,8 @@ def classify(items, log=print):
         return items
     try:
         import quick.ai as ai
-        text, _ = ai.gemini("\n".join(f"{i + 1}. {re.sub(r'\s+', ' ', it['caption'])[:300]}" for i, it in enumerate(items)),
-                            CLASSIFY_SYS, json_out=True, max_tokens=3000)
+        text, _ = ai.gemini("\n".join(f"{i + 1}. {re.sub(r'\s+', ' ', it['caption'])[:200]}" for i, it in enumerate(items)),
+                            CLASSIFY_SYS, json_out=True, max_tokens=12000)       # (3000 was cut short: 21 Dec)
         got = {int(x["n"]): x for x in ai.json_from(text).get("items", []) if str(x.get("n", "")).isdigit()}
         for i, it in enumerate(items):
             g = got.get(i + 1) or {}
