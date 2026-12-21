@@ -671,6 +671,13 @@ def run_bot():
         SCHED.tick(st)
     except Exception as e:
         log(f"Schedule: {type(e).__name__}")
+    try:                                    # 21 Dec 2026: 🔁 Replicate (laptop news, Post later) + 🔥 Viral digest
+        DESK.REPL.A, DESK.REPL.D = sys.modules[__name__], DESK
+        r = DESK.REPL.tick(st)
+        if r and r[0] == "post" and not result:
+            result = r[1]
+    except Exception as e:
+        log(f"Replicate: {type(e).__name__}")
     waiting_jobs = sorted(((j["t"], jid) for jid, j in (st.get("jobs") or {}).items() if j["status"] == "queued"))
     if waiting_jobs and not result:
         result = waiting_jobs[0][1]

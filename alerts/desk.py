@@ -4,7 +4,8 @@ desk.py — the Telegram control desk: Newsdesk's main options from the phone, r
 A menu that stays at the bottom of the chat (see MENU):
     🚨 Breaking · 🔴 Special · 📚 Explainer · 📈 Chart · 📊 Week charts · 📰 Daily · 🗓️ Weekly · 🗣️ Your take ·
     💬 Comments · 🧪 Trials · 🎥 Record · ℹ️ Status · 📅 Plan · 🤝 Engage (comment suggestions, desk_engage.py) ·
-    ✖ Cancel  (⚡ Quick: /quick only, not in the menu since 18 Dec 2026)
+    🔁 Replicate · 🔥 Viral (desk_replicate.py)   — 4 per row since 21 Dec 2026; ✖ Cancel typed or per flow
+    (⚡ Quick: /quick only, not in the menu since 18 Dec 2026)
 The daily/weekly jobs themselves are started on time by desk_sched.py (from alerts.run_bot), not by this menu.
 Each option asks only what it needs with tap buttons (channels, languages, charts), or asks you to type
 (the topic). Then: draft (Gemini, Claude as fallback) → the videos come to the chat → Post / Cancel →
@@ -36,14 +37,19 @@ import desk_record as RECORD                   # 🎥 Record: Fer on camera, ES 
 import desk_plan as PLAN                       # 📅 Plan: topic plans made on the day + the 29-day overview
 import desk_engage as ENGAGE                   # 🤝 Engage: comments for the day's best posts in our niche
 import desk_quick as QUICK                     # ⚡ Quick explainer: research → checked script → HyperFrames reels
+import desk_replicate as REPL                  # 🔁 Replicate a reel I like (our own video) + 🔥 Viral digest
 
 A = None                                          # alerts module (set by alerts.py)
 # stage 67: a smaller menu — short labels, three per row (4 rows instead of 7). SHORT maps them to the old names.
 # 18 Dec 2026: ⚡ Quick left the menu (made on the laptop in Claude Code, no AI API: quick/prepared.py);
 # /quick still works if typed.
-MENU = [["🚨 Breaking", "🔴 Special", "📚 Explainer"], ["📈 Chart", "📊 Week charts", "📰 Daily"],
-        ["🗓️ Weekly", "🗣️ Your take", "💬 Comments"], ["🧪 Trials", "🎥 Record", "ℹ️ Status"],
-        ["📅 Plan", "🤝 Engage", "✖ Cancel"]]
+# 21 Dec 2026: + 🔁 Replicate and 🔥 Viral; FOUR per row (4 rows instead of 5) so the menu covers less of the chat.
+# ✖ Cancel left the keyboard: every flow has its own ✖ Cancel button, and "cancel" / /cancel still work if typed.
+# (Telegram doesn't let a bot set the button font or height — only how many rows there are.)
+MENU = [["🚨 Breaking", "🔴 Special", "📚 Explainer", "📈 Chart"],
+        ["📊 Week charts", "📰 Daily", "🗓️ Weekly", "🗣️ Your take"],
+        ["💬 Comments", "🧪 Trials", "🎥 Record", "ℹ️ Status"],
+        ["📅 Plan", "🤝 Engage", "🔁 Replicate", "🔥 Viral"]]
 SHORT = {"🚨 Breaking": "🚨 Breaking check", "🔴 Special": "🔴 Special edition", "📈 Chart": "📈 Create chart",
          "📊 Week charts": "📊 Charts of the Week"}
 FLOW_OF = {"🔴 Special edition": "special", "📚 Explainer": "explainer", "🔎 Fact check": "claim",
@@ -404,9 +410,14 @@ def route(st, kind, data, obj):
     RECORD.A, RECORD.D = A, sys.modules[__name__]
     PLAN.A, PLAN.D = A, sys.modules[__name__]
     QUICK.A, QUICK.D = A, sys.modules[__name__]
+    REPL.A, REPL.D = A, sys.modules[__name__]
     msg = (obj.get("message") or {}) if kind == "tap" else {}
     if kind == "text" and RECORD.media_of(obj or {}):             # 🎥 a video sent to the chat
         return RECORD.got_media(st, obj)
+    if kind == "text" and (obj or {}).get("photo"):              # 🔁 Replicate: a screenshot answers "what's it about?"
+        r = REPL.route_photo(st, obj, flow(st))
+        if r is not False:
+            return r
     if kind == "text":
         t = data.strip()
         t = SHORT.get(t, t)                                       # stage 67: short menu labels
@@ -423,6 +434,13 @@ def route(st, kind, data, obj):
             return PLAN.begin(st)
         if t in (QUICK.MENU_TEXT, "/quick"):                       # ⚡ Quick explainer
             return QUICK.begin(st)
+        if t in ("✖ Cancel", "cancel", "/cancel"):
+            st.pop("desk", None)
+            menu("✖ Cancelled.")
+            return None
+        r = REPL.route_text(st, t, obj or {}, flow(st))           # 🔁 Replicate / 🔥 Viral / any reel link
+        if r is not False:
+            return r
         fp = flow(st)
         if fp and fp.get("flow") == "plan" and fp.get("step") == "text":
             return PLAN.text(st, fp, t)
@@ -440,7 +458,7 @@ def route(st, kind, data, obj):
         if t in ("🤝 Engage", "/engage", "engage"):               # 14 Dec 2026: 🤝 Engage
             ENGAGE.A, ENGAGE.D = A, sys.modules[__name__]
             return ENGAGE.begin(st)
-        if t.lower() in TRENDS.TEXT_CMDS:                         # item 6: /trends, /ideas
+        if t.lower() in TRENDS.TEXT_CMDS:                         # item 6: /ideas (/trends → 🔥 Viral since 21 Dec)
             return TRENDS.command(st, TRENDS.TEXT_CMDS[t.lower()])
         if t in MORE.MENU_TEXTS:                                  # stage 4: Your take, Comments
             return MORE.begin(st, MORE.MENU_TEXTS[t])
@@ -497,6 +515,8 @@ def route(st, kind, data, obj):
         return RECORD.tap(st, parts, msg)
     if parts[0] == "qk" and len(parts) in (2, 3):                # ⚡ Quick
         return QUICK.tap(st, parts, msg)
+    if parts[0] in ("rp", "rq", "rh", "rx") and len(parts) == 3:  # 🔁 Replicate / 🔥 Viral
+        return REPL.tap(st, parts, msg)
     if parts[0] == "trm" and len(parts) == 2:                    # 🧪 Trials: make / rewrite
         return TRIALS.draft_tap(st, parts, msg)
     if parts[0] not in ("c", "l", "w", "g", "x", "k"):
@@ -923,6 +943,9 @@ def run_job(st, jid):
     if (job or {}).get("label") == "record":                     # 🎥 Record: its own job (process, preview, post)
         RECORD.A, RECORD.D = A, sys.modules[__name__]
         return RECORD.run_job(st, jid)
+    if (job or {}).get("replicate") and job.get("status") == "queued":          # 🔁 Replicate: render or post
+        REPL.A, REPL.D = A, sys.modules[__name__]
+        return REPL.run_job(st, jid)
     if (job or {}).get("label") == "quick" and job.get("status") == "queued":   # ⚡ Quick: its own job
         QUICK.A, QUICK.D = A, sys.modules[__name__]
         return QUICK.run_job(st, jid)

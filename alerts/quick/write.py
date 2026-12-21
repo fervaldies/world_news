@@ -129,9 +129,12 @@ def _docs_blob(docs, n=5500):
     return "\n\n".join(f"[{d['id']}] {d['name']} · {d['date']} · {d['url']}\n{d['text'][:n]}" for d in docs)
 
 
-def research(topic, link=None, log=_log):
+def research(topic, link=None, log=_log, query=None):
+    """query (🔁 Replicate): 3–6 plain key words for the news search when the topic is a long sentence."""
     today = dt.date.today().isoformat()
-    docs = gather(topic, link, log=log)
+    docs = gather(query or topic, link, log=log)
+    if len(docs) < 3 and query:
+        docs = gather(topic, link, log=log) or docs
     ctx = (f"Story: {topic}\nToday: {today}\n\nArticles (their ids are source ids — reuse them; give new sources "
            f"ids from s{len(docs) + 1}):\n" + _docs_blob(docs))
     res, who, grounded = None, None, []
@@ -316,9 +319,30 @@ def _facts_blob(res):
     return json.dumps(keep, ensure_ascii=False)
 
 
-def write_script(res, secs=75, hook=None, log=_log, prefer="gemini"):
+def brief_notes(brief, avoid=None):
+    """🔁 Replicate: the format to follow (structure only) and the source wording we must not reuse."""
+    if not brief:
+        return ""
+    f = brief.get("format") or {}
+    out = ("\n\nFORMAT TO FOLLOW (structure only — write every sentence fresh in your own words):\n"
+           f"- parts in this order: {', '.join(f.get('sections') or []) or 'free'}\n"
+           f"- visual types to favour: {', '.join(f.get('visual_types') or []) or 'free'}\n"
+           f"- pacing: {f.get('pacing') or 'fast'}\n"
+           "- NEVER reuse the source's wording, title or first sentence; never 8 or more words in a row from it.")
+    if brief.get("source_hook"):
+        out += f"\n- The source opened with: \"{brief['source_hook'][:160]}\" — our hook must be a DIFFERENT sentence."
+    if avoid:
+        out += "\n- A previous draft was rejected for copying: " + "; ".join(avoid)[:600] + ". Rewrite those lines."
+    return out
+
+
+def write_script(res, secs=75, hook=None, log=_log, prefer="gemini", brief=None, avoid=None):
+    if brief and not hook:
+        h = str((brief.get("format") or {}).get("hook_type") or "").lower()
+        hook = next((x for x in HOOKS if x in h), None)
     hook = hook or ("number first" if res.get("series") or res.get("compare") else "contrast")
     sys_ = WRITE_SYS.format(hook=hook, words=int(secs * WPS), words_min=int(secs * WPS * .85), words_max=int(secs * WPS * 1.1), secs=secs, visuals=VISUAL_DOC)
+    sys_ += brief_notes(brief, avoid)
     text, who, _ = ai.ask("Confirmed research:\n" + _facts_blob(res), sys_, json_out=True, max_tokens=12000,
                           prefer=prefer, log=log)
     sc = ai.json_from(text)
@@ -712,6 +736,9 @@ def translate(sc, lang, log=_log):
             if sorted(re.findall(r"⟦(\d+)⟧", nv)) != sorted(str(i) for i in range(len(nums))):
                 nv = None                                 # a number got lost: keep the English text instead
             else:
+                for i, n_ in enumerate(nums):             # the number has its own $/€/£: drop one the AI added
+                    if re.search(r"[$€£]", n_):         # next to the marker ("$⟦0⟧" → "$180 M$", 21 Dec 2026)
+                        nv = re.sub(rf"[$€£]\s*(⟦{i}⟧)|(⟦{i}⟧)\s*[$€£]", lambda m: m.group(1) or m.group(2), nv)
                 nv = re.sub(r"⟦(\d+)⟧", lambda m: loc_num(nums[int(m.group(1))], lang), nv)
         if isinstance(nv, str) and nv.strip():
             _put(out, k.split("/"), nv)

@@ -39,7 +39,9 @@ def laptop_logo(ch, lang):
 
 def run(topic, link=None, secs=75, langs=("en", "es", "pt", "id"), channels="auto", trial=True, review=True,
         quality="standard", out=None, jobs=1, workers=None, logo_for=laptop_logo, log=print, research=None, script=None,
-        stills_only=False, prepared=None):
+        stills_only=False, prepared=None, brief=None, guard=None):
+    """brief / guard (🔁 Replicate): brief = the format to follow; guard(script) → originality result dict
+    ({"ok", "problems"}); a script that fails is rewritten once, then the run stops (nothing is rendered)."""
     t0 = time.time()
     out = out or os.path.join(os.getcwd(), "quick_out")
     os.makedirs(out, exist_ok=True)
@@ -61,7 +63,7 @@ def run(topic, link=None, secs=75, langs=("en", "es", "pt", "id"), channels="aut
     # 1. research + verify
     if research is None:
         ai.step("research")
-        res = WR.research(topic, link, log=log)
+        res = WR.research(topic, link, log=log, query=(brief or {}).get("query"))
         ai.step("verify")
         res = WR.verify(res, log=log)
     else:
@@ -74,7 +76,17 @@ def run(topic, link=None, secs=75, langs=("en", "es", "pt", "id"), channels="aut
     # 2. EN script
     t = time.time()
     ai.step("script")
-    sc = script or WR.write_script(res, secs, log=log)
+    sc = script or WR.write_script(res, secs, log=log, brief=brief)
+    originality = None
+    if guard:
+        originality = guard(sc)
+        if not originality["ok"] and not script:
+            log(f"originality: {len(originality['problems'])} problem(s) — rewriting once")
+            sc = WR.write_script(res, secs, log=log, brief=brief, avoid=originality["problems"])
+            originality = guard(sc)
+        _j(os.path.join(out, "originality_en.json"), originality)
+        if not originality["ok"]:
+            raise RuntimeError("originality check failed twice: " + "; ".join(originality["problems"])[:200])
     _j(os.path.join(out, "script_en_normal.json"), sc)
     times["script"] = round(time.time() - t, 1)
 
@@ -165,6 +177,7 @@ def run(topic, link=None, secs=75, langs=("en", "es", "pt", "id"), channels="aut
     # 6. per channel: logo + texts
     t = time.time()
     manifest = {"topic": topic, "channels": chs, "langs": langs, "review": rev, "dropped": res.get("dropped", []),
+                "originality": originality,
                 "sources": sc.get("sources", []), "videos": []}
     text_cache = {}
     for (lang, ver), r in sorted(done.items()):

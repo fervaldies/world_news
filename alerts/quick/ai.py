@@ -30,7 +30,8 @@ def _post(url, body, headers=None, timeout=240):
         return json.loads(r.read().decode())
 
 
-def gemini(prompt, system=None, search=False, max_tokens=8000, json_out=False, model=None):
+def gemini(prompt, system=None, search=False, max_tokens=8000, json_out=False, model=None, parts=None):
+    """parts: extra Gemini parts put before the prompt (🔁 Replicate: a YouTube URL to watch, a screenshot)."""
     if os.environ.get("QUICK_NO_AI") == "1":
         raise RuntimeError("no-AI mode: an AI API call was blocked")
     key = os.environ.get("GEMINI_API_KEY")
@@ -43,7 +44,7 @@ def gemini(prompt, system=None, search=False, max_tokens=8000, json_out=False, m
         if time.time() > t_end - 20:                      # out of patience: let Claude answer instead
             break
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent?key={urllib.parse.quote(key)}"
-        body = {"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"maxOutputTokens": max_tokens}}
+        body = {"contents": [{"parts": list(parts or []) + [{"text": prompt}]}], "generationConfig": {"maxOutputTokens": max_tokens}}
         if system:
             body["system_instruction"] = {"parts": [{"text": system}]}
         if search:

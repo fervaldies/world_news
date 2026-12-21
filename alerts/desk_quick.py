@@ -300,7 +300,10 @@ def _folder(ck, lang, ver, jid):
     return d
 
 
-def post_all(st, jid, m, logf):
+def post_all(st, jid, m, logf, kind=KIND, meta_extra=None, only=None):
+    """kind / meta_extra / only: 🔁 Replicate posts with kind "replicate" (+ its source link, private records only)
+    and only the (channel, lang, version) it was told to."""
+    KIND = kind
     job = st["jobs"][jid]
     trial_ok = set()
     try:
@@ -312,6 +315,8 @@ def post_all(st, jid, m, logf):
     for v in m["videos"]:
         ck, lang, ver = v["channel"], v["lang"], v["version"]
         label = f"{CHS.get(ck, ck).split()[-1]} {lang.upper()}{' trial' if ver == 'trial' else ''}"
+        if only is not None and (ck, lang, ver) not in only:
+            continue
         if ck not in A.CHANNELS:
             skipped.append(f"{label} (no logins for this channel here)")
             continue
@@ -330,7 +335,7 @@ def post_all(st, jid, m, logf):
         with open(os.path.join(folder, f"meta_{lang}_{KIND}.json"), "w", encoding="utf-8") as fh:
             json.dump({"channel": ck, "lang": lang, "kind": KIND, "trial": ver == "trial", "voice": True,
                        "duration_s": v["dur"], "music": v.get("music"), "comment": "", "cover": None, "source": "telegram",
-                       "topic": m["topic"], "version": ver, "created_at": A.iso()}, fh, ensure_ascii=False)
+                       "topic": m["topic"], "version": ver, "created_at": A.iso(), **(meta_extra or {})}, fh, ensure_ascii=False)
         task = {"channel": ck, "lang": lang, "label": label, "kind": KIND}
         vlog = os.path.abspath(f"logs/quick_{jid}_{ck}_{lang}_{ver}.log")
         rv, rc = os.path.relpath(vid, cwd), os.path.relpath(cap, cwd)
@@ -369,3 +374,4 @@ def post_all(st, jid, m, logf):
     A.save_state(st)
     D.menu(("✅ Posted: " + ", ".join(done) if done else "⚠️ Nothing posted")
            + (f"\n⚠️ Failed: {', '.join(failed)}" if failed else "") + (f"\n⏭️ Skipped: {', '.join(skipped)}" if skipped else ""))
+    return done, failed, skipped

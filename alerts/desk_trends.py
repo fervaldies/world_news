@@ -33,7 +33,7 @@ RATIO = 5.0                                      # a post at 5× its account's u
 MAX_AGE_H = 36
 MAX_ITEMS = 4
 IDEAS_DAY = 6                                    # Sunday (Sydney)
-TEXT_CMDS = {"/trends": "trends", "trends": "trends", "/ideas": "ideas", "ideas": "ideas"}
+TEXT_CMDS = {"/ideas": "ideas", "ideas": "ideas"}          # /trends → 🔥 Viral (desk_replicate) since 21 Dec 2026
 
 
 def _env():
@@ -235,7 +235,9 @@ def ideas_due(st, now=None):
 
 def tick(st):
     """called with each breaking check (alerts.run_bot)."""
-    items = trend_check(st)
+    # 21 Dec 2026 (Fer): the 6-a-day trend alerts are replaced by the single 🔥 Viral digest (desk_replicate.py).
+    # TRENDS_ALERTS=on (repo variable) brings them back.
+    items = trend_check(st) if os.environ.get("TRENDS_ALERTS", "").lower() == "on" else []
     if items:
         send_trends(st, items)
     if ideas_due(st):

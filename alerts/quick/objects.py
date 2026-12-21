@@ -313,13 +313,51 @@ def briefcase(uid):
             f'<rect x="96" y="104" width="28" height="26" rx="5" fill="#ffc83c"/>'), 220, 204
 
 
+# ── cinema / entertainment (added 21 Dec 2026, Replicate t21l01) ─────────────
+def ticket(uid, text="ADMIT ONE"):
+    """A cinema ticket stub (box office, ticket sales)."""
+    return (f'<defs>{_lg(uid, "t", [(0, "#ffd860"), (1, "#e09a1c")], 1, 1)}</defs>{_shadow(130, 172, 116)}'
+            f'<g transform="rotate(-8 130 90)">'
+            f'<path d="M14 24 h232 v52 a14 14 0 0 0 0 28 v52 h-232 v-52 a14 14 0 0 0 0 -28z" fill="url(#{uid}t)"/>'
+            f'<line x1="186" y1="34" x2="186" y2="154" stroke="#8a5c0a" stroke-width="4" stroke-dasharray="8 8" opacity=".7"/>'
+            f'<rect x="28" y="38" width="146" height="112" rx="8" fill="none" stroke="#8a5c0a" stroke-width="3" opacity=".55"/>'
+            f'<text x="101" y="86" font-family="Mont" font-weight="900" font-size="22" fill="#5a3a08" text-anchor="middle">{text[:10]}</text>'
+            f'<text x="101" y="122" font-family="Mont" font-weight="900" font-size="30" fill="#5a3a08" text-anchor="middle">★ ★ ★</text>'
+            f'<text x="216" y="100" font-family="Mont" font-weight="900" font-size="20" fill="#5a3a08" text-anchor="middle" transform="rotate(-90 216 94)">No 0001</text>'
+            f'<path d="M30 40 h120" stroke="#fff6c8" stroke-width="4" stroke-linecap="round" opacity=".6"/></g>'), 260, 186
+
+
+def film_reel(uid):
+    """A film reel (movies, cinema)."""
+    holes = "".join(f'<circle cx="{110 + 52 * math.cos(a):.1f}" cy="{110 + 52 * math.sin(a):.1f}" r="22" fill="#1b1e25"/>'
+                    for a in [i * math.pi / 3 + .3 for i in range(6)])
+    return (f'<defs>{_rg(uid, "r", [(0, "#e8ecf2"), (1, "#7a8496")], .4, .35, .9)}</defs>{_shadow(130, 226, 110)}'
+            f'<path d="M150 190 q60 20 100 -10 l12 30 q-60 30 -118 6z" fill="#2a3240" stroke="#5a6272" stroke-width="3"/>'
+            + "".join(f'<rect x="{168 + 20 * i}" y="{196 - 2 * i}" width="9" height="7" fill="#c8d0dc" transform="rotate(-12 {172 + 20 * i} 200)"/>' for i in range(4))
+            + f'<circle cx="110" cy="110" r="100" fill="url(#{uid}r)" stroke="#5a6272" stroke-width="5"/>'
+            + holes + '<circle cx="110" cy="110" r="14" fill="#3a3f4b"/><circle cx="110" cy="110" r="5" fill="#c8d0dc"/>'
+            + '<path d="M40 60 a84 84 0 0 1 56 -36" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" opacity=".4"/>'), 270, 236
+
+
+def popcorn(uid):
+    """A striped popcorn box (cinema-goers)."""
+    stripes = "".join(f'<polygon points="{40 + 30 * i},80 {70 + 30 * i},80 {66 + 26 * i},210 {44 + 26 * i},210" fill="{c}"/>'
+                      for i, c in enumerate(["#d23a40", "#f4f6fa", "#d23a40", "#f4f6fa", "#d23a40"]))
+    kernels = "".join(f'<circle cx="{x}" cy="{y}" r="{r}" fill="#fff6dc" stroke="#e8c870" stroke-width="2"/>'
+                      for x, y, r in ((58, 70, 20), (90, 58, 22), (124, 60, 22), (158, 70, 20), (74, 44, 18), (110, 36, 20),
+                                      (144, 44, 18), (186, 78, 14), (40, 80, 14)))
+    return (f'{_shadow(108, 216, 80)}{kernels}<polygon points="34,80 196,80 176,212 54,212" fill="#f4f6fa"/>{stripes}'
+            f'<rect x="30" y="76" width="170" height="14" rx="4" fill="#b02a30"/>'), 230, 224
+
+
 OBJECTS = {"gold_bar": gold_bar, "gold_stack": gold_stack, "gold_row": gold_row, "coin": coin, "coins": coins,
            "banknotes": banknotes, "money_printer": money_printer, "piggy_bank": piggy_bank, "oil_barrel": oil_barrel,
            "petrol_pump": petrol_pump, "car": car, "plane": plane, "ship": ship, "house": house,
            "shopping_trolley": shopping_trolley, "factory": factory, "battery": battery, "phone": phone,
            "document": document, "calendar": calendar, "thermometer": thermometer, "globe": globe, "padlock": padlock,
            "vault": vault, "bank": bank, "wheat": wheat, "chip": chip, "bitcoin": bitcoin, "arrow": arrow,
-           "people": people, "person": person, "briefcase": briefcase}
+           "people": people, "person": person, "briefcase": briefcase,
+           "ticket": ticket, "film_reel": film_reel, "popcorn": popcorn}
 ALIASES = {"gold": "gold_stack", "gold_bars": "gold_stack", "bullion": "gold_stack", "money": "banknotes", "cash": "banknotes",
            "dollars": "banknotes", "notes": "banknotes", "printer": "money_printer", "oil": "oil_barrel", "barrel": "oil_barrel",
            "petrol": "petrol_pump", "fuel": "petrol_pump", "gas_station": "petrol_pump", "trolley": "shopping_trolley",
@@ -331,7 +369,10 @@ ALIASES = {"gold": "gold_stack", "gold_bars": "gold_stack", "bullion": "gold_sta
            "crypto": "bitcoin", "btc": "bitcoin", "savings": "piggy_bank",
            "workers": "people", "crowd": "people", "prisoners": "people", "voters": "people", "population": "people",
            "citizens": "people", "jobs": "briefcase", "job": "briefcase", "work": "briefcase", "employment": "briefcase",
-           "man": "person", "woman": "person", "worker": "person"}
+           "man": "person", "woman": "person", "worker": "person",
+           "tickets": "ticket", "box_office": "ticket", "ticket_sales": "ticket", "admission": "ticket",
+           "film": "film_reel", "movie": "film_reel", "movies": "film_reel", "cinema": "film_reel", "reel": "film_reel",
+           "theater": "popcorn", "theatre": "popcorn", "moviegoers": "popcorn", "snacks": "popcorn"}
 
 
 def resolve(name):
