@@ -83,6 +83,11 @@ def _index(st, it):
 
 # ── 1. input ──────────────────────────────────────────────────────────────────────────────────────────────────
 def begin(st):
+    waiting = [(rid, x) for rid, x in R(st)["items"].items() if x.get("status") == "preview"]
+    for rid, x in waiting[:5]:                                   # videos still waiting for my OK
+        it = store().item(rid)
+        if it and it.get("status") == "preview":
+            x["buttons"] = send_buttons(rid, f"⏳ Waiting for your OK: {(it.get('brief') or {}).get('topic') or it['link']}")
     D.start_flow(st, "replicate", step="link")
     D.ask_buttons("🔁 Send me the reel link (Instagram, YouTube Shorts or TikTok).\n"
                   "Tip: in Instagram, Share → Telegram → this bot, or paste the copied link. Add @account if you know it.",
@@ -492,7 +497,7 @@ def to_vault_and_preview(st, it, m, out, logf=None):
         return
     set_status(it, "preview")
     _index(st, it)
-    send_preview(it, man, out)
+    R(st)["items"][it["id"]]["buttons"] = bool(send_preview(it, man, out))
 
 
 def send_preview(it, man, folder=None):
@@ -509,7 +514,17 @@ def send_preview(it, man, folder=None):
         if p:
             A.tg_file("sendVideo", "video", p, chat_id=A.CHAT, supports_streaming="true", caption=cap)
     say_long(preview_text(it, man))
-    D.ask_buttons("Post it?", preview_rows(rid))
+    return send_buttons(rid, "Post it?")
+
+
+def send_buttons(rid, text):
+    """the 5 preview buttons; one retry (a network blip lost them on 21 Dec). True when Telegram took them."""
+    for attempt in range(2):
+        if D.ask_buttons(text, preview_rows(rid)):
+            return True
+        time.sleep(5)
+    A.log(f"Replicate {rid}: preview buttons not sent (will retry next run)")
+    return False
 
 
 def say_long(txt):
@@ -731,7 +746,7 @@ def tick(st):
             elif it["status"] == "preview":
                 man, _ = VT.manifest(A.PAT, rid)
                 if man:
-                    send_preview(it, man)
+                    x["buttons"] = bool(send_preview(it, man))
             elif it["status"] == "failed":
                 A.say(f"⚠️ The laptop couldn't make it: {it.get('error', '?')[:200]}")
             elif it["status"] == "posted":
@@ -753,6 +768,11 @@ def tick(st):
                 D.ask_buttons(f"⏳ Still waiting for the laptop after {s['laptop_wait_ask_h']} h: "
                               f"{(it.get('brief') or {}).get('topic') or it['link']}", rows)
         x["told"] = told
+    for rid, x in list(r["items"].items()):                     # previews whose buttons didn't reach Telegram
+        if x.get("status") == "preview" and not x.get("buttons"):
+            it = store().item(rid)
+            if it and it.get("status") == "preview":
+                x["buttons"] = send_buttons(rid, f"🔁 {(it.get('brief') or {}).get('topic') or it['link']} — post it?")
     # items whose time has come
     got = due_posts(st)
     if got:

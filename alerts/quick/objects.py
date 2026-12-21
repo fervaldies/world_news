@@ -350,6 +350,48 @@ def popcorn(uid):
             f'<rect x="30" y="76" width="170" height="14" rx="4" fill="#b02a30"/>'), 230, 224
 
 
+# ── weather / events / landmarks (added 21 Dec 2026, Replicate 7127a9) ──────
+def wind(uid):
+    """Wind gusts: three curling streaks (storm, gale, gusts)."""
+    streaks = ((20, 50, 170, "#e9edf3", 14), (40, 110, 210, "#9fd0ff", 16), (10, 170, 150, "#c9d1dc", 12))
+    out = ""
+    for x, y, L, c, sw in streaks:
+        out += (f'<path d="M{x} {y} h{L} a26 26 0 1 0 -26 -26" stroke="{c}" stroke-width="{sw}" fill="none" '
+                f'stroke-linecap="round"/>')
+    out += "".join(f'<line x1="{x}" y1="{y}" x2="{x + 36}" y2="{y}" stroke="#9fd0ff" stroke-width="6" stroke-linecap="round" opacity=".5"/>'
+                   for x, y in ((200, 160), (230, 74), (0, 132)))
+    return out, 280, 200
+
+
+def led_screen(uid, tilt=-9):
+    """A big outdoor event screen on a metal truss, tipping over (event screen, stage)."""
+    truss = "".join(f'<line x1="{x}" y1="40" x2="{x}" y2="236" stroke="#8a93a3" stroke-width="10"/>' for x in (40, 240))
+    truss += "".join(f'<line x1="{a}" y1="{y}" x2="{b}" y2="{y + 30}" stroke="#6b7484" stroke-width="4"/>'
+                     for y in range(150, 230, 30) for a, b in ((40, 54), (240, 226)))
+    return (f'<defs>{_lg(uid, "s", [(0, "#4aa3ff"), (.55, "#6a4fd8"), (1, "#d23a8a")], 1, 1)}</defs>{_shadow(140, 242, 130)}'
+            f'<g transform="rotate({tilt} 240 236)">{truss}'
+            f'<rect x="14" y="10" width="252" height="150" rx="10" fill="#14171d" stroke="#5a6272" stroke-width="6"/>'
+            f'<rect x="26" y="22" width="228" height="126" rx="4" fill="url(#{uid}s)"/>'
+            f'<path d="M30 26 h120 l-60 118 h-60z" fill="#fff" opacity=".12"/>'
+            + "".join(f'<circle cx="{60 + 40 * i}" cy="{70 + (i % 2) * 30}" r="5" fill="#fff6c8" opacity=".9"/>' for i in range(5))
+            + '</g>'), 280, 250
+
+
+def basilica(uid):
+    """A basilica with tall spires (cathedral, church, Sagrada Família-style towers)."""
+    stone = _lg(uid, "b", [(0, "#efe3c8"), (1, "#b7a27a")])
+    spires = ""
+    for x, top, w in ((40, 70, 34), (88, 30, 38), (140, 6, 44), (192, 30, 38), (240, 70, 34)):
+        spires += (f'<path d="M{x - w / 2:.0f} 200 v{-(150 - top) * .55:.0f} q{w / 2:.0f} {-(150 - top) * .9:.0f} {w:.0f} 0 '
+                   f'v{(150 - top) * .55:.0f}z" fill="url(#{uid}b)"/>'
+                   f'<circle cx="{x}" cy="{top + 6}" r="7" fill="#ffd860"/>'
+                   + "".join(f'<rect x="{x - 4}" y="{y}" width="8" height="12" rx="4" fill="#6b5a3e" opacity=".7"/>'
+                             for y in range(int(top + 60), 190, 26)))
+    return (f'<defs>{stone}</defs>{_shadow(140, 236, 136)}{spires}'
+            f'<rect x="14" y="196" width="252" height="34" fill="#c9b48c"/>'
+            f'<path d="M118 230 v-22 a22 22 0 0 1 44 0 v22z" fill="#5a4a30"/>'), 280, 240
+
+
 OBJECTS = {"gold_bar": gold_bar, "gold_stack": gold_stack, "gold_row": gold_row, "coin": coin, "coins": coins,
            "banknotes": banknotes, "money_printer": money_printer, "piggy_bank": piggy_bank, "oil_barrel": oil_barrel,
            "petrol_pump": petrol_pump, "car": car, "plane": plane, "ship": ship, "house": house,
@@ -357,7 +399,8 @@ OBJECTS = {"gold_bar": gold_bar, "gold_stack": gold_stack, "gold_row": gold_row,
            "document": document, "calendar": calendar, "thermometer": thermometer, "globe": globe, "padlock": padlock,
            "vault": vault, "bank": bank, "wheat": wheat, "chip": chip, "bitcoin": bitcoin, "arrow": arrow,
            "people": people, "person": person, "briefcase": briefcase,
-           "ticket": ticket, "film_reel": film_reel, "popcorn": popcorn}
+           "ticket": ticket, "film_reel": film_reel, "popcorn": popcorn,
+           "wind": wind, "led_screen": led_screen, "basilica": basilica}
 ALIASES = {"gold": "gold_stack", "gold_bars": "gold_stack", "bullion": "gold_stack", "money": "banknotes", "cash": "banknotes",
            "dollars": "banknotes", "notes": "banknotes", "printer": "money_printer", "oil": "oil_barrel", "barrel": "oil_barrel",
            "petrol": "petrol_pump", "fuel": "petrol_pump", "gas_station": "petrol_pump", "trolley": "shopping_trolley",
@@ -372,7 +415,10 @@ ALIASES = {"gold": "gold_stack", "gold_bars": "gold_stack", "bullion": "gold_sta
            "man": "person", "woman": "person", "worker": "person",
            "tickets": "ticket", "box_office": "ticket", "ticket_sales": "ticket", "admission": "ticket",
            "film": "film_reel", "movie": "film_reel", "movies": "film_reel", "cinema": "film_reel", "reel": "film_reel",
-           "theater": "popcorn", "theatre": "popcorn", "moviegoers": "popcorn", "snacks": "popcorn"}
+           "theater": "popcorn", "theatre": "popcorn", "moviegoers": "popcorn", "snacks": "popcorn",
+           "gust": "wind", "gusts": "wind", "gale": "wind", "storm": "wind", "windstorm": "wind",
+           "screen": "led_screen", "big_screen": "led_screen", "event_screen": "led_screen", "stage": "led_screen",
+           "cathedral": "basilica", "church": "basilica", "sagrada_familia": "basilica", "temple": "basilica"}
 
 
 def resolve(name):
