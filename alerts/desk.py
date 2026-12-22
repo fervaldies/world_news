@@ -239,6 +239,13 @@ def spec_labels(sp, lang="en"):
     return []
 
 
+def _same_story(items, i, it):
+    """The same story in another language: by its story id (languages can have different lists), else by position."""
+    if it.get("story"):
+        return next((x for x in items if (x or {}).get("story") == it["story"]), {})
+    return (items[i] if i < len(items) else {}) or {}
+
+
 def chart_candidates(ck):
     import urllib.request
     days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
@@ -256,13 +263,14 @@ def chart_candidates(ck):
         if not en.get("date") or str(en["date"]) < (datetime.now(A.SYD) - timedelta(days=7)).strftime("%Y-%m-%d"):
             continue
         for i, it in enumerate(en.get("news") or []):
-            v = (it or {}).get("visual") or {}
+            v = (it or {}).get("chart") or (it or {}).get("visual") or {}
             if v.get("type") != "chart":
                 continue
             spec = {k: x for k, x in v.items() if k != "fallback"}
             for l in ("es", "pt", "id"):
                 items = (files.get(l) or {}).get("news") or []
-                ov = ((items[i] if i < len(items) else {}) or {}).get("visual") or {}
+                o = _same_story(items, i, it)
+                ov = o.get("chart") or o.get("visual") or {}
                 if ov.get("type") == "chart" and ov.get("chart") == spec.get("chart"):
                     spec.update({k: x for k, x in ov.items() if k.endswith(f"_{l}")})
                     for key in ("series", "items", "rows", "events"):        # per-language texts inside the lists
