@@ -1,0 +1,51 @@
+name: "🧪 News picker — 7-day test (posts nothing)"
+# Runs the new picker beside the old one. It can't post or change any file: read-only access, one Telegram message.
+on:
+  schedule:
+    - cron: "20 5 * * *"        # after Europe's 05:00 fetch, so the three old lists exist
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  when:                          # stops by itself: the last daily run is 29 Dec 2026
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs: { go: "${{ steps.d.outputs.go }}" }
+    steps:
+      - id: d
+        run: if [ "$(date -u +%Y%m%d)" -le 20261229 ]; then echo go=yes >> "$GITHUB_OUTPUT"; else echo go=no >> "$GITHUB_OUTPUT"; fi
+  test:
+    needs: when
+    if: needs.when.outputs.go == 'yes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install -q "onnxruntime==1.32.0" "tokenizers==0.23.3" "numpy==2.4.6" pyyaml
+      - name: The small text model (Apache 2.0, 135 MB), kept between runs
+        id: m
+        uses: actions/cache@v4
+        with: { path: model, key: minilm-l12-v2-int8 }
+      - if: steps.m.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p model
+          B=https://huggingface.co/Xenova/paraphrase-multilingual-MiniLM-L12-v2/resolve/main
+          curl -fsSL --retry 3 -o model/model_quantized.onnx $B/onnx/model_quantized.onnx
+          curl -fsSL --retry 3 -o model/tokenizer.json $B/tokenizer.json
+      - name: The old lists (public repos)
+        run: |
+          mkdir repos
+          for r in world_news aus_news europe_news; do git clone -q --depth 1 --filter=blob:none https://github.com/fervaldies/$r repos/$r; done
+      - name: Pick (one Gemini call per channel)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          NEWS_REPOS: ${{ github.workspace }}/repos/
+        run: cd picker && python shadow.py ../out ../gdelt ../model
+      - name: Keep the result 30 days (titles, links and counts only)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: picks, path: "out/picks_*.json", retention-days: 30, if-no-files-found: ignore }

@@ -1,0 +1,51 @@
+# The news picker's settings. Outlets are website names as GDELT writes them. We read titles, links and times from GDELT
+# (free for any use), not from the outlets' own sites. "Coverage" counts every outlet; only TRUSTED ones can be a story's source.
+trusted:
+  en: [bbc.com, bbc.co.uk, theguardian.com, aljazeera.com, dw.com, france24.com, euronews.com, politico.eu, npr.org, apnews.com, reuters.com, cbc.ca, abc.net.au, sbs.com.au, rnz.co.nz, rte.ie, channelnewsasia.com, straitstimes.com, aa.com.tr, allafrica.com, independent.co.uk, cbsnews.com, nbcnews.com, cnbc.com, thehindu.com, smh.com.au, theage.com.au, brisbanetimes.com.au, watoday.com.au, perthnow.com.au, canberratimes.com.au, theconversation.com, nzherald.co.nz, thejournal.ie, irishtimes.com, japantimes.co.jp, scmp.com, thelocal.com, euobserver.com, voanews.com, usnews.com, 9news.com.au, news.com.au, rfi.fr, cyprus-mail.com, ekathimerini.com, swissinfo.ch, koreatimes.co.kr, koreaherald.com, arabnews.com, timesofisrael.com, premiumtimesng.com, news24.com, mercopress.com]
+  es: [rtve.es, elpais.com, elmundo.es, europapress.es, efe.com, abc.es, lavanguardia.com, 20minutos.es, eldiario.es, elconfidencial.com, bbc.com, dw.com, euronews.com, france24.com, infobae.com, clarin.com, lanacion.com.ar, eluniversal.com.mx, excelsior.com.mx, eltiempo.com, elespectador.com, latercera.com, biobiochile.cl, larepublica.pe, eluniverso.com, abc.com.py, antena3.com, lavozdegalicia.es, elcorreo.com, swissinfo.ch, sbs.com.au]
+  pt: [globo.com, uol.com.br, ebc.com.br, estadao.com.br, terra.com.br, senado.leg.br, camara.leg.br, r7.com, correiobraziliense.com.br, gazetadopovo.com.br, otempo.com.br, em.com.br, bbc.com, dw.com, rfi.fr, observador.pt, rtp.pt, publico.pt, cnnbrasil.com.br, clicrbs.com.br, abril.com.br]
+  id: [antaranews.com, kompas.com, tempo.co, detik.com, cnnindonesia.com, cnbcindonesia.com, bbc.com, liputan6.com, republika.co.id, okezone.com, sindonews.com, beritasatu.com, kontan.co.id, jawapos.com, viva.co.id, koran-jakarta.com]
+# Outlets of one owner count as one source (a chain is one newsroom's text many times).
+owners:
+  nine: [smh.com.au, theage.com.au, brisbanetimes.com.au, watoday.com.au, 9news.com.au]
+  newscorp_au: [news.com.au, cairnspost.com.au, geelongadvertiser.com.au, heraldsun.com.au, dailytelegraph.com.au, couriermail.com.au]
+  seven_west: [perthnow.com.au, thewest.com.au, 7news.com.au]
+  bbc: [bbc.com, bbc.co.uk]
+  vocento: [abc.es, elcorreo.com, diariosur.es, ideal.es, laverdad.es, elcomercio.es, hoy.es, larioja.com, elnortedecastilla.es, lasprovincias.es, eldiariomontanes.es, diariovasco.com]
+  rte: [rte.ie]
+own_chain_suffix: {acm: [canberratimes.com.au, bordermail.com.au, illawarramercury.com.au, newcastleherald.com.au, thecourier.com.au, examiner.com.au, theadvocate.com.au, bendigoadvertiser.com.au, dailyadvertiser.com.au, westernadvocate.com.au, portnews.com.au]}
+
+channels:
+  world:
+    subject: ""                     # any country
+    min_owners: 3
+    accounts:                       # mode: shared | mixed (2 shared + 3 of its own) | local
+      en: {mode: mixed, home: [], pool: [en]}
+      es: {mode: mixed, home: [SP, MX, AR, CO, CI, PE, VE, EC, UY, BL, CU, PA, GT, DR], pool: [es]}
+      pt: {mode: mixed, home: [BR], pool: [pt]}
+      id: {mode: mixed, home: [ID, MY, SN, TH, VM, RP, BM, CB, TT], pool: [id]}
+  australia:
+    subject: [AS]
+    min_owners: 2
+    accounts:
+      en: {mode: mixed, home: [], pool: [en]}
+      es: {mode: mixed, home: [SP, MX, AR, CO, CI, PE], pool: [es, en], likes: "visa|migra|student|international student|rent|housing|wage|job|worker|travel|flight|airline|passport|backpacker|cost of living|Spain|Spanish|Latin|Colombia|Mexic|Chile|Argentin"}
+      pt: {mode: mixed, home: [BR, PO], pool: [pt, en], likes: "visa|migra|student|rent|housing|wage|job|worker|travel|flight|airline|Brazil|Portug"}
+      id: {mode: mixed, home: [ID], pool: [id, en], likes: "visa|migra|student|rent|wage|job|worker|travel|flight|airline|Indonesia|Bali|Jakarta"}
+  europe:
+    subject: [AL, AN, AU, BO, BE, BK, BU, HR, CY, EZ, DA, EN, FI, FR, GM, GR, HU, IC, EI, IT, KV, LG, LS, LH, LU, MK, MT, MD, MN, MJ, NL, NO, PL, PO, RO, RI, LO, SI, SP, SW, SZ, UP, UK]
+    min_owners: 3
+    accounts:
+      en: {mode: mixed, home: [UK, EI], pool: [en]}
+      es: {mode: mixed, home: [SP], pool: [es]}
+      pt: {mode: mixed, home: [PO, BR], pool: [pt]}
+      id: {mode: mixed, home: [ID], pool: [id, en]}
+
+rules:
+  hours: 24
+  history_days: 3
+  same_story: 0.72                  # title likeness (0–1): above = same event
+  doubtful: 0.58                    # between the two = asked to Gemini, in one call
+  lower: "live updates|live blog|live:|as it happened|opinion|editorial|podcast|quiz|horoscope|horóscopo|crossword|review:|recipe|best deals|black friday|sponsored|advertorial|how to watch|dónde ver|ao vivo|a qué hora|lottery|lotería|loteria|lotomania|bonoloto|sorteo|mega-sena|quina|euromillones|el gordo|recetas?|receita|resep|menú|quote of the day|powerball|obituary|letters to"
+  sport: "seleccionador|entrenador|técnico|manager|cristiano|messi|t[eé]vez|bombonera|mundial 20|world cup|real madrid|barcelona|roberto mart[ií]nez|premier league|cricket|nrl|afl|nba|nfl|ufc|tennis|grand prix|formula 1|f1|champions league|laliga|fútbol|futebol|football|soccer|match|gol|goals|coach|striker|transfer|test match|wicket|innings|serie a|brasileir|flamengo|liga|coupe|rugby|boxing day test|olympi|sepak bola|timnas"
+  celebrity: "dies (?:aged|at)|dead at|has died|frontman|star of|estrella de|avengers|doomsday|box office|taquilla|trailer|billboard|kardashian|royal family|red carpet|singer|actor|actress|celebrity|reality|gran hermano|influencer|bbb|novela|dating|wedding|boda|cantante|actriz|famos"

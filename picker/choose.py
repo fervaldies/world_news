@@ -1,0 +1,104 @@
+"""Shortlist → the final 5 per account. One Gemini call per channel (free tier) judges; code then enforces the rules.
+No Gemini key or a bad answer → the code's own ranking is used. No Claude API anywhere."""
+import json, os, re, time, urllib.request, urllib.error
+import pick as P
+MODEL = "gemini-3.5-flash-lite"
+N_SHARED, N_OWN = 24, 16
+
+
+def ask(prompt):
+    key = os.environ.get("GEMINI_API_KEY")
+    if not key:
+        raise ValueError("no Gemini key")
+    body = json.dumps({"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"maxOutputTokens": 16384, "responseMimeType": "application/json"}}).encode()
+    for a in range(3):
+        try:
+            req = urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent", data=body,
+                                         headers={"Content-Type": "application/json", "x-goog-api-key": key})
+            with urllib.request.urlopen(req, timeout=90) as r:
+                j = json.loads(r.read())
+            return json.loads("".join(p.get("text", "") for p in j["candidates"][0]["content"]["parts"] if not p.get("thought")))
+        except urllib.error.HTTPError as e:
+            if e.code not in (429, 500, 503) or a == 2:
+                raise ValueError(f"Gemini said {e.code}") from None        # never print the answer or the key
+            time.sleep(15 * (a + 1))
+
+
+PROMPT = """You are the editor of a news channel about {subject}. Below are candidate stories found automatically, with numbers of
+independent outlets. SHARED go to every language; OWN lists are per language, for that audience ({aud}).
+Return JSON only:
+{{"stories": {{"<id>": {{"topic": "politics|conflict|economy|business|tech|climate|weather|health|justice|crime|transport|science|society|sport|celebrity|opinion|advert|other",
+ "country": "<main country, English>", "people": 0-3 (how many people it affects), "about": true/false (really about {subject}),
+ "mixed": true/false (the titles are about different events), "serious": true/false (accuses someone or reports deaths),
+ "same_as": "<id of another candidate about the same event, or ''>", "changed": "<only when 'used before' is given: what is new, max 8 words, or ''>"}}}}}}
+Judge every id. Two events of the same type in different places are different stories.
+
+{blocks}"""
+
+
+def fake(L):
+    """Without Gemini: only what the code knows."""
+    return {i: {"topic": "sport" if "sport" in s["pen"] else "celebrity" if "celebrity" in s["pen"] else f"?{i}", "country": (s["loc"] or [i])[0], "people": 1,
+                "about": True, "mixed": False, "serious": False, "same_as": "", "changed": ""} for i, s in L.items()}
+
+
+def final(L, J, ids, have, need, spread):
+    """Best first; different topics (2 at most of one) and, when `spread`, different countries; same event never twice."""
+    def pts(i):
+        j = J.get(i) or {}
+        return L[i]["points"] + 1.2 * min(3, max(0, int(j.get("people") or 0)))
+    got = list(have)
+    links = {l["url"] for i in got for l in L[i]["links"]}
+    for strict in (True, False):
+        for i in sorted(ids, key=lambda i: -pts(i)):
+            j = J.get(i)
+            if len(got) >= need:
+                return got
+            if i in got or not j or not j.get("about", True) or j.get("mixed") or j.get("topic") in ("sport", "celebrity", "opinion", "advert"):
+                continue
+            if L[i]["used"] and not j.get("changed"):
+                continue
+            if j.get("serious") and L[i]["outlets"] < 2:
+                continue
+            same = {j.get("same_as")} | {k for k in got if (J.get(k) or {}).get("same_as") == i}
+            if same & set(got) or links & {l["url"] for l in L[i]["links"]}:
+                continue
+            tops, lands = [J[k]["topic"] for k in got], [J[k]["country"] for k in got]
+            if strict and (tops.count(j["topic"]) >= 2 or (spread and j["country"] in lands)):
+                continue
+            got.append(i)
+            links |= {l["url"] for l in L[i]["links"]}
+    return got
+
+
+def channel(ch, lists, log=print):
+    c, L, ids = P.S["channels"][ch], {}, {"shared": []}
+    for i, s in enumerate(lists[f"{ch}_en"]["shared"][:N_SHARED]):
+        L[f"S{i}"] = s
+        ids["shared"].append(f"S{i}")
+    for lg in c["accounts"]:
+        ids[lg] = []
+        for i, s in enumerate(lists[f"{ch}_{lg}"]["own"][:N_OWN]):
+            L[f"{lg}{i}"] = s
+            ids[lg].append(f"{lg}{i}")
+    for s in L.values():
+        s["pen"] = [k for k in s["why"] if k in ("sport", "celebrity", "single source", "live blog / opinion / advert")]
+    blocks = "\n".join(f"{i} | {s['outlets']} outlets | {' / '.join(re.sub(r'^.[^]]*. ', '', t)[:110] for t in s['titles'][:3])}" + (f" | used before: {s['used'][0][1][:90]}" if s["used"] else "") for i, s in L.items())
+    subject = {"world": "the world", "australia": "Australia", "europe": "Europe"}[ch]
+    aud = "es: Spanish speakers; pt: Brazil; id: Indonesia" + ("; living in or interested in Australia: visas, jobs, rent, travel" if ch == "australia" else "")
+    how = "Gemini"
+    try:
+        J = ask(PROMPT.format(subject=subject, aud=aud, blocks=blocks))["stories"]
+        if sum(i in J for i in L) < .8 * len(L):
+            raise ValueError("too few stories judged")
+    except Exception as e:
+        log(f"{ch}: judged by code only ({str(e)[:80]})")
+        J, how = fake(L), "code only"
+    out = {}
+    shared = final(L, J, ids["shared"], [], 5, ch != "australia")
+    for lg, a in c["accounts"].items():
+        k = {"shared": 5, "mixed": 2, "local": 0}[a["mode"]]
+        got = final(L, J, ids[lg], shared[:k], 5, ch != "australia")
+        got = final(L, J, ids["shared"], got, 5, ch != "australia")            # thin day in that language: fill from the shared list
+        out[lg] = [{**{x: L[i][x] for x in ("titles", "links", "outlets", "age_h", "why", "points", "used")}, "shared": i in shared[:k], **{x: J[i][x] for x in ("topic", "country", "changed")}} for i in got]
+    return out, how
