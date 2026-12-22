@@ -1,82 +1,103 @@
-date: 2026-12-15
+date: 2026-12-22
 day: Tuesday
 news:
-- title: Pemimpin Amerika Selatan Bertemu di KTT Mercosur di Tengah Memuncaknya Sengketa Dagang dan Ketegangan Politik
+- title: Dua kapal tanker minyak kembali terkena ledakan di Selat Hormuz
+  source: The Star
+  url: https://www.thestar.com.my/aseanplus/aseanplus-news/2026/12/20/the-middle-east-conflict---two-more-oil-tankers-hit-by-explosions-in-the-strait-of-hormuz-says-irgc
+  good: false
+  trending: false
+  why: Gangguan ini secara langsung mengancam pasokan minyak global dan meningkatkan biaya bahan bakar rumah tangga.
+  cat: ENERGY
+  visual:
+    type: map
+    country: Oman
+    place: Selat Hormuz
+    lat: 26.5667
+    lon: 56.25
+    span: 12
+  photo:
+    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Anna_Chemical_Oil_tanker_-_IMO_7384986_on_De%C3%BBle_%283%29.jpg/1280px-Anna_Chemical_Oil_tanker_-_IMO_7384986_on_De%C3%BBle_%283%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+    credit: Pierre André Leclercq · CC BY 4.0 · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:Anna_Chemical_Oil_tanker_-_IMO_7384986_on_De%C3%BBle_(3).jpg
+    query: oil tanker
+  chart_check:
+    result: 'not used: 4 isn''t in the article; 0 isn''t in the article'
+- title: ECB kembali naikkan suku bunga di tengah ketidakpastian ekonomi
+  source: The Economic Times
+  url: https://economictimes.indiatimes.com/markets/us-stocks/news/ecb-raises-interest-rates-again-under-cloud-of-uncertainty/articleshow/136837019.cms
+  good: false
+  trending: false
+  why: Suku bunga yang lebih tinggi meningkatkan pembayaran hipotek dan pinjaman bagi konsumen sehari-hari.
+  cat: ECONOMY
+  visual:
+    type: map
+    country: Germany
+    place: Frankfurt
+    lat: 50.1109
+    lon: 8.6821
+    span: 3
+  photo:
+    url: https://live.staticflickr.com/8679/16114265110_d3a8af12d3_b.jpg
+    credit: Dinu Dominic Manns · CC BY 2.0 · Flickr
+    page: https://www.flickr.com/photos/64159156@N00/16114265110
+    query: European Central Bank
+  chart_check:
+    result: 'not used: 0 isn''t in the article'
+- title: Kebangkitan berorientasi reformasi Nigeria hadapi ujian pemilu besar
   source: U.S. News & World Report
-  url: https://www.usnews.com/news/world/articles/2026-12-04/south-americas-mercosur-leaders-gather-amid-milei-lula-tensions-trade-disputes
+  url: https://www.usnews.com/news/world/articles/2026-12-21/nigerias-reform-driven-revival-faces-election-test
   good: false
   trending: false
   why: ''
   cat: POLITICS
   visual:
-    type: icon
-- title: Militer AS Serang Kapal Diduga Pengangkut Narkoba di Karibia, Enam Orang Tewas
-  source: Times Now
-  url: https://www.timesnownews.com/world/us/us-news/us-southern-command-blows-up-suspected-drug-boat-in-caribbean-watch-video-article-156591089
-  good: false
-  trending: false
-  why: ''
-  cat: CONFLICT
-  visual:
     type: map
-    country: United States of America
-    place: Karibia
-    lat: 15.0
-    lon: -75.0
+    country: Nigeria
+    place: Abuja
+    lat: 9.0765
+    lon: 7.3986
     span: 25
   photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Turkish_Coast_Guard_Kaan_33_class_patrol_boat_312.jpg/1280px-Turkish_Coast_Guard_Kaan_33_class_patrol_boat_312.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: Eusebius · CC BY 3.0 · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:Turkish_Coast_Guard_Kaan_33_class_patrol_boat_312.jpg
-    query: coast guard boat
-- title: IMF Setujui Dana 1,2 miliar dolar AS untuk Pakistan Guna Perkuat Ekonomi di Tengah Risiko Konflik Regional
-  source: ThePrint
-  url: https://theprint.in/world/imf-approves-1-2-billion-for-pakistan-boosting-finances-amid-middle-east-conflict-risks/3124767/
-  good: false
-  trending: false
-  why: Hal ini memengaruhi inflasi, suku bunga, dan harga konsumen di seluruh negeri.
-  cat: ECONOMY
-  visual:
-    type: map
-    country: Pakistan
-    place: Islamabad
-    lat: 33.6844
-    lon: 73.0479
-    span: 12
-  photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Trust_Bank_Building.jpg/1280px-Trust_Bank_Building.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: Vanbasten 23 · CC BY-SA 3.0 · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:Trust_Bank_Building.jpg
-    query: bank building architecture
-  chart_check:
-    result: 'not used: 0.2 isn''t in the article'
-- title: India Pimpin Pertumbuhan Ekonomi G20 di Angka 7 persen, Ungguli China dan AS
-  source: Lokmat Times
-  url: https://www.lokmattimes.com/international/indias-7-growth-leaves-g20-peers-behind-with-china-at-45-us-at-23-govt-data-a001-w01/
+    url: https://upload.wikimedia.org/wikipedia/commons/4/42/Nigerian_flag_standing_tall.jpg
+    credit: Livingstone Imonitie · CC BY-SA 4.0 · Wikimedia
+    page: https://commons.wikimedia.org/w/index.php?curid=83782314
+    query: Nigerian flag
+- title: Bill Gates, Sam Altman dan para pemimpin dunia hadapi pembobolan data paspor di enam negara
+  source: Hindustan Times
+  url: https://www.hindustantimes.com/world-news/bill-gates-sam-altman-meghan-markle-prince-harry-world-leaders-passport-data-exposed-in-major-security-breach-across-6-countries-report-101796962439627.html
   good: false
   trending: false
   why: ''
-  cat: BUSINESS
+  cat: TECH
   visual:
     type: icon
+  photo:
+    url: https://live.staticflickr.com/24/65675213_de819df88d_b.jpg
+    credit: zdw · CC BY-SA 2.0 · Flickr
+    page: https://www.flickr.com/photos/75783104@N00/65675213
+    query: server rack
   chart_check:
-    result: 'not used: places not recognised for a map'
-- title: Kepala Pertahanan Jepang Laksamana Saito Akira Kunjungi India untuk Perkuat Hubungan Angkatan Laut
-  source: Lokmat Times
-  url: https://www.lokmattimes.com/international/japan-maritime-self-defense-force-chief-admiral-saito-akira-visits-india-to-deepen-naval-cooperation-a001-w01/
+    result: 'not used: 1.5e+06 isn''t in the article; 1.3e+06 isn''t in the article'
+- title: Kesepakatan dagang India-AS tandai terobosan besar diplomasi
+  source: The Economic Times
+  url: https://economictimes.indiatimes.com/opinion/et-commentary/the-indiaus-trade-deal-a-diplomatic-breakthrough-with-global-implications/articleshow/136810577.cms
   good: false
   trending: false
   why: ''
-  cat: WORLD
+  cat: ECONOMY
   visual:
     type: map
     country: India
     place: New Delhi
     lat: 28.6139
     lon: 77.209
-    span: 12
+    span: 25
+    country2: United States of America
+    place2: Washington
+    lat2: 38.9072
+    lon2: -77.0369
   photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/d/df/Royal_Naval_ship_HMS_Ocean_Greenwich_London_-_panoramio.jpg/1280px-Royal_Naval_ship_HMS_Ocean_Greenwich_London_-_panoramio.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: David Holt · CC BY-SA 3.0 · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:Royal_Naval_ship_HMS_Ocean_Greenwich_London_-_panoramio.jpg
-    query: naval ship ocean
+    url: https://live.staticflickr.com/1646/25379306163_7438e79938_b.jpg
+    credit: chumlee10 · CC BY-SA 2.0 · Flickr
+    page: https://www.flickr.com/photos/39819915@N05/25379306163
+    query: cargo ship
