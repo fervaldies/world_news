@@ -63,7 +63,7 @@ def main(end, folder, model, out, hours=None):
                     used = [H[int(k)] for k in np.argsort(-h)[:1] if h[k] >= .6] if len(h) else []
                     first = langs if part == "own" else ["en"]
                     head = sorted(s["head"], key=lambda i: first.index(A[i]["l"]) if A[i]["l"] in first else 9)       # its own language first
-                    L.append({"points": round(pts - (2.5 if used else 0), 1), "why": why, "titles": [f"[{A[i]['d']}] {A[i]['t']}" for i in head[:4]],
+                    L.append({"v": [round(float(x) * 127) for x in s["v"]], "points": round(pts - (2.5 if used else 0), 1), "why": why, "titles": [f"[{A[i]['d']}] {A[i]['t']}" for i in head[:4]],
                               "links": [{"outlet": A[i]["d"], "title": A[i]["t"], "url": A[i]["u"], "time": A[i]["at"].isoformat()} for i in head[:3]],
                               "outlets": s["owners"], "trusted": s["trusted"], "articles": s["articles"], "langs": s["langs"], "age_h": round(s["age"], 1),
                               "first_h": round((end - s["first"]).total_seconds() / 3600, 1), "growth": round(s["growth"], 1), "loc": s["loc"], "used": used})
