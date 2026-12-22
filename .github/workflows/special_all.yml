@@ -157,8 +157,11 @@ jobs:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_NEWSDESK_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_NEWSDESK_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets[matrix.yt] }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           GITHUB_TOKEN: ${{ secrets.GH_PAT }}
-        run: python upload_youtube.py "$OUT_FINAL" "$OUT_CAP" "${{ matrix.lang }}"
+        # 75 = YouTube's daily limit: Instagram and Facebook still go out
+        run: python upload_youtube.py "$OUT_FINAL" "$OUT_CAP" "${{ matrix.lang }}" || [ $? -eq 75 ]
 
       - name: Prepare the Instagram version
         if: steps.pick.outputs.go == 'true'
