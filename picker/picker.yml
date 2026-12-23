@@ -27,6 +27,8 @@ channels:
   australia:
     subject: [AS]
     min_owners: 2
+    # matters/useful: points per step of Gemini's marks · local: only one town or area cares · incidents: most crimes, court cases and accidents in one video
+    rank: {matters: 2.0, useful: 1.5, local: -4, incidents: 1, shared: 40, own: 24}
     accounts:
       en: {mode: mixed, home: [], pool: [en]}
       es: {mode: mixed, home: [SP, MX, AR, CO, CI, PE], pool: [es, en], likes: "visa|migra|student|international student|rent|housing|wage|job|worker|travel|flight|airline|passport|backpacker|cost of living|Spain|Spanish|Latin|Colombia|Mexic|Chile|Argentin"}
@@ -35,6 +37,7 @@ channels:
   europe:
     subject: [AL, AN, AU, BO, BE, BK, BU, HR, CY, EZ, DA, EN, FI, FR, GM, GR, HU, IC, EI, IT, KV, LG, LS, LH, LU, MK, MT, MD, MN, MJ, NL, NO, PL, PO, RO, RI, LO, SI, SP, SW, SZ, UP, UK]
     min_owners: 3
+    rank: {matters: 2.0, local: -4, incidents: 1, shared: 36, own: 20}
     accounts:
       en: {mode: mixed, home: [UK, EI], pool: [en]}
       es: {mode: mixed, home: [SP], pool: [es]}

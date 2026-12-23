@@ -68,7 +68,7 @@ def main(end, folder, model, out, hours=None):
                               "outlets": s["owners"], "trusted": s["trusted"], "articles": s["articles"], "langs": s["langs"], "age_h": round(s["age"], 1),
                               "first_h": round((end - s["first"]).total_seconds() / 3600, 1), "growth": round(s["growth"], 1), "loc": s["loc"], "used": used})
                 L.sort(key=lambda x: -x["points"])
-                res[f"{ch}_{lang}"][part] = L[:30]
+                res[f"{ch}_{lang}"][part] = L[:40]
                 if part == "shared" and lang != "en":
                     del res[f"{ch}_{lang}"]["shared"]          # one shared list per channel
     json.dump({"end": end.isoformat(), "missing_files": miss, "stats": {"articles": P.V.shape[0], "stories": len(st)}, "lists": res}, open(out, "w"), ensure_ascii=False, indent=1)

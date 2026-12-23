@@ -32,10 +32,19 @@ Return JSON only:
 {{"stories": {{"<id>": {{"topic": "politics|conflict|economy|business|tech|climate|weather|health|justice|crime|transport|science|society|sport|celebrity|opinion|advert|other",
  "country": "<main country, English>", "people": 0-3 (how many people it affects), "about": true/false ({about}),
  "mixed": true/false (the titles are about different events), "serious": true/false (accuses someone or reports deaths),
- "same_as": "<id of another candidate about the same event, or ''>", "changed": "<only when 'used before' is given: what is new, max 8 words, or ''>"}}}}}}
-Judge every id. Two events of the same type in different places are different stories.
+ "same_as": "<id of another candidate about the same event, or ''>", {more}"changed": "<only when 'used before' is given: what is new, max 8 words, or ''>"}}}}}}
+Judge every id. Two events of the same type in different places are different stories.{rules}
 
 {blocks}"""
+# Channels with `rank` in picker.yml (Australia, Europe): how much a story matters there beats how many outlets copied it.
+MORE = """"matters": 0-5, "local": true/false, "incident": true/false, "useful": 0-3, """
+RULES = """
+"matters" = how much people living anywhere in {subject} need to know it or will talk about it: 5 the story of the day; 4 a big national or
+ cross-border decision, inquiry, disaster or economic change; 3 clearly important to many; 2 interesting; 1 minor; 0 a routine police, court,
+ accident or local event report. The number of outlets is not a reason by itself: agencies copy small stories everywhere.
+"local" = mainly matters to one town, suburb or region. "incident" = one crime, arrest, court case, accident, missing person or police matter
+ (not a national inquiry, a law, an attack on a country's systems or a major disaster).
+"useful" = helps newcomers, workers, students or travellers there decide something: visas, jobs, pay, rent, prices, transport, safety."""
 
 
 def fake(L):
@@ -63,11 +72,15 @@ def twins(L, J):
     return {i: {k for b, k in enumerate(ids) if k != i and (r(i) == r(k) or near[a, b] >= SAME)} for a, i in enumerate(ids)}
 
 
-def final(L, J, ids, have, need, spread, tw):
+def final(L, J, ids, have, need, spread, tw, rank=None, newcomers=False):
     """Best first; different topics (2 at most of one) and, when `spread`, different countries; same event never twice."""
     def pts(i):
         j = J.get(i) or {}
-        return L[i]["points"] + 1.2 * min(3, max(0, int(j.get("people") or 0)))
+        p = L[i]["points"] + 1.2 * min(3, max(0, int(j.get("people") or 0)))
+        if rank:
+            p += rank["matters"] * min(5, max(0, int(j.get("matters") or 0))) + (rank["local"] if j.get("local") else 0)
+            p += rank.get("useful", 0) * min(3, max(0, int(j.get("useful") or 0))) if newcomers else 0
+        return p
     got = list(have)
     links = {l["url"] for i in got for l in L[i]["links"]}
     for strict in (True, False):
@@ -83,6 +96,8 @@ def final(L, J, ids, have, need, spread, tw):
                 continue
             if strict and L[i]["age_h"] > P.S["rules"]["hours"]:
                 continue
+            if rank and j.get("incident") and sum(bool(J[k].get("incident")) for k in got) >= rank["incidents"]:
+                continue
             if tw[i] & set(got) or links & {l["url"] for l in L[i]["links"]}:
                 continue
             tops, lands = [J[k]["topic"] for k in got], [J[k]["country"] for k in got]
@@ -95,12 +110,13 @@ def final(L, J, ids, have, need, spread, tw):
 
 def channel(ch, lists, log=print):
     c, L, ids = P.S["channels"][ch], {}, {"shared": []}
-    for i, s in enumerate(lists[f"{ch}_en"]["shared"][:N_SHARED]):
+    rank = c.get("rank")
+    for i, s in enumerate(lists[f"{ch}_en"]["shared"][:(rank or {}).get("shared", N_SHARED)]):
         L[f"S{i}"] = s
         ids["shared"].append(f"S{i}")
     for lg in c["accounts"]:
         ids[lg] = []
-        for i, s in enumerate(lists[f"{ch}_{lg}"]["own"][:N_OWN]):
+        for i, s in enumerate(lists[f"{ch}_{lg}"]["own"][:(rank or {}).get("own", N_OWN)]):
             L[f"{lg}{i}"] = s
             ids[lg].append(f"{lg}{i}")
     for s in L.values():
@@ -110,7 +126,7 @@ def channel(ch, lists, log=print):
     aud = "es: Spanish speakers; pt: Brazil; id: Indonesia" + ("; living in or interested in Australia: visas, jobs, rent, travel" if ch == "australia" else "")
     how = "Gemini"
     try:
-        J = ask(PROMPT.format(subject=subject, aud=aud, blocks=blocks,
+        J = ask(PROMPT.format(subject=subject, aud=aud, blocks=blocks, more=MORE if rank else "", rules=RULES.format(subject=subject) if rank else "",
                               about="always true" if ch == "world" else f"really about {subject}"))["stories"]
         if sum(i in J for i in L) < .8 * len(L):
             raise ValueError("too few stories judged")
@@ -121,10 +137,10 @@ def channel(ch, lists, log=print):
         for j in J.values():
             j["about"] = True
     out, tw = {}, twins(L, J)
-    shared = final(L, J, ids["shared"], [], 5, ch != "australia", tw)
+    shared = final(L, J, ids["shared"], [], 5, ch != "australia", tw, rank)
     for lg, a in c["accounts"].items():
         k = {"shared": 5, "mixed": 2, "local": 0}[a["mode"]]
-        got = final(L, J, ids[lg], shared[:k], 5, ch != "australia", tw)
-        got = final(L, J, ids["shared"], got, 5, ch != "australia", tw)            # thin day in that language: fill from the shared list
-        out[lg] = [{**{x: L[i][x] for x in ("titles", "links", "outlets", "age_h", "why", "points", "used")}, "shared": i in shared[:k], **{x: J[i][x] for x in ("topic", "country", "changed")}} for i in got]
+        got = final(L, J, ids[lg], shared[:k], 5, ch != "australia", tw, rank, lg != "en")
+        got = final(L, J, ids["shared"], got, 5, ch != "australia", tw, rank, lg != "en")            # thin day in that language: fill from the shared list
+        out[lg] = [{**{x: L[i][x] for x in ("titles", "links", "outlets", "age_h", "why", "points", "used")}, "shared": i in shared[:k], **{x: J[i][x] for x in ("topic", "country", "changed")}, **({x: J[i].get(x) for x in ("matters", "local", "incident", "useful")} if rank else {})} for i in got]
     return out, how
