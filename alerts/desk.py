@@ -37,6 +37,7 @@ import desk_record as RECORD                   # 🎥 Record: Fer on camera, ES 
 import desk_plan as PLAN                       # 📅 Plan: topic plans made on the day + the 29-day overview
 import desk_engage as ENGAGE                   # 🤝 Engage: comments for the day's best posts in our niche
 import desk_quick as QUICK                     # ⚡ Quick explainer: research → checked script → HyperFrames reels
+import desk_limits as LIMITS                    # 23 Dec 2026: suggested posts a day, 2 trials a day
 import desk_replicate as REPL                  # 🔁 Replicate a reel I like (our own video) + 🔥 Viral digest
 
 A = None                                          # alerts module (set by alerts.py)
@@ -419,6 +420,7 @@ def route(st, kind, data, obj):
     PLAN.A, PLAN.D = A, sys.modules[__name__]
     QUICK.A, QUICK.D = A, sys.modules[__name__]
     REPL.A, REPL.D = A, sys.modules[__name__]
+    LIMITS.A, LIMITS.D = A, sys.modules[__name__]
     msg = (obj.get("message") or {}) if kind == "tap" else {}
     if kind == "text" and RECORD.media_of(obj or {}):             # 🎥 a video sent to the chat
         return RECORD.got_media(st, obj)
@@ -525,6 +527,8 @@ def route(st, kind, data, obj):
         return QUICK.tap(st, parts, msg)
     if parts[0] in ("rp", "rq", "rh", "rx") and len(parts) == 3:  # 🔁 Replicate / 🔥 Viral
         return REPL.tap(st, parts, msg)
+    if parts[0] == "lim" and len(parts) == 3:                    # 💡 over the suggested number: post anyway?
+        return LIMITS.tap(st, parts, msg)
     if parts[0] == "trm" and len(parts) == 2:                    # 🧪 Trials: make / rewrite
         return TRIALS.draft_tap(st, parts, msg)
     if parts[0] not in ("c", "l", "w", "g", "x", "k"):
@@ -1047,8 +1051,10 @@ def run_job(st, jid):
             A.log(f"auto: links not sent ({type(e).__name__})")
     job["status"] = "posted" if done else "failed"
     A.save_state(st)
+    LIMITS.A, LIMITS.D = A, sys.modules[__name__]
     menu(("✅ Posted: " + ", ".join(done) if done else "⚠️ Nothing posted")
-         + (f"\n⚠️ Failed: {', '.join(failed)}" if failed else "") + (f"\n⏭️ Already posted: {', '.join(skipped)}" if skipped else ""))
+         + (f"\n⚠️ Failed: {', '.join(failed)}" if failed else "") + (f"\n⏭️ Already posted: {', '.join(skipped)}" if skipped else "")
+         + (LIMITS.after_line([t for t, _, _, _ in made if t["label"] in done]) if done else ""))
 
 
 # ── 🧪 Trial batches (stage 1d): read-only status from news-metrics/batches/ (written by Newsdesk) ──

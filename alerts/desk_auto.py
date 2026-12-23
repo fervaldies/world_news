@@ -18,6 +18,8 @@ import urllib.request
 import json
 from datetime import timedelta
 
+import desk_limits as LIMITS
+
 A = None                                       # alerts module (set by desk.py)
 D = None                                       # desk module
 KINDS = {"breaking": "🚨 Breaking news", "special": "🔴 Special edition", "explainer": "📚 Explainer", "trials": "🧪 Trials"}
@@ -51,12 +53,17 @@ def start(st, kind, msg, writer="gemini"):
         if not acc:
             D.menu("⚠️ No account can post trial reels yet. Nothing was posted.")
             return None
+        room = D.LIMITS.trials_room(st)                      # 23 Dec 2026: 2 a day per account, all counted
+        full, acc = [a for a in acc if not room(*a)], [a for a in acc if room(*a)]
+        if not acc:
+            D.menu(D.LIMITS.trials_full(full))
+            return None
         D.start_flow(st, "auto", kind=kind, step="count", channels=[], langs=list(LANGS), writer=writer)
         D.ask_buttons(f"⚡ 🧪 Trials — Auto post, written by {'Claude' if writer == 'claude' else 'Gemini'}\n"
                       f"How many trial reels per account? ({len(acc)} account{'s' if len(acc) > 1 else ''}: "
                       f"{', '.join(D.TRIALS.label(c, l) for c, l in acc)})\nEach one gets its own colour, background and "
-                      f"music. You can also type a number (1–{MAX_TRIALS}).",
-                      [[(f"{k}×", f"auc:{k}") for k in range(1, 6)], [(f"{k}×", f"auc:{k}") for k in range(6, 11)],
+                      f"music. At most {MAX_TRIALS} a day per account.",
+                      [[(f"{k}×", f"auc:{k}") for k in range(1, MAX_TRIALS + 1)],
                        [("✖ Cancel", "x:cancel")]])
         return None
     D.start_flow(st, "auto", kind=kind, step="topic", channels=[], langs=list(LANGS), writer=writer)
@@ -131,7 +138,7 @@ def write(kind, ck, topic, langs, headline=None, writer="gemini"):
     raise Exception(f"the text didn't pass the checks ({last})")
 
 
-MAX_TRIALS = 10                                  # stage 57: per account
+MAX_TRIALS = LIMITS.TRIALS_DAY                   # 23 Dec 2026: per account and day (was 10)
 MAX_TRIAL_VIDEOS = 40                            # all accounts together (the post job has 150 min)
 
 
@@ -378,10 +385,11 @@ def trials_topic(st, topic, n=None, writer="gemini"):
             drafts[ck], who = write("special", ck, topic, [l for c, l in acc if c == ck], writer=writer)
         except Exception as e:
             A.say(f"⚠️ {D.CH[ck]}: {str(e)[:120]} — skipped.")
-    tasks = T.make_tasks(drafts, [f"{c}:{l}" for c, l in acc], n)
+    tasks = T.make_tasks(drafts, [f"{c}:{l}" for c, l in acc], n, st=st)
     st.pop("desk", None)
     if not tasks:
-        D.menu("⚠️ Auto Post All stopped: no text passed the checks. Nothing was posted.")
+        D.menu("⚠️ Auto Post All stopped: no trial to make (no text passed the checks, or today's trials are used up). "
+               "Nothing was posted.")
         return None
     jid = D.new_job(st, tasks, "auto trials")
     st["jobs"][jid].update(auto=True, topic=topic)

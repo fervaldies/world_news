@@ -3,7 +3,7 @@ trial_file.py — 🧪 All Trials from a file (18 Dec 2026): the 🎨 Design tes
 
 Fer writes the text in the "All Trials" Claude project, pastes it into trial_all_post.yml (repo root) and commits it.
 The workflow "🧪 All Trials — from trial_all_post.yml" then makes, for every account that can post trial reels, the
-same 6 trials as the Telegram button 🎨 Design test (6): current look with voice, current look without voice, looks
+same trials as the Telegram button 🎨 Design test (since 23 Dec 2026: 2 a day per account, the 6 looks take turns): current look with voice, current look without voice, looks
 A cinematic, B data, C newsroom, D bold — same render (desk.render) and same posting (desk_trials.post_trial:
 Instagram trial reels only, never promoted, nothing on YouTube / Facebook). Story photos come from the same
 open-licence search; the photo phrases come from the file (`photos:`), so no AI is asked (simple keywords if absent).
@@ -108,7 +108,7 @@ def check():
     A, D = load_modules()
     acc = wanted(d, secs, D.TRIALS.accounts())
     chans = {c for c, _ in acc}
-    print(f"{len(acc)} account(s) × 6 trials" if acc else "No trial account matches the file — nothing to post")
+    print(f"{len(acc)} account(s), at most {D.LIMITS.TRIALS_DAY} trials a day each" if acc else "No trial account matches the file — nothing to post")
     gh_out(go="true" if acc else "false", **{f"need_{c}": "true" if c in chans else "false" for c in CHANNELS})
 
 
@@ -162,13 +162,16 @@ def post():
         return
     photo_ideas(secs)
     drafts = {ck: {k: v for k, v in y.items() if not k.startswith("_")} for ck, y in secs.items()}
-    tasks = D.TRIALS.make_tasks(drafts, [f"{c}:{l}" for c, l in acc], 6, design=True)
+    tasks = D.TRIALS.make_tasks(drafts, [f"{c}:{l}" for c, l in acc], 6, design=True)   # today's looks: 2 a day at most
+    if not tasks:
+        A.log("Today's trials are used up: nothing to post")          # make_tasks told Telegram
+        return
     lines = [x.strip() for x in str(drafts[acc[0][0]]["title_en"]).split("\n") if x.strip()]
     topic = str(d.get("topic") or "").strip() or (lines[2] if len(lines) >= 4 else "trials")
     jid = "f" + uuid.uuid4().hex[:5]                                # a job id only (the bot's state isn't used)
     st = {"jobs": {jid: {"t": A.iso(), "label": "file trials", "topic": topic, "tasks": tasks, "status": "making"}},
           "trial_posts": []}
-    A.say(f"🧪 All Trials (from trial_all_post.yml): making {len(tasks)} trial reels — 6 looks for "
+    A.say(f"🧪 All Trials (from trial_all_post.yml): making {len(tasks)} trial reels (today's looks) for "
           + ", ".join(D.TRIALS.label(c, l) for c, l in acc) + f".\nTopic: {topic}\n(about {4 + 2 * len(tasks)} min; "
           "Instagram trial reels only, never promoted)")
     done, failed = [], []

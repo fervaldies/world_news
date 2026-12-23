@@ -631,6 +631,12 @@ def draft(st, ck, topic, headline, prefer, replace=None):
     return None
 
 
+def gate(st, jid):
+    """desk_limits: the job id when it may start, None when Fer is asked first."""
+    DESK.LIMITS.A, DESK.LIMITS.D = sys.modules[__name__], DESK
+    return DESK.LIMITS.gate(st, jid)
+
+
 # ── job 1: bot ───────────────────────────────────────────────────────────────
 def run_bot():
     if not (BOT and CHAT and PAT):
@@ -680,7 +686,9 @@ def run_bot():
         log(f"Replicate: {type(e).__name__}")
     waiting_jobs = sorted(((j["t"], jid) for jid, j in (st.get("jobs") or {}).items() if j["status"] == "queued"))
     if waiting_jobs and not result:
-        result = waiting_jobs[0][1]
+        result = gate(st, waiting_jobs[0][1])
+        if not result:
+            listen_until = time.time() + 60 * LISTEN_MIN
     while not result:
         if due(st, force or st.pop("_force_check", False)):
             force = False
@@ -710,8 +718,9 @@ def run_bot():
             if mine(u):
                 listen_until = max(listen_until, time.time() + 60 * LISTEN_MIN)
             if r and r[0] == "post":
-                result = r[1]
-                break
+                result = gate(st, r[1])                              # 💡 over today's suggested number: asks first
+                if result:
+                    break
         if ups:
             save_state(st)
         if not result:

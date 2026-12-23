@@ -57,18 +57,26 @@ def begin(st):
         D.menu("🧪 No account can post trial reels yet (TRIAL_LANGS is empty: they need "
                "enough followers first).\nTrial batches made in Newsdesk: send /trials")
         return None
-    f = D.start_flow(st, "trials", step="accounts", acc=[list(a) for a in acc], pick=[f"{c}:{l}" for c, l in acc])
-    m = D.ask_buttons("🧪 Trials — which accounts, and how many trials each?\n(Instagram trial reels only, never "
+    room = D.LIMITS.trials_room(st)                              # 23 Dec 2026: 2 a day per account, all counted
+    left = {f"{c}:{l}": room(c, l) for c, l in acc}
+    full, acc = [a for a in acc if not left[f"{a[0]}:{a[1]}"]], [a for a in acc if left[f"{a[0]}:{a[1]}"]]
+    if not acc:
+        D.menu(D.LIMITS.trials_full(full))
+        return None
+    f = D.start_flow(st, "trials", step="accounts", acc=[list(a) for a in acc], pick=[f"{c}:{l}" for c, l in acc], left=left)
+    m = D.ask_buttons((D.LIMITS.trials_full(full) + "\n\n" if full else "")
+                      + f"🧪 Trials — which accounts, and how many trials each? (at most {D.LIMITS.TRIALS_DAY} a day per account)\n(Instagram trial reels only, never "
                       "promoted; same look as a special edition in other colours, backgrounds and music)", rows(f))
     f["msg"] = (m or {}).get("message_id")
     return None
 
 
 def rows(f):
-    r = [[(("✅ " if f"{c}:{l}" in f["pick"] else "⬜ ") + label(c, l), f"tr:{c}:{l}")] for c, l in f["acc"]]
-    r.append([(f"{n}×", f"tr:n{n}") for n in range(1, 6)])
-    r.append([(f"{n}×", f"tr:n{n}") for n in range(6, 11)])          # stage 57: up to 10 each
-    r.append([("🎨 Design test (6)", "tr:design")])                   # 11 Dec 2026: current ×2 + looks A–D
+    left = f.get("left") or {}
+    r = [[(("✅ " if f"{c}:{l}" in f["pick"] else "⬜ ") + label(c, l)
+           + (f" ({left[f'{c}:{l}']} left)" if f"{c}:{l}" in left else ""), f"tr:{c}:{l}")] for c, l in f["acc"]]
+    r.append([(f"{n}×", f"tr:n{n}") for n in range(1, D.LIMITS.TRIALS_DAY + 1)])
+    r.append([("🎨 Design test (today's looks)", "tr:design")])       # the 6 looks take turns: another start each day
     r.append([("📋 Trial batches status", "tr:status")])
     r.append(D.AUTO.button("trials") if hasattr(D, "AUTO") else [])
     r.append([("✖ Cancel", "x:cancel")])
@@ -85,18 +93,18 @@ def tap(st, parts, msg):
         A.drop_buttons(msg)
         A.say("⌛ That choice has expired — start again with 🧪 Trials.")
         return None
-    if parts[1] == "design":                                     # 6 trials, same story: one per look
-        parts = [parts[0], "n6"]
+    if parts[1] == "design":                                     # same story, one per look: today's of the 6 looks
+        parts = [parts[0], f"n{D.LIMITS.TRIALS_DAY}"]
         f["design"] = True
     if parts[1].startswith("n") and parts[1][1:].isdigit():
         if not f["pick"]:
             A.tg("sendMessage", chat_id=A.CHAT, text="Tick at least one account.")
             return None
-        f["n"], f["step"] = max(1, min(10, int(parts[1][1:]))), "topic"
+        f["n"], f["step"] = max(1, min(D.LIMITS.TRIALS_DAY, int(parts[1][1:]))), "topic"
         A.drop_buttons(msg)
         if f.get("design"):
-            A.say("🎨 Design test: 6 trials of the same story — current look with voice, current look without "
-                  "voice, A cinematic, B data, C newsroom, D bold.")
+            A.say("🎨 Design test: the same story in today's looks: "
+                  + ", ".join(x[0] for x in todays_looks(f["n"])) + ". The 6 looks take turns.")
         A.say(f"🧪 {f['n']} trial{'s' if f['n'] > 1 else ''} for: {', '.join(label(*k.split(':')) for k in f['pick'])}\n"
               "✍️ Type the topic (a few words).")
         return None
@@ -171,7 +179,16 @@ DESIGN = [("current", "current-voice"), ("current, no voice", "current-silent"),
           ("B data", "look-b"), ("C newsroom", "look-c"), ("D bold", "look-d")]
 
 
-def make_tasks(drafts, pick, n, design=False):
+def todays_looks(n):
+    """n of the 6 looks, starting one further every day (Sydney), so all of them get their turn."""
+    k = A.now().astimezone(A.SYD).date().toordinal()
+    return [DESIGN[(k + i) % len(DESIGN)] for i in range(min(n, len(DESIGN)))]
+
+
+def make_tasks(drafts, pick, n, design=False, st=None):
+    """At most LIMITS.TRIALS_DAY per account and day, with the ones that already went out today counted."""
+    D.LIMITS.A, D.LIMITS.D = A, D
+    room, asked, full = D.LIMITS.trials_room(st), n, []
     bid = uuid.uuid4().hex[:6]
     tasks = []
     for key in pick:
@@ -179,16 +196,20 @@ def make_tasks(drafts, pick, n, design=False):
         y = drafts.get(ck)
         if not y or not y.get(f"news_{lang}"):
             continue
+        n = min(asked, room(ck, lang))
+        if n < 1:
+            full.append((ck, lang))
+            continue
         ords = orders(n, len(y.get(f"news_{lang}") or []) or 5)
         if design:                                               # the looks are the only difference: same order
-            n = len(DESIGN)
+            looks = todays_looks(n)
             ords = [list(range(len(y.get(f"news_{lang}") or []) or 5))] * n
         cols = random.sample(TINTS, len(TINTS))                  # stage 57: up to 12 different colours
         for slot, (tname, tint) in enumerate([cols[i % len(cols)] for i in range(n)], 1):
             o = ords[slot - 1]
             moved = o != sorted(o)
             ostr = "-".join(str(x + 1) for x in o)
-            lk = DESIGN[slot - 1] if design else None
+            lk = looks[slot - 1] if design else None
             tasks.append({"type": "special", "kind": "trial", "trial": True, "channel": ck, "lang": lang,
                           "look": lk[1] if lk else None, "look_name": lk[0] if lk else None,
                           "yaml": reorder(y, o) if moved else y, "order": ostr if moved else "",
@@ -196,6 +217,8 @@ def make_tasks(drafts, pick, n, design=False):
                           "label": f"{A.CHANNELS[ck]['flag']} Trial {lang.upper()} #{slot} ("
                                    + (f"look: {lk[0]}, " if lk else "") + f"{tname}"
                                    f"{', order ' + ostr if moved else ''})"})
+    if full:
+        A.say(D.LIMITS.trials_full(full))
     return tasks
 
 
@@ -207,9 +230,9 @@ def draft_tap(st, parts, msg):
         return None
     if parts[1] == "claude":
         return got_topic(st, f, f["topic"], "claude")
-    tasks = make_tasks(f["drafts"], f["pick"], f["n"], design=bool(f.get("design")))
+    tasks = make_tasks(f["drafts"], f["pick"], f["n"], design=bool(f.get("design")), st=st)
     if not tasks:
-        A.say("Nothing to make (no language has a text).")
+        A.say("🧪 Nothing to make.")
         return None
     jid = D.new_job(st, tasks, "trials")
     st["jobs"][jid]["topic"] = f["topic"]

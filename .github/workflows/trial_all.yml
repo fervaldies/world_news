@@ -2,7 +2,7 @@ name: 🧪 All Trials — from trial_all_post.yml
 
 # Paste the YAML from the "All Trials" Claude project into trial_all_post.yml (this repo) and commit: every account
 # that can post trial reels (or the file's `accounts:`) gets the same 6 trials as the Telegram button
-# 🎨 Design test (6) — current look with voice, without voice, A cinematic, B data, C newsroom, D bold — posted ONLY
+# 🎨 Design test (since 23 Dec 2026: at most 2 a day per account, the 6 looks take turns) — current look with voice, without voice, A cinematic, B data, C newsroom, D bold — posted ONLY
 # as Instagram trial reels, never promoted (nothing on YouTube / Facebook). No AI is called: the text and the photo
 # phrases come from the file. Results and the 48 h viral watch come to Telegram (alerts/trial_file.py).
 # Commit with "[skip ci]" in the message to save without posting.
