@@ -1,113 +1,123 @@
-date: 2026-12-16
+date: 2026-12-23
 day: Wednesday
 news:
-- title: India dan UE Segera Teken Perjanjian Dagang Besar di Brussel
-  source: Lokmat Times
-  url: https://www.lokmattimes.com/business/india-and-eu-to-sign-landmark-free-trade-agreement-in-brussels-tomorrow-a001-w01/
+- title: Eropa harus penuhi tuntutan keamanan Rusia sebelum AS bisa lindungi Ukraina, kata utusan perdamaian
+  source: The Independent
+  url: https://www.independent.co.uk/news/world/europe/security-demands-europe-russia-b3106857.html
   good: false
   trending: false
-  why: Ini mengubah harga dan ketersediaan barang impor bagi warga negara.
-  cat: BUSINESS
+  why: Perjanjian keamanan Eropa secara langsung memengaruhi perang yang sedang berlangsung di Ukraina.
+  cat: CONFLICT
   visual:
     type: map
-    country: Belgium
-    place: Brussel
-    lat: 50.8503
-    lon: 4.3517
-    span: 3
+    country: Ukraine
+    place: Ukraine
+    lat: 48.3794
+    lon: 31.1656
+    span: 25
   photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Karlsruhe_Palace_Flag_of_Europe_2025-05-09_01.jpg/1280px-Karlsruhe_Palace_Flag_of_Europe_2025-05-09_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: Entbert · CC BY 4.0 · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:Karlsruhe_Palace_Flag_of_Europe_2025-05-09_01.jpg
-    query: European Union flag
-  chart_check:
-    result: 'not used: a waffle needs 1–3 shares, each with a label'
-- title: Kazakhstan Bergabung dengan Artemis Accords Pimpinan AS untuk Eksplorasi Bulan
-  source: Space.com
-  url: https://www.space.com/space-exploration/artemis/kazakhstan-home-of-baikonur-cosmodrome-signs-us-led-artemis-accords-for-moon-exploration
+    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/Pentagon_Press_Briefing_Room_audio_console.jpg/1280px-Pentagon_Press_Briefing_Room_audio_console.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+    credit: DoD/Lisa Ferdinando · Public domain · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:Pentagon_Press_Briefing_Room_audio_console.jpg
+    query: military briefing room
+- title: India bangun hubungan pertahanan untuk bendung politik kekuatan koersif
+  source: Daily Excelsior
+  url: https://www.dailyexcelsior.com/eu-foreign-policy-chief-kallas-calls-for-deeper-eu-india-defence-ties-to-counter-coercive-power-politics/
   good: false
   trending: false
   why: ''
-  cat: SCIENCE
+  cat: POLITICS
   visual:
     type: map
-    country: United States of America
-    place: Washington
-    lat: 38.8951
-    lon: -77.0364
+    country: India
+    place: India
+    lat: 20.5937
+    lon: 78.9629
     span: 25
   photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Space_Shuttle_Columbia_launching.jpg/1280px-Space_Shuttle_Columbia_launching.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: NASA · Public domain · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:Space_Shuttle_Columbia_launching.jpg
-    query: space rocket launch
-- title: Para Pemimpin Mercosur di Amerika Selatan Berkumpul di Tengah Ketegangan Politik dan Sengketa Dagang yang Meningkat
-  source: U.S. News & World Report
-  url: https://www.usnews.com/news/world/articles/2026-12-04/south-americas-mercosur-leaders-gather-amid-milei-lula-tensions-trade-disputes
+    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Parlament_Wien_abends.jpg/1280px-Parlament_Wien_abends.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+    credit: Thomas Wolf , www.foto-tw.de · CC BY-SA 3.0 de · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:Parlament_Wien_abends.jpg
+    query: parliament building
+  chart_check:
+    result: 'not used: bars need 2–8 values (got 1); 150 isn''t in the article'
+- title: Intel raup kesepakatan cip AI China di tengah kesulitan Nvidia
+  source: Bnn Bloomberg
+  url: https://www.bnnbloomberg.ca/business/artificial-intelligence/2026/12/22/intel-wins-major-china-ai-chip-commitments-as-nvidia-falters-reuters-exclusive/
+  good: false
+  trending: false
+  why: ''
+  cat: BUSINESS
+  visual:
+    type: map
+    country: China
+    place: China
+    lat: 35.8617
+    lon: 104.1954
+    span: 25
+  photo:
+    url: https://live.staticflickr.com/2301/2389301870_13334fbb9f_b.jpg
+    credit: BotheredByBees · CC BY 2.0 · Flickr
+    page: https://www.flickr.com/photos/87273935@N00/2389301870
+    query: computer microchip
+  chart:
+    type: chart
+    chart: scale
+    unit: '%'
+    prefix: ''
+    decimals: 1
+    source: UBS
+    hedge: false
+    title_en: Intel server CPU market share
+    items:
+    - label_en: 2025 share
+      value: 60
+      label_id: pangsa 2025
+    - label_en: 2019 share
+      value: 90
+      label_id: pangsa 2019
+    highlight: 60
+    title_id: pangsa pasar CPU server Intel
+  chart_check:
+    result: ok
+    template: scale
+- title: Carney hadapi kecaman iklim saat berupaya lindungi ekonomi Kanada
+  source: The Japan Times
+  url: https://www.japantimes.co.jp/environment/2026/12/22/climate-change/carney-climate-canada-economy/
   good: false
   trending: false
   why: ''
   cat: ECONOMY
   visual:
     type: map
-    country: Brazil
-    place: Amerika Selatan
-    lat: -15.7975
-    lon: -47.8919
+    country: Canada
+    place: Canada
+    lat: 56.1304
+    lon: -106.3468
     span: 25
   photo:
-    url: https://live.staticflickr.com/2914/14009197899_1311de4bc1_b.jpg
-    credit: wbaiv · CC BY-SA 2.0 · Flickr
-    page: https://www.flickr.com/photos/9998127@N06/14009197899
-    query: commercial shipping port
-- title: Sebuah Kota di Jepang Ajukan Banding atas Putusan Pengadilan yang Akui Pernikahan Sesama Jenis
-  source: U.S. News & World Report
-  url: https://www.usnews.com/news/world/articles/2026-12-15/japan-city-appeals-landmark-ruling-recognising-overseas-same-sex-marriage
+    url: https://live.staticflickr.com/1405/540743514_de37ddcf2a_b.jpg
+    credit: jpctalbot · CC BY 2.0 · Flickr
+    page: https://www.flickr.com/photos/20683202@N00/540743514
+    query: parliament hill
+  chart_check:
+    result: 'not used: a ranking needs 3+ places, each with a value (got 1); 4 isn''t in the article'
+- title: Liga Primer Afghanistan bentrok dengan SA20 setelah perubahan jadwal
+  source: Lokmat Times
+  url: https://www.lokmattimes.com/other-sports/afghanistan-premier-league-to-clash-with-sa20-after-schedule-pushed-back-by-11-days-a001-w02/
   good: false
   trending: false
   why: ''
-  cat: JUSTICE
+  cat: SPORT
   visual:
     type: map
-    country: Japan
-    place: Jepang
-    lat: 35.6762
-    lon: 139.6503
-    span: 12
+    country: Afghanistan
+    place: Afghanistan
+    lat: 33.9391
+    lon: 67.71
+    span: 25
   photo:
-    url: https://upload.wikimedia.org/wikipedia/commons/9/97/Potter_County_District_Courts_Building_-_Amarillo_Texas_USA.jpg
-    credit: Who What Where Nguyen Why · CC BY-SA 3.0 · Wikimedia
-    page: https://commons.wikimedia.org/w/index.php?curid=710555
-    query: district court building
-- title: Saham Tesla Naik Usai UE Setujui Perangkat Lunak Mengemudi Bantuannya
-  source: NewsBytes
-  url: https://www.newsbytesapp.com/news/business/tesla-stock-rises-after-eu-approves-assisted-driving-software/tldr
-  good: false
-  trending: false
-  why: ''
-  cat: TECH
-  visual:
-    type: chart
-    chart: bignum
-    unit: '%'
-    prefix: ''
-    decimals: 2
-    source: Tesla
-    hedge: false
-    title_en: Tesla stock change
-    value: 1.88
-    label_en: Tesla shares increased
-    change_unit: '%'
-    change: 1.88
-    title_id: Perubahan saham Tesla
-    label_id: Saham Tesla naik
-    fallback:
-      type: icon
-  photo:
-    url: https://upload.wikimedia.org/wikipedia/commons/9/9e/Electric_car_driving_track_%284274850045%29.jpg
-    credit: Jay Clark from Chicago, IL, USA · CC BY 2.0 · Wikimedia
-    page: https://commons.wikimedia.org/w/index.php?curid=116457992
-    query: electric car driving
-  chart_check:
-    result: ok
-    template: bignum
+    url: https://upload.wikimedia.org/wikipedia/commons/6/6b/Headingley_Cricket_Stadium.jpg
+    credit: JohnSeb · CC BY-SA 2.0 · Wikimedia
+    page: https://commons.wikimedia.org/w/index.php?curid=10566393
+    query: cricket stadium
