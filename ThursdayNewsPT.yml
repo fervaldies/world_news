@@ -1,93 +1,124 @@
-date: 2026-12-17
+date: 2026-12-24
 day: Thursday
 news:
-- title: Cazaquistão adere aos Acordos Artemis liderados pelos EUA para exploração lunar
-  source: Space.com
-  url: https://www.space.com/space-exploration/artemis/kazakhstan-home-of-baikonur-cosmodrome-signs-us-led-artemis-accords-for-moon-exploration
+- title: SpaceX captura com sucesso Starship e seu propulsor pela primeira vez
+  source: Times of India
+  url: https://timesofindia.indiatimes.com/technology/tech-news/elon-musks-spacex-makes-history-recovers-both-starship-and-booster-for-first-time-in-single-mission/articleshow/136978542.cms
   good: false
   trending: false
   why: ''
   cat: TECH
   visual:
-    type: map
-    country: Kazakhstan
-    place: Cazaquistão
-    lat: 48.0196
-    lon: 66.9237
-    span: 25
+    type: icon
   photo:
-    url: https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvbnMxNTc3My1pbWFnZS1rd3lzMDF5MC5qcGc.jpg
-    credit: Unknown author · CC0 · Rawpixel
-    page: https://www.rawpixel.com/image/5967395/moon-surface-craters
-    query: moon surface crater
-- title: UE permite exportações de sucata metálica para a Índia apesar de restrições comerciais habituais
-  source: Devdiscourse
-  url: https://www.devdiscourse.com/article/business/4022150-eu-allows-ferrous-scrap-exports-to-india-despite-restrictions-on-non-oecd-countries
+    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Space_Shuttle_Columbia_launching.jpg/1280px-Space_Shuttle_Columbia_launching.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+    credit: NASA · Public domain · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:Space_Shuttle_Columbia_launching.jpg
+    query: space rocket launch
+- title: Coreia do Sul busca ajuda da ISRO para futuros pousos na Lua e rastreamento espacial
+  source: Times of India
+  url: https://timesofindia.indiatimes.com/science/south-korea-eyes-isro-support-for-lunar-landing-deep-space-tracking/articleshow/136972046.cms
   good: false
   trending: false
   why: ''
+  cat: SCIENCE
+  visual:
+    type: map
+    country: South Korea
+    place: Seul
+    lat: 37.5665
+    lon: 126.978
+    span: 25
+    country2: India
+    place2: Bengaluru
+    lat2: 12.9716
+    lon2: 77.5946
+  photo:
+    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Earthrise_over_Compton_crater_-LRO_full_res.jpg/1280px-Earthrise_over_Compton_crater_-LRO_full_res.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+    credit: NASA / Goddard Space Flight Center / Arizona State · Public domain · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:Earthrise_over_Compton_crater_-LRO_full_res.jpg
+    query: moon crater surface
+- title: China ameaça retaliação se os EUA avançarem com novos controles de exportação de IA
+  source: PBS News
+  url: https://www.pbs.org/newshour/world/china-warns-of-countermeasures-if-u-s-proceeds-with-ai-export-controls
+  good: false
+  trending: false
+  why: Novas restrições comerciais podem perturbar as cadeias de suprimentos globais de tecnologia e aumentar os preços.
+  cat: TECH
+  visual:
+    type: map
+    country: United States of America
+    place: Washington
+    lat: 38.8951
+    lon: -77.0364
+    span: 25
+    country2: China
+    place2: Pequim
+    lat2: 39.9042
+    lon2: 116.4074
+- title: Nvidia investe US$ 70 bilhões em empresas de IA e se torna o banco central da indústria
+  source: TechStartups.com
+  url: https://techstartups.com/2026/12/23/nvidia-invests-70-billion-in-ai-companies-in-2026-becoming-the-central-bank-of-ai-and-deepening-their-reliance-on-its-chips/
+  good: false
+  trending: false
+  why: Massivos investimentos corporativos moldam o futuro das ferramentas de inteligência artificial que usamos.
   cat: BUSINESS
   visual:
-    type: map
-    country: India
-    place: Índia
-    lat: 20.5937
-    lon: 78.9629
-    span: 25
-  photo:
-    url: https://live.staticflickr.com/5125/5250736660_9a36ef57ed_b.jpg
-    credit: Patrick Feller · CC BY 2.0 · Flickr
-    page: https://www.flickr.com/photos/32345848@N07/5250736660
-    query: scrap metal yard
-- title: Israel admite que obus de artilharia atingiu por engano instalação da ONU
-  source: San Diego Union-Tribune
-  url: https://www.sandiegouniontribune.com/2026/12/16/israel-says-one-of-its-artillery-shells-mistakenly-hit-a-un-facility-and-other-mideast-news/
+    type: icon
+  chart_check:
+    result: 'not used: bars need 2–8 values (got 9); 122 isn''t in the article; 30 isn''t in the article'
+- title: Dados do governo mostram que sikhs e hindus enfrentam mais discriminação no Canadá do que muçulmanos
+  source: Hindustan Times
+  url: https://www.hindustantimes.com/world-news/sikhs-and-hindus-report-more-discrimination-in-canada-than-muslims-govt-data-101798008288344.html
   good: false
   trending: false
-  why: Ataques não intencionais a instalações da ONU correm o risco de escalar o conflito regional e as vítimas.
-  cat: CONFLICT
+  why: A discriminação afeta a segurança comunitária, as oportunidades de emprego e a inclusão social diária.
+  cat: SOCIETY
   visual:
     type: map
-    country: Israel
-    place: Israel
-    lat: 31.0461
-    lon: 34.8516
-    span: 12
-  photo:
-    url: https://live.staticflickr.com/3634/3644851733_264227fdbf_b.jpg
-    credit: futureatlas.com · CC BY 2.0 · Flickr
-    page: https://www.flickr.com/photos/87913776@N00/3644851733
-    query: artillery shell military
-- title: Arábia Saudita intercepta míssil de cruzeiro disparado por forças houthis
-  source: St. Paul Pioneer Press
-  url: https://www.twincities.com/2026/12/16/saudi-arabia-intercepts-cruise-missile-fired-by-houthis-and-other-mideast-news/
-  good: false
-  trending: false
-  why: Ataques de mísseis ameaçam a segurança civil e a estabilidade nas rotas globais de transporte de energia.
-  cat: CONFLICT
-  visual:
-    type: map
-    country: Saudi Arabia
-    place: Arábia Saudita
-    lat: 23.8859
-    lon: 45.0792
-    span: 25
-- title: Presidente do Cazaquistão discute cooperação em espaço, IA e tecnologia com empresas dos EUA antes do G20
-  source: Euronews
-  url: https://www.euronews.com/2026/12/14/tokayev-discusses-space-ai-and-industrial-cooperation-with-us-companies-ahead-of-g20
-  good: false
-  trending: false
-  why: ''
-  cat: TECH
-  visual:
-    type: map
-    country: Kazakhstan
-    place: Cazaquistão
-    lat: 48.0196
-    lon: 66.9237
+    country: Canada
+    place: Ottawa
+    lat: 45.4215
+    lon: -75.6972
     span: 25
   photo:
-    url: https://live.staticflickr.com/3563/3462606643_fd5d1e350d_b.jpg
-    credit: torkildr · CC BY-SA 2.0 · Flickr
-    page: https://www.flickr.com/photos/8718930@N07/3462606643
-    query: server room technology
+    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/British_Columbia_Parliament_Building_in_Victoria%2C_British_Columbia%2C_Canada_07.jpg/1280px-British_Columbia_Parliament_Building_in_Victoria%2C_British_Columbia%2C_Canada_07.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+    credit: Michal Klajban · CC BY-SA 4.0 · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:British_Columbia_Parliament_Building_in_Victoria,_British_Columbia,_Canada_07.jpg
+    query: canadian parliament building
+  chart:
+    type: chart
+    chart: ladder
+    unit: '%'
+    prefix: ''
+    decimals: 1
+    source: Statistics Canada
+    hedge: false
+    title_en: Religious Discrimination in Canada
+    labels_en:
+    - Jewish
+    - Sikhs
+    - Hindus
+    - Buddhists
+    - Muslims
+    - Population in general
+    values:
+    - 45.9
+    - 31.0
+    - 28.0
+    - 27.5
+    - 25.9
+    - 18.9
+    highlight: 1
+    ascending: false
+    title_pt: Discriminação religiosa no Canadá
+    labels_pt:
+    - Judeus
+    - Sikhs
+    - Hinduístas
+    - Budistas
+    - Muçulmanos
+    - População em geral
+  chart_check:
+    result: ok
+    template: ladder
