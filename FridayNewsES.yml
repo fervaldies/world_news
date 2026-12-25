@@ -1,99 +1,90 @@
-date: 2026-12-18
+date: 2026-12-25
 day: Friday
 news:
-- title: Líderes sudamericanos se reúnen en la cumbre de Mercosur en un contexto de crecientes tensiones y disputas comerciales
-  source: U.S. News & World Report
-  url: https://www.usnews.com/news/world/articles/2026-12-04/south-americas-mercosur-leaders-gather-amid-milei-lula-tensions-trade-disputes
+- title: El mercado petrolero mundial camina hacia un superávit de oferta en 2027.
+  source: The Star
+  url: https://www.thestar.com.my/business/business-news/2026/12/23/surplus-forecast-for-global-oil-market-in-2027
   good: false
   trending: false
-  why: ''
-  cat: POLITICS
-  visual:
-    type: map
-    country: Uruguay
-    place: Cumbre del Mercosur
-    lat: -34.9011
-    lon: -56.1645
-    span: 25
-  photo:
-    url: https://live.staticflickr.com/7044/6937533115_e5e5b8eea7_b.jpg
-    credit: Debarshi Ray · CC BY-SA 2.0 · Flickr
-    page: https://www.flickr.com/photos/39423133@N04/6937533115
-    query: conference hall flags
-  chart_check:
-    result: 'not used: places not recognised for a map'
-- title: Un ataque militar de EE. UU. destruye una presunta lancha de narcotraficantes en el Caribe y deja 6 muertos
-  source: Times Now
-  url: https://www.timesnownews.com/world/us/us-news/us-southern-command-blows-up-suspected-drug-boat-in-caribbean-watch-video-article-156591089
-  good: false
-  trending: false
-  why: Destaca las operaciones actuales de seguridad marítima regional y de aplicación de la ley contra el narcotráfico.
-  cat: CONFLICT
-  visual:
-    type: map
-    country: United States of America
-    place: Mar Caribe
-    lat: 14.5186
-    lon: -75.8236
-    span: 25
-  photo:
-    url: https://upload.wikimedia.org/wikipedia/commons/7/7d/Coast_Guard_Boat_in_Morro_Bay.jpg
-    credit: Mike Baird · CC BY 2.0 · Wikimedia
-    page: https://commons.wikimedia.org/w/index.php?curid=3546187
-    query: coast guard boat
-- title: Datos de pasaportes de personajes públicos quedan expuestos en una importante brecha de seguridad en seis países
-  source: Hindustan Times
-  url: https://www.hindustantimes.com/world-news/bill-gates-sam-altman-meghan-markle-prince-harry-world-leaders-passport-data-exposed-in-major-security-breach-across-6-countries-report-101796962439627.html
-  good: false
-  trending: false
-  why: Amenaza la privacidad personal y conlleva el riesgo de un robo de identidad a escala mundial.
-  cat: TECH
+  why: El exceso de oferta podría reducir significativamente los costos de combustible y energía para los hogares.
+  cat: ENERGY
   visual:
     type: icon
   photo:
-    url: https://live.staticflickr.com/8116/29723649810_8cb4a06489_b.jpg
-    credit: Visual Content · CC BY 2.0 · Flickr
-    page: https://www.flickr.com/photos/143601516@N03/29723649810
-    query: digital data security
-  chart_check:
-    result: 'not used: 1.5e+06 isn''t in the article; 1.3e+06 isn''t in the article'
-- title: Modi se reúne con Zelenski en Bruselas para impulsar un nuevo plan de paz en Ucrania
+    url: https://live.staticflickr.com/8679/16049787117_e6be638ca6_b.jpg
+    credit: Bernard Spragg · CC0 · Flickr
+    page: https://www.flickr.com/photos/88123769@N02/16049787117
+    query: oil tanker
+- title: Barcos en un fondeadero de los EAU sufrieron daños menores tras la caída de restos.
+  source: Lokmat Times
+  url: https://www.lokmattimes.com/international/vessels-sustain-minor-damage-after-projectile-debris-falls-at-uaes-fujairah-anchorage-ukmto-a001-w01/
+  good: false
+  trending: false
+  why: ''
+  cat: CONFLICT
+  visual:
+    type: map
+    country: United Arab Emirates
+    place: costa de los EAU
+    lat: 24.4539
+    lon: 54.3773
+    span: 6
+  photo:
+    url: https://live.staticflickr.com/1646/25379306163_7438e79938_b.jpg
+    credit: chumlee10 · CC BY-SA 2.0 · Flickr
+    page: https://www.flickr.com/photos/39819915@N05/25379306163
+    query: cargo ship
+- title: Las acciones de Nissan subieron un 15 por ciento tras las conversaciones sobre una alianza con Toyota.
   source: The Economic Times
-  url: https://economictimes.indiatimes.com/news/international/world-news/modi-meets-zelenskyy-in-brussels-pushes-three-part-initiative-to-de-escalate-russia-ukraine-war/videoshow/136824009.cms
+  url: https://economictimes.indiatimes.com/markets/us-stocks/wall-street-guide/nissan-shares-surge-15-on-toyota-tie-up-talks-5-things-to-know/slideshow/137003572.cms
+  good: false
+  trending: false
+  why: ''
+  cat: BUSINESS
+  visual:
+    type: icon
+  photo:
+    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/003_Car_dashboard_manufacturing_process_-_Opel_car_factory_in_Gliwice%2C_Poland.jpg/1280px-003_Car_dashboard_manufacturing_process_-_Opel_car_factory_in_Gliwice%2C_Poland.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+    credit: Marek Ślusarczyk ( Tupungato ) Photo portfolio · CC BY 3.0 · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:003_Car_dashboard_manufacturing_process_-_Opel_car_factory_in_Gliwice,_Poland.jpg
+    query: car factory
+  chart_check:
+    result: 'not used: the headline says 15% but the chart doesn''t'
+- title: Un enviado de paz afirma que Europa debe atender las demandas de seguridad rusas antes de que EE. UU. pueda proteger a Ucrania.
+  source: The Independent
+  url: https://www.independent.co.uk/news/world/europe/security-demands-europe-russia-b3106857.html
   good: false
   trending: false
   why: ''
   cat: POLITICS
   visual:
     type: map
-    country: Belgium
-    place: Bruselas
-    lat: 50.8503
-    lon: 4.3517
-    span: 3
+    country: Ukraine
+    place: Europa
+    lat: 50.4501
+    lon: 30.5234
+    span: 25
   photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Flutting_European_Union_flag.jpg/1280px-Flutting_European_Union_flag.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: Gioele Serra · CC BY-SA 4.0 · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:Flutting_European_Union_flag.jpg
-    query: European Union flags
-- title: El Servicio Forestal de EE. UU. adquiere una vasta parcela en el lago Tahoe en un histórico acuerdo de conservación
-  source: The Guardian
-  url: https://www.theguardian.com/us-news/2026/dec/17/us-forest-service-lake-tahoe-conservation-deal
+    url: https://live.staticflickr.com/7319/13571319903_021690894c_b.jpg
+    credit: D-Stanley · CC BY 2.0 · Flickr
+    page: https://www.flickr.com/photos/79721788@N00/13571319903
+    query: parliament building
+- title: Una nueva prueba de ADN en saliva podría facilitar mucho la detección del cáncer de intestino para los australianos.
+  source: Medical Xpress
+  url: https://medicalxpress.com/news/2026-12-australians-poo-saliva-dna.html
   good: true
   trending: false
   why: ''
   cat: GOOD NEWS
   visual:
     type: map
-    country: United States of America
-    place: Lago Tahoe
-    lat: 39.0968
-    lon: -120.0324
-    span: 3
+    country: Australia
+    place: Australia
+    lat: -25.2744
+    lon: 133.7751
+    span: 25
   photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Markleeville_%28CA%2C_USA%29%2C_Lake_Alpine_--_2022_--_2723.jpg/1280px-Markleeville_%28CA%2C_USA%29%2C_Lake_Alpine_--_2022_--_2723.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: Dietmar Rabich · CC BY-SA 4.0 · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:Markleeville_(CA,_USA),_Lake_Alpine_--_2022_--_2723.jpg
-    query: alpine lake forest
-  chart_check:
-    result: 'not used: a size comparison needs 2–4 amounts'
+    url: https://live.staticflickr.com/65535/49501365313_97476713ea_b.jpg
+    credit: ben.dracup · CC BY 2.0 · Flickr
+    page: https://www.flickr.com/photos/186856158@N06/49501365313
+    query: medical laboratory
