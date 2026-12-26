@@ -1,88 +1,95 @@
-date: 2026-12-19
+date: 2026-12-26
 day: Saturday
 news:
-- title: Japão reformula totalmente estratégia de defesa e planeja forte aumento nos gastos militares
-  source: Lokmat Times
-  url: https://www.lokmattimes.com/international/japan-overhauls-defence-strategy-plans-sharp-rise-in-spending-a001-w02/
+- title: TSMC dobra a aposta.
+  source: The Verge
+  url: https://www.theverge.com/tech/1060361/tsmc-expands-in-us-arizona-texas
+  good: false
+  trending: false
+  why: ''
+  cat: BUSINESS
+  visual:
+    type: icon
+  photo:
+    url: https://live.staticflickr.com/65535/54242153915_be7810c9be_b.jpg
+    credit: EU-Ukraine cooperation · CC BY-SA 2.0 · Flickr
+    page: https://www.flickr.com/photos/149400054@N04/54242153915
+    query: microchip semiconductor factory
+- title: Moeda estável e disparidade de preços alimentam grave crise econômica no Líbano.
+  source: Devdiscourse
+  url: https://www.devdiscourse.com/article/other/4024817-stable-currency-soaring-prices-inside-lebanons-deepening-economic-and-cost-of-living-crisis
+  good: false
+  trending: false
+  why: A disparada dos preços destrói as economias e o poder de compra diário dos cidadãos comuns.
+  cat: ECONOMY
+  visual:
+    type: map
+    country: Lebanon
+    place: Beirute
+    lat: 33.8938
+    lon: 35.5018
+    span: 25
+  chart_check:
+    result: 'not used: bars need 2–8 values (got 9)'
+- title: Macron pede que o Irã pare atos hostis contra a França após ciberataques.
+  source: Hindustan Times
+  url: https://www.hindustantimes.com/world-news/emmanuel-macron-urges-iran-to-stop-hostile-acts-against-france-after-supermarket-cyberattacks-101798159775982.html
+  good: false
+  trending: false
+  why: ''
+  cat: POLITICS
+  visual:
+    type: map
+    country: France
+    place: Paris
+    lat: 48.8566
+    lon: 2.3522
+    span: 25
+    country2: Iran
+    place2: Teerã
+    lat2: 35.6892
+    lon2: 51.389
+    span2: 25
+- title: Israel diz que soldado sequestrado pelo Hamas provavelmente foi morto por ataques israelenses.
+  source: SFGATE
+  url: https://www.sfgate.com/news/world/article/israel-says-soldier-likely-killed-by-israeli-22597254.php
+  good: false
+  trending: false
+  why: Ataques militares arriscam a vida de reféns mantidos em conflitos em curso.
+  cat: CONFLICT
+  visual:
+    type: map
+    country: Israel
+    place: Faixa de Gaza
+    lat: 31.3547
+    lon: 34.3088
+    span: 12
+  photo:
+    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/Barriers_and_Fences_in_Front_of_Presidential_Building_Plaza_20150210.jpg/1280px-Barriers_and_Fences_in_Front_of_Presidential_Building_Plaza_20150210.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+    credit: 玄史生 · CC0 · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:Barriers_and_Fences_in_Front_of_Presidential_Building_Plaza_20150210.jpg
+    query: military barrier fence
+- title: Milícia apoiada pelo Irã no Iraque reivindica ataque a base dos EUA no Kuwait.
+  source: Santa Ana Orange County Register
+  url: https://www.ocregister.com/2026/12/25/an-iran-backed-militia-in-iraq-claims-it-targeted-a-us-base-in-kuwait-and-other-mideast-news/
   good: false
   trending: false
   why: ''
   cat: CONFLICT
   visual:
     type: map
-    country: Japan
-    place: Tóquio
-    lat: 35.6762
-    lon: 139.6503
-    span: 25
+    country: Kuwait
+    place: Cidade do Kuwait
+    lat: 29.3759
+    lon: 47.9774
+    span: 12
+    country2: Iraq
+    place2: Bagdá
+    lat2: 33.3152
+    lon2: 44.3661
+    span2: 12
   photo:
-    url: https://upload.wikimedia.org/wikipedia/commons/6/63/Stamp_of_Brazil_-_1960_-_Colnect_189470_-_Parliament_buildings.jpeg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled
-    credit: Post of Brazil · Public domain · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:Stamp_of_Brazil_-_1960_-_Colnect_189470_-_Parliament_buildings.jpeg
-    query: Japanese parliament building
-- title: PM Modi diz que novos pactos comerciais com EUA, UE e Canadá vão impulsionar economia
-  source: Deccan Herald
-  url: https://www.deccanherald.com/india/three-trade-deals-with-us-eu-canada-will-propel-economy-to-new-heights-pm-modi-4258847
-  good: false
-  trending: false
-  why: Novos acordos comerciais afetam diretamente empregos, preços e salários dos cidadãos.
-  cat: ECONOMY
-  visual:
-    type: icon
-  photo:
-    url: https://live.staticflickr.com/4011/4422990969_28cc935921_b.jpg
-    credit: jdnx · CC BY 2.0 · Flickr
-    page: https://www.flickr.com/photos/21442511@N08/4422990969
-    query: cargo ship at sea
-- title: Canadá registra salto de 45% no extremismo religioso impulsionado por radicalização online
-  source: Lokmat Times
-  url: https://www.lokmattimes.com/international/canada-sees-45-surge-in-religious-extremism-csis-flags-online-radicalisation-a001-w01/
-  good: false
-  trending: false
-  why: ''
-  cat: SOCIETY
-  visual:
-    type: map
-    country: Canada
-    place: Canadá
-    lat: 56.1304
-    lon: -106.3468
-    span: 25
-  photo:
-    url: https://upload.wikimedia.org/wikipedia/commons/1/18/Safety%2C_security_key_to_social_media_use_%284999991%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled
-    credit: U.S. Army USA-GB by Payton Porter · Public domain · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:Safety,_security_key_to_social_media_use_(4999991).jpg
-    query: smartphone internet security
-- title: Naves espaciais comerciais podem ir a Marte até 2028
-  source: Newsweek
-  url: https://www.newsweek.com/commercial-spacecraft-could-be-heading-to-mars-in-2028-12835467
-  good: false
-  trending: false
-  why: ''
-  cat: TECH
-  visual:
-    type: icon
-  photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Perseverance_and_Mars_2020_Spacecraft_Components_on_the_Surface_%28annotated%29.png/1280px-Perseverance_and_Mars_2020_Spacecraft_Components_on_the_Surface_%28annotated%29.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: NASA/JPL-Caltech/University of Arizona · Public domain · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:Perseverance_and_Mars_2020_Spacecraft_Components_on_the_Surface_(annotated).png
-    query: mars surface spacecraft
-- title: Acordo comercial entre Índia e EUA é grande avanço diplomático com implicações globais
-  source: The Economic Times
-  url: https://economictimes.indiatimes.com/opinion/et-commentary/the-indiaus-trade-deal-a-diplomatic-breakthrough-with-global-implications/articleshow/136810577.cms
-  good: false
-  trending: false
-  why: ''
-  cat: ECONOMY
-  visual:
-    type: map
-    country: United States of America
-    place: Washington, D.C.
-    lat: 38.9072
-    lon: -77.0369
-    span: 25
-    country2: India
-    place2: Nova Delhi
-    lat2: 28.6139
-    lon2: 77.209
-    span2: 25
+    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/Turkish_military_town_of_Hafir_el_Aujah%2C_the_principal_desert_base%2C_1916_Colorized.jpg/1280px-Turkish_military_town_of_Hafir_el_Aujah%2C_the_principal_desert_base%2C_1916_Colorized.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+    credit: American Colony (Jerusalem). Photo Department, pho · Public domain · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:Turkish_military_town_of_Hafir_el_Aujah,_the_principal_desert_base,_1916_Colorized.jpg
+    query: military base desert
