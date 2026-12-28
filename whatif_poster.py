@@ -64,11 +64,17 @@ def telegram(text):
 
 
 def queue():
-    st, rels = call("GET", f"{API}/repos/{REPO}/releases?per_page=100")
-    if st == 404:
-        return []
-    if st != 200 or not isinstance(rels, list):
-        sys.exit(f"❌ can't read the queue ({st} {rels.get('message', '') if isinstance(rels, dict) else ''})")
+    rels, page = [], 1
+    while True:                                            # 28 Dec 2026: over 100 entries the rest was never seen
+        st, part = call("GET", f"{API}/repos/{REPO}/releases?per_page=100&page={page}")
+        if st == 404:
+            return []
+        if st != 200 or not isinstance(part, list):
+            sys.exit(f"❌ can't read the queue ({st} {part.get('message', '') if isinstance(part, dict) else ''})")
+        rels += part
+        if len(part) < 100:
+            break
+        page += 1
     items = []
     for r in rels:
         if not r.get("draft") or not str(r.get("name", "")).startswith("ig-"):

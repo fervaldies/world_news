@@ -693,6 +693,11 @@ def run_bot():
             result = r[1]
     except Exception as e:
         log(f"Replicate: {type(e).__name__}")
+    try:                                    # 28 Dec 2026: 🏰 Hola Boadilla: new videos to approve, approved ones on time
+        DESK.BOA.A, DESK.BOA.D = sys.modules[__name__], DESK
+        DESK.BOA.tick(st)
+    except Exception as e:
+        log(f"Boadilla: {type(e).__name__}")
     waiting_jobs = sorted(((j["t"], jid) for jid, j in (st.get("jobs") or {}).items() if j["status"] == "queued"))
     if waiting_jobs and not result:
         result = gate(st, waiting_jobs[0][1])
