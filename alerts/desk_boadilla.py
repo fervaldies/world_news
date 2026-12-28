@@ -45,7 +45,7 @@ def rows(m):
 
 def card(m):
     src = "\n".join(f"· {s}" for s in m.get("sources") or [])
-    return (f"🏰 {m['title']}\n🕒 Planned: {at(m)}\n📲 Instagram (reel + story) and Facebook\n\n{m['caption']}"
+    return (f"🏰 {m['title']}\n🕒 Planned: {at(m)}\n📲 Instagram (reel + story), Facebook and YouTube\n\n{m['caption']}"
             + (f"\n\n💬 First comment: {m['comment']}" if m.get("comment") else "") + (f"\n\nSources:\n{src}" if src else ""))
 
 

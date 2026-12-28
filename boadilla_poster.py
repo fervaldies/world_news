@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Posts the Hola Boadilla videos Fer approved in Telegram (boadilla_poster.yml).
-list → due=<n> for the workflow · post → posts what is approved and due, with world-news-reels' upload_instagram.py.
+list → due=<n> for the workflow · post → posts what is approved and due, with world-news-reels' upload_instagram.py,
+and then on YouTube (boadilla_youtube.py). A YouTube problem never touches the other posts.
+youtube <id> → only YouTube, for a video that is already posted and isn't there yet.
 Never twice: "posting" is saved first; if a run dies after that, or the uploader fails once it may have published, it is
 never tried again by itself. Same-day check: a changed or cancelled source page stops the post and asks Fer."""
 import html
@@ -87,6 +89,33 @@ def upload(m, video, cover, td):
     return p.stdout                                          # never printed: this log is public
 
 
+def youtube(q, m, video, td):
+    """→ (is it there, the sentence for Telegram). "uploading" is saved first: after a crash nobody uploads it again by itself"""
+    if not os.environ.get("BOADILLA_YOUTUBE_REFRESH_TOKEN") or m.get("youtube"):
+        return False, ""
+    q.save(m, youtube="uploading")
+    job = os.path.join(td, "yt.json")
+    with open(job, "w", encoding="utf-8") as f:
+        json.dump({"video_path": video, "title": m["title"], "caption": m["caption"], "lang": m["lang"]}, f)
+    keep = {k: v for k, v in os.environ.items() if k in ("PATH", "HOME", "LANG", "YOUTUBE_CLIENT_ID", "YOUTUBE_CLIENT_SECRET")}
+    env = {**keep, "YOUTUBE_REFRESH_TOKEN": os.environ["BOADILLA_YOUTUBE_REFRESH_TOKEN"], "CHANNEL_ID": os.environ.get("BOADILLA_YOUTUBE_CHANNEL_ID", ""),
+           "GITHUB_TOKEN": os.environ["GH_PAT"], "PYTHONUNBUFFERED": "1", "PYTHONDONTWRITEBYTECODE": "1"}
+    try:
+        p = subprocess.run([sys.executable, os.path.join(HERE, "boadilla_youtube.py"), job], cwd=UPLOADER, env=env,
+                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=900)
+        out, code = p.stdout, p.returncode
+    except subprocess.TimeoutExpired:
+        out, code = "", None
+    vid = re.search(r"YOUTUBE ID (\S+)", out)
+    if vid:
+        q.save(m, youtube=vid.group(1))
+        return True, f"\n▶️ https://youtube.com/shorts/{vid.group(1)}"
+    why = ("today's YouTube limit is reached" if code == 75 else "the login belongs to another channel" if "WRONG CHANNEL" in out
+           else "YouTube's login has expired: renew it with boadilla/youtube_token.py" if "invalid_grant" in out else "YouTube's answer wasn't clear, look at the channel first")
+    q.save(m, youtube="" if code == 75 or "WRONG CHANNEL" in out or "invalid_grant" in out else "failed")
+    return False, f"\n⚠️ Not on YouTube: {why}."
+
+
 def post(q, m):
     m = q.fresh(m)
     if m["status"] == "posting":                             # an earlier run died half way: it may be online
@@ -114,7 +143,9 @@ def post(q, m):
     fb = "✅ Facebook Reel submitted" in out
     if ig:
         q.save(m, "posted", instagram=ig.group(1), facebook=fb)
-        return tell(f"🏰 Posted on Instagram{' and Facebook' if fb else ''}: «{m['title']}»"
+        yt, line = only_youtube(q, m)
+        on = ["Instagram"] + ["Facebook"] * fb + ["YouTube"] * yt
+        return tell(f"🏰 Posted on {' and '.join([', '.join(on[:-1]), on[-1]]) if len(on) > 1 else on[0]}: «{m['title']}»" + line
                     + ("" if fb else "\n⚠️ Facebook did NOT take it: share it there by hand."))
     if "🚀 Publishing to Instagram" in out:                   # it asked Instagram to publish: maybe online
         q.save(m, "failed", why="unclear answer from Instagram")
@@ -124,8 +155,22 @@ def post(q, m):
     tell(f"⚠️ «{m['title']}» is not posted yet (try {n} of {TRIES})." + (" I'll try again soon." if n < TRIES else " I've stopped trying."))
 
 
+def only_youtube(q, m):
+    try:
+        with tempfile.TemporaryDirectory() as td:
+            return youtube(q, m, q.download(m, m["video"], td), td)
+    except Exception as e:                                   # never an error for the posts that are already out
+        print(f"YouTube: {type(e).__name__}")
+        return False, "\n⚠️ Not on YouTube: something broke. Look at the channel first."
+
+
 def main():
     q = Queue(os.environ["GH_PAT"])
+    if sys.argv[1:2] == ["youtube"]:
+        m = next((m for m in q.items() if m["id"] == sys.argv[2]), None)
+        if not m or m["status"] != "posted" or m.get("youtube"):
+            sys.exit("not a posted video, or already on YouTube")
+        return tell(f"🏰 «{m['title']}»: " + (lambda ok, line: ("now also on YouTube" if ok else "") + line)(*only_youtube(q, m)))
     due = [m for m in q.items() if m["status"] in ("approved", "posting") and when(m["when"]) <= now()]
     print(f"{len(due)} due")
     if sys.argv[1:] == ["list"]:
