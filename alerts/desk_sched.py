@@ -13,6 +13,7 @@ today's file is there. BOT_SCHEDULE=off (repo variable) turns this off. Public l
 import os
 import urllib.parse
 from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 A = None                                         # alerts module
 TRIES = 4
@@ -33,13 +34,29 @@ for ch, news, reels, fetch, en, es, wen, wes, pt, idn in (
              (f"{ch} weekly EN", reels, "weekly_en.yml", wen, SUN), (f"{ch} weekly ES", reels, "weekly_es.yml", wes, SUN),
              (f"{ch} weekly PT", news, "weekly_pt.yml", pt, SUN), (f"{ch} weekly ID", news, "weekly_id.yml", idn, SUN)]
 
+# Avatar news (28 Dec 2026): (label, videos, zone, local time the first one goes out). news-runner writes and makes them; started LEAD_MIN
+# before, so the news are fresh. To stop only these: variable AVATAR_NEWS=off in news-runner.
+LEAD_MIN = 90
+AVATAR = [("Avatar news Australia", "au_es au_en", "Australia/Sydney", "07:30"),
+          ("Avatar news World + Europe ES", "world_es eu_es", "Europe/Madrid", "08:00"),
+          ("Avatar news World + Europe EN", "world_en eu_en", "Europe/London", "12:30")]
+
+
+def _avatar(now):
+    """the same shape as JOBS, with today's UTC time (summer time included) and the videos"""
+    out = []
+    for label, videos, zone, hm in AVATAR:
+        at = datetime.combine(now.astimezone(ZoneInfo(zone)).date(), datetime.strptime(hm, "%H:%M").time(), ZoneInfo(zone))
+        out.append((label, "news-runner", "pack.yml", f"{at.astimezone(timezone.utc) - timedelta(minutes=LEAD_MIN):%H:%M}", None, videos))
+    return out
+
 
 def _iso(t):
     return t.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def _start(repo, wf):
-    A.gh("POST", f"/repos/{A.OWNER}/{repo}/actions/workflows/{wf}/dispatches", {"ref": "main"})
+def _start(repo, wf, videos=None):
+    A.gh("POST", f"/repos/{A.OWNER}/{repo}/actions/workflows/{wf}/dispatches", {"ref": "main", **({"inputs": {"videos": videos}} if videos else {})})
 
 
 def _last_run(repo, wf, since):
@@ -55,16 +72,17 @@ def tick(st, now=None):
     book = st.setdefault("sched", {})
     for k in [k for k, v in book.items() if v.get("day", "") < (now - timedelta(days=3)).strftime("%Y-%m-%d")]:
         book.pop(k, None)                                            # forget after 3 days
-    for label, repo, wf, hm, wd in JOBS:
+    for label, repo, wf, hm, wd, *more in JOBS + _avatar(now):
+        videos = more[0] if more else None
         h, m = map(int, hm.split(":"))
         at = now.replace(hour=h, minute=m, second=0, microsecond=0)
         if (wd is not None and at.weekday() != wd) or not at <= now < at + timedelta(hours=WINDOW_H):
             continue
-        key = f"{repo}/{wf}/{at:%Y-%m-%d}"
+        key = f"{repo}/{wf}/{at:%Y-%m-%d}" + (f"/{videos.split()[0]}" if videos else "")
         rec = book.get(key)
         try:
             if rec is None:
-                _start(repo, wf)
+                _start(repo, wf, videos)
                 book[key] = {"day": f"{at:%Y-%m-%d}", "n": 1, "t": _iso(now), "state": "started"}
                 A.log(f"Schedule: started {label}")
                 continue
@@ -82,13 +100,16 @@ def tick(st, now=None):
                 continue
             if mins < RETRY_MIN:
                 continue
-            if rec["n"] >= TRIES:
+            if rec["n"] >= (2 if videos else TRIES):
                 rec["state"] = "gave_up"
-                A.log(f"Schedule: {label} failed {TRIES} times")
+                A.log(f"Schedule: {label} failed {rec['n']} times")
+                if videos:
+                    A.say(f"⚠️ {label}: GitHub couldn't start writing, tried {rec['n']} times. The other news aren't affected.")
+                    continue
                 A.say(f"⚠️ {label} wasn't posted today: it failed {TRIES} times (one try an hour). Usually today's "
                       f"news isn't fetched yet — nothing old was posted. Start it from 📰 Daily / 🗓️ Weekly when ready.")
                 continue
-            _start(repo, wf)
+            _start(repo, wf, videos)
             rec.update(n=rec["n"] + 1, t=_iso(now))
             A.log(f"Schedule: {label} again (try {rec['n']})")
         except Exception as e:
