@@ -122,7 +122,7 @@ def begin_long(st):
     return None
 
 
-def new_item(st, text, ask=True, long=False):
+def new_item(st, text, ask=True, long=False, onetap=None):
     got = LK.find(text, long)
     if not got:
         return None
@@ -132,6 +132,8 @@ def new_item(st, text, ask=True, long=False):
     rid = uuid.uuid4().hex[:6]
     it = {"id": rid, "created": A.iso(), "status": "new", "link": url, "platform": platform, "media_id": media_id,
           "account_hint": hint.group(1) if hint else None, "where": None, "history": []}
+    if onetap:                                                   # 🔥 Viral: Fer's tap is the only step
+        it["onetap"], it["note"] = True, str(onetap)[:300]
     if is_long:
         it.update(kind="long", channels=["whatif"], langs=["en", "es"])
         note = LK._FIND.sub(" ", text or "").strip()
@@ -195,7 +197,7 @@ def start(st, it):
         hint = (store().get(f"{SR.DIR}/viral_index.json", {}) or {}).get(it["media_id"])
     src = RD.read(it["platform"], it["link"], it["media_id"], hint, watch, cache=None)
     it["source"] = src
-    if RD.is_thin(src):
+    if RD.is_thin(src) and not it.get("onetap"):               # (one tap: the digest already knows the topic)
         set_status(it, "asking")
         _index(st, it)
         D.start_flow(st, "replicate", step="about", rid=it["id"])
@@ -265,6 +267,14 @@ def make_brief(st, it, shot=None):
         D.ask_buttons(f"⚠️ We posted a similar topic in the last 7 days: \"{clash}\". Go on anyway?",
                       [[("Go on", f"rp:c:{it['id']}"), ("Skip", f"rp:s:{it['id']}")]])
         return None
+    return onward(st, it)
+
+
+def onward(st, it):
+    """one tap in 🔥 Viral = made on GitHub and posted without more questions; anything risky or not news still asks"""
+    risk = (it.get("brief") or {}).get("risk") or {}
+    if it.get("onetap") and it["kind"] == "news" and not any(risk.get(k) for k in ("celebrity", "unverified", "graphic")):
+        return go(st, it, "github", True, None)                 # made and posted without more questions
     return choice(st, it)
 
 
@@ -345,15 +355,21 @@ def go(st, it, where, autopost, msg):
 
 
 def github_job(st, it):
-    q = {"topic": (it.get("brief") or {}).get("topic", ""), "link": None, "secs": int(it.get("secs") or 75),
-         "channels": ",".join(c for c in it.get("channels") or [] if c in CHS) or "auto", "mode": "replicate"}
-    jid = D.new_job(st, [{"type": "quick", "kind": KIND, "channel": "quick", "lang": "all", "label": "🔁 Replicate"}], "quick")
-    st["jobs"][jid].update({"quick": q, "topic": q["topic"], "replicate": it["id"], "replicate_do": "render"})
-    set_status(it, "github", where="github", job=jid)
+    """news-runner/viral.yml (28 Dec 2026): Claude Code writes on Fer's Pro plan, four machines draw EN + ES (up to 3 min).
+    This bot only starts it and posts the result, so a long render never keeps the bot busy."""
+    try:
+        set_status(it, "rendering", where="runner", runner_t=A.iso())       # first: the workflow reads this order
+        A.gh("POST", f"/repos/{A.OWNER}/news-runner/actions/workflows/viral.yml/dispatches",
+             {"ref": "main", "inputs": {"id": it["id"]}})
+    except Exception as e:
+        set_status(it, "choosing", error=f"start: {type(e).__name__}")
+        _index(st, it)
+        D.ask_buttons("⚠️ GitHub didn't start it — nothing was made.", [[("🔁 Try again", f"rp:g{'a' if it.get('autopost') else ''}:{it['id']}"), ("Skip", f"rp:s:{it['id']}")]])
+        return None
     _index(st, it)
-    D.menu("🔁 Making it on GitHub (research → our script → originality check → videos, about 15–30 min). "
-           + ("It will be posted without preview." if it.get("autopost") else "The preview comes here first."))
-    return ("post", jid)
+    A.say(f"🔁 Making our own video: {(it.get('brief') or {}).get('topic', '')}\nClaude writes it on GitHub, EN + ES, about 45–60 min. "
+          + ("If every check is fine it's posted by itself; if not, the preview comes here." if it.get("autopost") else "The preview comes here first."))
+    return None
 
 
 # ── taps ──────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -395,7 +411,7 @@ def tap(st, parts, msg):
         st.pop("desk", None)
         return skip_question(st, it)
     if act == "c":
-        return choice(st, it)
+        return onward(st, it)
     if act == "s":
         set_status(it, "skipped")
         _index(st, it)
@@ -751,6 +767,24 @@ def due_posts(st):
     return None
 
 
+def went_viral(st, rid):
+    """🎭 desk_trials: the avatar's daily trial passed the viral mark → its video goes out on YouTube and Facebook, once"""
+    it = store().item(rid)
+    if not it or it.get("status") != "posted" or it.get("went_viral"):
+        return
+    it["went_viral"] = A.iso()
+    set_status(it, "post_queued", post_at=A.iso())
+    _index(st, it)
+    A.say("🚀 It goes out on YouTube and Facebook too (Instagram shows it to your followers by itself).")
+
+
+def forget(rid):
+    try:
+        VT.delete(A.PAT, rid)
+    except Exception as e:
+        A.log(f"Replicate {rid}: video not deleted ({type(e).__name__})")
+
+
 def post_job(st, jid):
     job = st["jobs"][jid]
     rid = job["replicate"]
@@ -779,8 +813,11 @@ def post_job(st, jid):
                             "description": t.get("description") or v.get("description", "")})
     meta = {"source_link": it["link"], "replicate_id": rid, "source_platform": it.get("platform"),
             "replicate_where": it.get("where")}
+    if it.get("went_viral"):                              # 🎭 an avatar trial that went viral: YouTube + Facebook
+        m["videos"] = [{**v, "version": "normal", "viral": True} for v in m["videos"]]
     done, failed, skipped = D.QUICK.post_all(st, jid, m, logf, kind=KIND, meta_extra=meta)
-    VT.delete(A.PAT, rid)                                 # no automatic retries: the videos are gone either way
+    if not (done and any(v.get("watch") for v in man["videos"]) and not it.get("went_viral")):      # a watched trial's video waits 48 h
+        VT.delete(A.PAT, rid)                             # no automatic retries: the videos are gone either way
     set_status(it, "posted" if done else "failed", posted=done, post_failed=failed, posted_at=A.iso())
     _index(st, it)
     A.save_state(st)
@@ -795,7 +832,7 @@ def tick(st):
         if x.get("status") in ("skipped", "failed", "posted") and A.now() - A.parse_iso(x.get("t") or A.iso()) > timedelta(days=8):
             r["items"].pop(rid, None)
             continue
-        if x.get("where") != "laptop" or x.get("status") not in ("laptop", "rendering", "waiting_claude", "post_approved"):
+        if x.get("where") not in ("laptop", "runner") or x.get("status") not in ("laptop", "rendering", "waiting_claude", "post_approved"):
             continue
         it = store().item(rid)
         if not it:
@@ -811,13 +848,23 @@ def tick(st):
             elif it["status"] == "preview":
                 man, _ = VT.manifest(A.PAT, rid)
                 if man:
+                    if it.get("autopost") and it.get("why"):
+                        A.say("👀 Made, but not posted — please look:\n" + "\n".join(f"• {w[:200]}" for w in it["why"][:5]))
                     x["buttons"] = bool(send_preview(it, man))
+            elif it["status"] == "failed" and x.get("where") == "runner":
+                D.ask_buttons(f"⚠️ \"{(it.get('brief') or {}).get('topic') or it['link']}\" wasn't made: {it.get('error', '?')[:200]}",
+                              [[("🔁 Try again", f"rp:g{'a' if it.get('autopost') else ''}:{rid}"), ("Skip", f"rp:s:{rid}")]])
             elif it["status"] == "failed":
                 A.say(f"⚠️ The laptop couldn't make it: {it.get('error', '?')[:200]}")
             elif it["status"] == "posted":
                 A.say("✅ Scheduled in the What If calendar: " + str(it.get("scheduled", ""))[:200])
             elif it["status"] == "post_queued":
                 pass
+        if x.get("where") == "runner" and it["status"] == "rendering" and A.now() - A.parse_iso(it.get("runner_t") or it["created"]) > timedelta(hours=5):
+            set_status(it, "failed", error="no answer from GitHub after 5 hours")
+            _index(st, it)
+            A.say(f"⚠️ \"{(it.get('brief') or {}).get('topic') or it['link']}\" wasn't made: GitHub gave no answer in 5 hours.")
+            continue
         if it["status"] == "laptop":
             waited = A.now() - A.parse_iso(it.get("laptop_t") or it["created"])
             s = s or store().settings()
@@ -839,7 +886,7 @@ def tick(st):
             if it and it.get("status") == "preview":
                 x["buttons"] = send_buttons(rid, f"🔁 {(it.get('brief') or {}).get('topic') or it['link']} — post it?")
     for rid, x in list(r["items"].items()):                     # a post / render job that crashed (no auto retry)
-        if x.get("status") not in ("posting", "github", "rendering") or x.get("where") == "laptop" and x["status"] == "rendering":
+        if x.get("status") not in ("posting", "github", "rendering") or x.get("where") in ("laptop", "runner") and x["status"] == "rendering":
             continue
         it = store().item(rid)
         job = (st.get("jobs") or {}).get((it or {}).get("job") or "", {})
@@ -920,6 +967,8 @@ def viral(st, dry=False):
                        for i, c in enumerate(news + wi)}
     lim = {"news_per_day": s["news_per_day"], "whatif_per_day": s["whatif_per_day"]}
     text, rows = DG.message(news, wi, counts(st), lim, failed, dry)
+    if rows:
+        text += "\n📰 News: one tap and it's made on GitHub and posted by itself. 🤯 What If: I ask first."
     D.ask_buttons(text, rows) if rows else A.say(text)
 
 
@@ -931,8 +980,7 @@ def digest_tap(st, act, n, msg):
     if act == "s":
         A.say(f"⏭️ Skipped {n}.")
         return None
-    new_item(st, d["link"] + f" @{d['account']}", ask=False)
-    return None
+    return new_item(st, d["link"] + f" @{d['account']}", ask=False, onetap=d.get("topic") or "the reel")
 
 
 def watch_cmd(st, text):

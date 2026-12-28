@@ -30,6 +30,8 @@ LENGTHS = [("45 s", 45), ("60–90 s", 75), ("2 min", 120), ("3 min", 180)]
 CHS = {"australia": "🇦🇺 Australia", "world": "🌍 World", "europe": "🇪🇺 Europe", "crypto": "🪙 Crypto"}
 CRYPTO_REPO = "crypto-news-reels"
 MAX_EDITS = 2
+FB_ONLY = ("import sys, upload_instagram as U\nv, c, l = sys.argv[1:4]\nt = U.build_caption(c, l)\ni = U.post_to_facebook(v, t, l)\n"
+           "if i: U.push_record(U.build_record('facebook', i, f'https://www.facebook.com/reel/{i}', c, l, title=t.split('\\n')[0][:150]))\nsys.exit(0 if i else 1)")
 IG_MAX_S = 180                                   # Instagram reels take up to 3 min; quick explainers can be 3 min
 
 
@@ -350,9 +352,17 @@ def post_all(st, jid, m, logf, kind=KIND, meta_extra=None, only=None):
         env = D.post_env(ck, lang)
         if ver == "trial":
             env = {k: x for k, x in env.items() if not k.startswith("FACEBOOK_")}
-            env.update({"IG_TRIAL_GRADUATION": "MANUAL", "IG_STORY": "0"})
+            env.update({"IG_TRIAL_GRADUATION": v.get("graduation") or "MANUAL", "IG_STORY": "0"})      # 🎭 the daily avatar trial: Instagram promotes it itself
             ok = enc and A.sh(["python", "upload_instagram.py", ig_file, rc, lang, "--trial"], vlog, env, cwd=cwd)
             (done if ok else failed).append(label)
+            if ok and v.get("watch"):
+                D.TRIALS.watch(st, vlog, ck, lang, m["topic"], (meta_extra or {}).get("replicate_id"))
+            continue
+        if v.get("viral"):                                      # a trial that went viral: Instagram has it already → YouTube + Facebook only
+            env["YT_TITLE"] = (v.get("title") or m["topic"])[:95] + " #Shorts"
+            yt = A.sh(["python", "upload_youtube.py", rv, rc, lang], vlog, env, cwd=cwd)
+            fb = A.sh(["python", "-c", FB_ONLY, rv, rc, lang], vlog, env, cwd=cwd)
+            (done if yt or fb else failed).append(f"{label} YouTube {'✓' if yt else '✗'} Facebook {'✓' if fb else '✗'}")
             continue
         env["YT_TITLE"] = (v.get("title") or m["topic"])[:95] + " #Shorts"
         yt = A.sh(["python", "upload_youtube.py", rv, rc, lang], vlog, env, cwd=cwd)

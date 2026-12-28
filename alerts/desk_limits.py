@@ -4,7 +4,8 @@ desk_limits.py — how much is posted per account and day (Fer, 23 Dec 2026).
 News: a suggestion, never a block. When a news job started in Telegram would take an account over its suggested number
 of posts today, the bot asks first: post them all, only the accounts with room, or don't post.
 Suggested: NEWS_TOP a day on the strong accounts (STRONG), NEWS_OTHER on the rest.
-Trials: at most TRIALS_DAY trial reels per account and day, everything counted (the daily job's own trial too).
+Trials: at most TRIALS_DAY trial reels per account and day, everything counted: 2 go out by themselves (the daily job's own and
+the avatar's story) and one more can be made from Telegram (Fer, 28 Dec 2026).
 
 "Today" is Sydney's day. Counted from the post records in news-metrics (posts/…, written after every Instagram post) and
 from the jobs still on their way. If the records can't be read: news goes on without asking, trials keep the cap of the
@@ -18,7 +19,7 @@ A = None                                       # alerts module
 D = None                                       # desk module
 NEWS_TOP = int(os.environ.get("NEWS_PER_DAY_TOP") or 3)
 NEWS_OTHER = int(os.environ.get("NEWS_PER_DAY_OTHER") or 1)
-TRIALS_DAY = int(os.environ.get("TRIALS_PER_DAY") or 2)
+TRIALS_DAY = int(os.environ.get("TRIALS_PER_DAY") or 3)
 STRONG = {("australia", "es"), ("world", "es"), ("europe", "es"), ("australia", "en")}
 NOT_NEWS_JOBS = ("record", "quick")
 NOT_NEWS_KINDS = ("record", "quick_explainer", "replicate", "longform", "longform_reel", "story")

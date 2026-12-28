@@ -40,7 +40,10 @@ for ch, news, reels, fetch, en, es, wen, wes, pt, idn in (
 LEAD_MIN = 90
 AVATAR = [("Avatar news Australia", "au_es au_en", "Australia/Sydney", "07:30"),
           ("Avatar news World + Europe ES", "world_es eu_es", "Europe/Madrid", "08:00"),
-          ("Avatar news World + Europe EN", "world_en eu_en", "Europe/London", "12:30")]
+          ("Avatar news World + Europe EN", "world_en eu_en", "Europe/London", "12:30"),
+          # one surprising story in depth, an Instagram trial reel on the Spanish accounts (posted 30-60 min after these times)
+          ("Avatar trial Australia", "au-deep_es", "Australia/Sydney", "21:00"),
+          ("Avatar trial World + Europe", "world-deep_es eu-deep_es", "Europe/Madrid", "20:00")]
 
 
 def _avatar(now):

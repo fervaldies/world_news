@@ -289,6 +289,19 @@ def post_trial(task, vid, cap, logf, cwd, jid, st):
     return bool(ok and mid)
 
 
+def watch(st, logf, ck, lang, topic, rid):
+    """🎭 the daily avatar trial (28 Dec 2026): into the viral watch. rid = its video, kept until the watch ends."""
+    import re
+    try:
+        ids = re.findall(r"🆔 Instagram media id:\s*(\d+)", open(logf, encoding="utf-8", errors="ignore").read())
+    except OSError:
+        ids = []
+    if ids:
+        st.setdefault("trial_posts", []).append({"media": ids[-1], "t": A.iso(), "channel": ck, "lang": lang, "topic": topic, "batch": f"avatar-{rid}",
+                                                 "slot": 1, "tint": "", "tint_name": "avatar", "rid": rid})
+        st["trial_posts"] = st["trial_posts"][-120:]
+
+
 # ── the viral watch (bot job, every hour) ────────────────────────────────────
 def _get(path, **params):
     params["access_token"] = os.environ.get("INSTAGRAM_TOKEN", "")
@@ -382,8 +395,14 @@ def tick(st):
             p["viral"] = A.iso()
             A.say(f"🔥 A trial went viral: {v:,} views in {age_h:.0f} h (usual {base:,.0f})\n"
                   f"Topic: {p['topic']}\n{settings_text(p)}")
+            if p.get("rid"):
+                D.REPL.A, D.REPL.D = A, D
+                D.REPL.went_viral(st, p["rid"])
         if age_h >= WATCH_H:
             p["final"] = True
+            if p.get("rid") and not p.get("viral"):               # not viral: its video isn't kept any longer
+                D.REPL.A, D.REPL.D = A, D
+                D.REPL.forget(p["rid"])
             batches.setdefault(p["batch"], []).append(p)
     for bid, ps in batches.items():                       # 48 h: a short ranking of the batch
         allp = [p for p in st.get("trial_posts", []) if p["batch"] == bid]
