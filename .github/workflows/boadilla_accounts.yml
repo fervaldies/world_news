@@ -1,0 +1,22 @@
+name: Hola Boadilla — check the Meta access (read only)
+
+# Started by hand. Posts nothing.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: boadilla_accounts.py
+          sparse-checkout-cone-mode: false
+      - env:
+          INSTAGRAM_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
+          GH_PAT: ${{ secrets.GH_PAT }}
+        run: python3 boadilla_accounts.py
