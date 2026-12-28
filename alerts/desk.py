@@ -38,6 +38,7 @@ import desk_plan as PLAN                       # 📅 Plan: topic plans made on 
 import desk_engage as ENGAGE                   # 🤝 Engage: comments for the day's best posts in our niche
 import desk_quick as QUICK                     # ⚡ Quick explainer: research → checked script → HyperFrames reels
 import desk_limits as LIMITS                    # 23 Dec 2026: suggested posts a day, 2 trials a day
+import desk_avatar as AVA                      # 🎙️ Avatar video: a topic typed here → made on GitHub
 import desk_boadilla as BOA                    # 🏰 Hola Boadilla: approve a finished video
 import desk_replicate as REPL                  # 🔁 Replicate a reel I like (our own video) + 🔥 Viral digest
 
@@ -52,7 +53,7 @@ MENU = [["🚨 Breaking", "🔴 Special", "📚 Explainer", "📈 Chart"],
         ["📊 Week charts", "📰 Daily", "🗓️ Weekly", "🗣️ Your take"],
         ["💬 Comments", "🧪 Trials", "🎥 Record", "ℹ️ Status"],
         ["📅 Plan", "🤝 Engage", "🔁 Replicate", "🔥 Viral"],
-        ["🏰 Boadilla"]]
+        ["🏰 Boadilla", "🎙️ Avatar video"]]
 SHORT = {"🚨 Breaking": "🚨 Breaking check", "🔴 Special": "🔴 Special edition", "📈 Chart": "📈 Create chart",
          "📊 Week charts": "📊 Charts of the Week"}
 FLOW_OF = {"🔴 Special edition": "special", "📚 Explainer": "explainer", "🔎 Fact check": "claim",
@@ -424,6 +425,7 @@ def route(st, kind, data, obj):
     REPL.A, REPL.D = A, sys.modules[__name__]
     LIMITS.A, LIMITS.D = A, sys.modules[__name__]
     BOA.A, BOA.D = A, sys.modules[__name__]
+    AVA.A, AVA.D = A, sys.modules[__name__]
     msg = (obj.get("message") or {}) if kind == "tap" else {}
     if kind == "text" and RECORD.media_of(obj or {}):             # 🎥 a video sent to the chat
         return RECORD.got_media(st, obj)
@@ -453,7 +455,11 @@ def route(st, kind, data, obj):
             return None
         if t in (BOA.MENU_TEXT, "/boadilla"):                      # 🏰 Boadilla
             return BOA.begin(st)
+        if t in (AVA.MENU_TEXT, "/avatar"):                        # 🎙️ Avatar video
+            return AVA.begin(st)
         fb = flow(st)
+        if fb and fb.get("flow") == "avatar" and fb.get("step") == "topic" and t not in [x for r in MENU for x in r] and not t.startswith("/"):
+            return AVA.got_text(st, fb, t)
         if fb and fb.get("flow") == "boadilla" and t not in [x for r in MENU for x in r] and not t.startswith("/"):
             return BOA.got_text(st, fb, t)
         r = REPL.route_text(st, t, obj or {}, flow(st))           # 🔁 Replicate / 🔥 Viral / any reel link
@@ -535,6 +541,8 @@ def route(st, kind, data, obj):
         return QUICK.tap(st, parts, msg)
     if parts[0] in ("rp", "rq", "rh", "rx") and len(parts) == 3:  # 🔁 Replicate / 🔥 Viral
         return REPL.tap(st, parts, msg)
+    if parts[0] == "av" and len(parts) == 3:                     # 🎙️ Avatar video
+        return AVA.tap(st, parts, msg)
     if parts[0] == "bo" and len(parts) == 3:                     # 🏰 Boadilla
         return BOA.tap(st, parts, msg)
     if parts[0] == "lim" and len(parts) == 3:                    # 💡 over the suggested number: post anyway?
