@@ -212,6 +212,18 @@ def load_state():
     return {"offset": 0, "alerts": {}, "drafts": {}, "last_check": None, "seen": []}
 
 
+STARTED = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def keep_new(st, cur):
+    """28 Dec 2026: a video added to the list while this run was open was lost when the run saved its older copy."""
+    ours = st.setdefault("replicate", {}).setdefault("items", {})
+    for rid, x in ((cur.get("replicate") or {}).get("items") or {}).items():
+        if rid not in ours and str(x.get("t") or "") >= STARTED:
+            ours[rid] = x
+            log(f"State: kept {rid}, added meanwhile")
+
+
 def save_state(st):
     import base64
     cutoff = now() - timedelta(days=2)                      # keep it small
@@ -233,7 +245,11 @@ def save_state(st):
         except urllib.error.HTTPError as e:
             if e.code in (409, 422) and attempt < 2:                # someone else wrote: take their sha, keep ours
                 try:
-                    req["sha"] = gh("GET", f"/repos/{STATE_REPO}/contents/{STATE_FILE}?ref={STATE_BRANCH}")["sha"]
+                    cur = load_state()
+                    keep_new(st, cur)                               # videos others added meanwhile stay on the list
+                    body = {k: v for k, v in st.items() if not k.startswith("_")}
+                    req["content"] = base64.b64encode(json.dumps(body, ensure_ascii=False, indent=1).encode()).decode()
+                    req["sha"] = cur["_sha"]
                 except Exception:
                     req.pop("sha", None)
                 continue
@@ -647,6 +663,38 @@ def gate(st, jid):
 
 
 # ── job 1: bot ───────────────────────────────────────────────────────────────
+def on_time(st):
+    """What must happen by the clock: hourly What If posts, daily / weekly / avatar jobs, Replicate, Boadilla. Returns a job id to post or None.
+    28 Dec 2026: also run every 5 min while the bot listens. Before, taps in Telegram could hold the schedule back for 50 min."""
+    result = None
+    try:                                    # 14 Dec 2026: GitHub skips most of whatif_poster's hourly runs (2–3 a day,
+        kick = st.get("whatif_kick")       # none for 30 h) → posts went out hours late or failed "late". This bot runs
+        if not kick or now() - parse_iso(kick) >= timedelta(minutes=55):      # every ~10 min, so it starts it hourly
+            st["whatif_kick"] = iso()
+            gh("POST", f"/repos/{OWNER}/world_news/actions/workflows/whatif_poster.yml/dispatches", {"ref": "main"})
+    except Exception as e:
+        log(f"What If poster not started ({type(e).__name__})")
+    try:                                    # 14 Dec 2026: daily / weekly jobs started on time by the bot (desk_sched)
+        import desk_sched as SCHED
+        SCHED.A = sys.modules[__name__]
+        SCHED.tick(st)
+    except Exception as e:
+        log(f"Schedule: {type(e).__name__}")
+    try:                                    # 21 Dec 2026: 🔁 Replicate (laptop news, Post later) + 🔥 Viral digest
+        DESK.REPL.A, DESK.REPL.D = sys.modules[__name__], DESK
+        r = DESK.REPL.tick(st)
+        if r and r[0] == "post":
+            result = r[1]
+    except Exception as e:
+        log(f"Replicate: {type(e).__name__}")
+    try:                                    # 28 Dec 2026: 🏰 Hola Boadilla: new videos to approve, approved ones on time
+        DESK.BOA.A, DESK.BOA.D = sys.modules[__name__], DESK
+        DESK.BOA.tick(st)
+    except Exception as e:
+        log(f"Boadilla: {type(e).__name__}")
+    return result
+
+
 def run_bot():
     if not (BOT and CHAT and PAT):
         log("Alerts bot secrets are missing — nothing to do")
@@ -673,31 +721,8 @@ def run_bot():
         DESK.PLAN.tick(st)
     except Exception as e:
         log(f"Plan: {type(e).__name__}")
-    try:                                    # 14 Dec 2026: GitHub skips most of whatif_poster's hourly runs (2–3 a day,
-        kick = st.get("whatif_kick")       # none for 30 h) → posts went out hours late or failed "late". This bot runs
-        if not kick or now() - parse_iso(kick) >= timedelta(minutes=55):      # every ~10 min, so it starts it hourly
-            st["whatif_kick"] = iso()
-            gh("POST", f"/repos/{OWNER}/world_news/actions/workflows/whatif_poster.yml/dispatches", {"ref": "main"})
-    except Exception as e:
-        log(f"What If poster not started ({type(e).__name__})")
-    try:                                    # 14 Dec 2026: daily / weekly jobs started on time by the bot (desk_sched)
-        import desk_sched as SCHED
-        SCHED.A = sys.modules[__name__]
-        SCHED.tick(st)
-    except Exception as e:
-        log(f"Schedule: {type(e).__name__}")
-    try:                                    # 21 Dec 2026: 🔁 Replicate (laptop news, Post later) + 🔥 Viral digest
-        DESK.REPL.A, DESK.REPL.D = sys.modules[__name__], DESK
-        r = DESK.REPL.tick(st)
-        if r and r[0] == "post" and not result:
-            result = r[1]
-    except Exception as e:
-        log(f"Replicate: {type(e).__name__}")
-    try:                                    # 28 Dec 2026: 🏰 Hola Boadilla: new videos to approve, approved ones on time
-        DESK.BOA.A, DESK.BOA.D = sys.modules[__name__], DESK
-        DESK.BOA.tick(st)
-    except Exception as e:
-        log(f"Boadilla: {type(e).__name__}")
+    clock, r = time.time(), on_time(st)
+    result = result or r
     waiting_jobs = sorted(((j["t"], jid) for jid, j in (st.get("jobs") or {}).items() if j["status"] == "queued"))
     if waiting_jobs and not result:
         result = gate(st, waiting_jobs[0][1])
@@ -739,6 +764,10 @@ def run_bot():
             save_state(st)
         if not result:
             result = record_tick(st)                                  # every ~10 min while listening
+        if not result and time.time() - clock > 300:
+            clock, r = time.time(), on_time(st)
+            result = gate(st, r) if r else None
+            save_state(st)
         if result:
             break
         if st.get("_force_check"):
