@@ -1,0 +1,40 @@
+# 💬 One comment of ours on videos already posted (a correction, for example). Only by hand, only by Fer's account. alerts/add_comment.py; `dry` only checks that the videos can be read.
+name: Add a comment
+on:
+  workflow_dispatch:
+    inputs:
+      text: { type: string, required: true, description: "The comment" }
+      lang: { type: choice, options: [en, es], default: en, description: "The accounts' language" }
+      posts: { type: string, required: true, description: "youtube:world:<id> instagram:world:<id> facebook:world:<id> …" }
+      dry: { type: boolean, default: true, description: "Only check, write nothing" }
+permissions: { contents: read }
+concurrency: { group: add-comment, cancel-in-progress: false }
+jobs:
+  comment:
+    if: github.ref == 'refs/heads/main' && github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: alerts, persist-credentials: false }
+      - run: python alerts/add_comment.py
+        env:
+          TEXT: ${{ inputs.text }}
+          LANG_: ${{ inputs.lang }}
+          POSTS: ${{ inputs.posts }}
+          DRY: ${{ inputs.dry }}
+          INSTAGRAM_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_NEWSDESK_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_NEWSDESK_CLIENT_SECRET }}
+          YT_WORLD_EN: ${{ secrets.WORLD_YOUTUBE_EN_REFRESH_TOKEN }}
+          YT_WORLD_ES: ${{ secrets.WORLD_YOUTUBE_ES_REFRESH_TOKEN }}
+          YT_AUSTRALIA_EN: ${{ secrets.AUSTRALIA_YOUTUBE_REFRESH_TOKEN }}
+          YT_AUSTRALIA_ES: ${{ secrets.AUSTRALIA_YOUTUBE_REFRESH_TOKEN }}
+          YT_EUROPE_EN: ${{ secrets.EUROPE_YOUTUBE_EN_REFRESH_TOKEN }}
+          YT_EUROPE_ES: ${{ secrets.EUROPE_YOUTUBE_ES_REFRESH_TOKEN }}
+          FB_WORLD_EN: ${{ secrets.WORLD_FACEBOOK_EN_PAGE_ID }}
+          FB_WORLD_ES: ${{ secrets.WORLD_FACEBOOK_ES_PAGE_ID }}
+          FB_AUSTRALIA_EN: ${{ secrets.AUSTRALIA_FACEBOOK_EN_PAGE_ID }}
+          FB_AUSTRALIA_ES: ${{ secrets.AUSTRALIA_FACEBOOK_ES_PAGE_ID }}
+          FB_EUROPE_EN: ${{ secrets.EUROPE_FACEBOOK_EN_PAGE_ID }}
+          FB_EUROPE_ES: ${{ secrets.EUROPE_FACEBOOK_ES_PAGE_ID }}
