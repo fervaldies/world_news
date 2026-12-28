@@ -32,8 +32,26 @@ for ch, news, reels, fetch, en, es, wen, wes, pt, idn in (
     JOBS += [(f"{ch} news fetch", news, "daily-news.yml", fetch, None),
              (f"{ch} daily EN", reels, "daily_en.yml", en, None), (f"{ch} daily ES", reels, "daily_es.yml", es, None),
              (f"{ch} daily PT", news, "daily_pt.yml", pt, None), (f"{ch} daily ID", news, "daily_id.yml", idn, None),
-             (f"{ch} weekly EN", reels, "weekly_en.yml", wen, SUN), (f"{ch} weekly ES", reels, "weekly_es.yml", wes, SUN),
-             (f"{ch} weekly PT", news, "weekly_pt.yml", pt, SUN), (f"{ch} weekly ID", news, "weekly_id.yml", idn, SUN)]
+             (f"{ch} weekly EN", reels, "weekly_en.yml", wen, SUN), (f"{ch} weekly ES", reels, "weekly_es.yml", wes, SUN)]
+
+# PT / ID weekly (28 Dec 2026): Sunday at the best local time of each account, summer time included. Indonesia: its best hours
+# in December were 10:00-13:00 Jakarta; Portuguese Australia: 14:00-17:00 Sydney
+WEEKLY_X = [("Australia weekly ID", "aus_news", "weekly_id.yml", "Asia/Jakarta", "11:00"),
+            ("World weekly ID", "world_news", "weekly_id.yml", "Asia/Jakarta", "11:30"),
+            ("Europe weekly ID", "europe_news", "weekly_id.yml", "Asia/Jakarta", "12:00"),
+            ("Australia weekly PT", "aus_news", "weekly_pt.yml", "Australia/Sydney", "16:00"),
+            ("World weekly PT", "world_news", "weekly_pt.yml", "America/Sao_Paulo", "11:20"),
+            ("Europe weekly PT", "europe_news", "weekly_pt.yml", "America/Sao_Paulo", "11:40")]
+
+
+def _weekly_x(now):
+    """the same shape as JOBS, with today's UTC times (all six are on Sunday in UTC too)"""
+    out = []
+    for label, repo, wf, zone, hm in WEEKLY_X:
+        at = datetime.combine(now.date(), datetime.strptime(hm, "%H:%M").time(), ZoneInfo(zone))
+        out.append((label, repo, wf, f"{at.astimezone(timezone.utc):%H:%M}", SUN))
+    return out
+
 
 # Avatar news (28 Dec 2026): (label, videos, zone, local time the first one goes out). news-runner writes and makes them; started LEAD_MIN
 # before, so the news are fresh. To stop only these: variable AVATAR_NEWS=off in news-runner.
@@ -82,7 +100,7 @@ def tick(st, now=None):
     book = st.setdefault("sched", {})
     for k in [k for k, v in book.items() if v.get("day", "") < (now - timedelta(days=3)).strftime("%Y-%m-%d")]:
         book.pop(k, None)                                            # forget after 3 days
-    for label, repo, wf, hm, wd, *more in [j for j in JOBS if _on(j)] + _avatar(now):
+    for label, repo, wf, hm, wd, *more in [j for j in JOBS + _weekly_x(now) if _on(j)] + _avatar(now):
         videos = more[0] if more else None
         h, m = map(int, hm.split(":"))
         at = now.replace(hour=h, minute=m, second=0, microsecond=0)
