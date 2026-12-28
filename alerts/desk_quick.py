@@ -30,7 +30,7 @@ LENGTHS = [("45 s", 45), ("60–90 s", 75), ("2 min", 120), ("3 min", 180)]
 CHS = {"australia": "🇦🇺 Australia", "world": "🌍 World", "europe": "🇪🇺 Europe", "crypto": "🪙 Crypto"}
 CRYPTO_REPO = "crypto-news-reels"
 MAX_EDITS = 2
-FB_ONLY = ("import sys, upload_instagram as U\nv, c, l = sys.argv[1:4]\nt = U.build_caption(c, l)\ni = U.post_to_facebook(v, t, l)\n"
+FB_ONLY = ("import sys, upload_instagram as U\nv, c, l = sys.argv[1:4]\nt = U.build_caption(c, l)\nt = t[0] if isinstance(t, tuple) else t\ni = U.post_to_facebook(v, t, l)\n"
            "if i: U.push_record(U.build_record('facebook', i, f'https://www.facebook.com/reel/{i}', c, l, title=t.split('\\n')[0][:150]))\nsys.exit(0 if i else 1)")
 IG_MAX_S = 180                                   # Instagram reels take up to 3 min; quick explainers can be 3 min
 
