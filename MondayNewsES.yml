@@ -1,105 +1,104 @@
-date: 2026-12-21
+date: 2026-12-28
 day: Monday
 news:
-- title: El primer ministro Modi y el nuevo primer ministro de Israel, Eisenkot, reafirman sus lazos estratégicos y debaten sobre Asia Occidental
-  source: Republic World
-  url: https://www.republicworld.com/global-news/pm-modi-speaks-with-israel-s-new-pm-eisenkot-reaffirm-strategic-ties-discuss-west-asia-situation-2026-12-18-143623
+- title: 100 detenidos y decenas de heridos, incluido un caballo de la policía, durante las protestas antigubernamentales en Israel
+  source: Hindustan Times
+  url: https://www.hindustantimes.com/world-news/100-arrested-scores-injured-police-horse-wounded-in-israel-s-anti-govt-protests-101798369569255.html
   good: false
   trending: false
   why: ''
-  cat: POLITICS
-  visual:
-    type: map
-    country: Israel
-    place: Jerusalén
-    lat: 31.7683
-    lon: 35.2137
-    span: 25
-    country2: India
-    place2: Nueva Delhi
-    lat2: 28.6139
-    lon2: 77.209
-    span2: 25
-  photo:
-    url: https://live.staticflickr.com/1103/5130997962_b4b17a3b66_b.jpg
-    credit: aarongunnar · CC BY-SA 2.0 · Flickr
-    page: https://www.flickr.com/photos/59003943@N00/5130997962
-    query: parliament building dome
-- title: Japón, China y Corea del Sur acuerdan potenciar la cooperación climática
-  source: EUROPE SAYS
-  url: https://www.europesays.com/3456309/
-  good: false
-  trending: false
-  why: ''
-  cat: CLIMATE
-  visual:
-    type: map
-    country: Japan
-    place: Tokio
-    lat: 35.6762
-    lon: 139.6503
-    span: 25
-  photo:
-    url: https://upload.wikimedia.org/wikipedia/commons/b/bc/East_Ridings_wind_turbine_landscape_%28geograph_4406998%29.jpg
-    credit: Chris · CC BY-SA 2.0 · Wikimedia
-    page: https://commons.wikimedia.org/w/index.php?curid=90109119
-    query: wind turbines landscape
-  chart_check:
-    result: 'not used: a map needs 3+ places (got 0)'
-- title: Cómo los videojuegos ofrecen a los jugadores iraníes una vía de escape de la guerra
-  source: Al-Monitor
-  url: https://www.al-monitor.com/originals/2026/12/break-everything-gta-gives-iranian-gamers-respite-war
-  good: false
-  trending: false
-  why: Las sanciones y el conflicto limitan la vida diaria y el ocio de los ciudadanos comunes.
-  cat: SOCIETY
-  visual:
-    type: map
-    country: Iran
-    place: Teherán
-    lat: 35.6892
-    lon: 51.389
-    span: 25
-  photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Nintendo-Switch-Pro-Controller-FL.jpg/1280px-Nintendo-Switch-Pro-Controller-FL.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: Evan-Amos · Public domain · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:Nintendo-Switch-Pro-Controller-FL.jpg
-    query: video game controller
-- title: Varios barcos sufren daños leves tras la caída de restos en aguas de los EAU
-  source: Lokmat Times
-  url: https://www.lokmattimes.com/international/vessels-sustain-minor-damage-after-projectile-debris-falls-at-uaes-fujairah-anchorage-ukmto-a001-w01/
-  good: false
-  trending: false
-  why: Los escombros regionales ponen en riesgo las rutas comerciales marítimas y la seguridad de la gente de mar.
   cat: CONFLICT
   visual:
     type: map
-    country: United Arab Emirates
-    place: Aguas de los EAU
-    lat: 24.2539
-    lon: 54.1633
-    span: 6
+    country: Israel
+    place: Israel
+    lat: 31.0461
+    lon: 34.8516
+    span: 25
   photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/Cargo_ship_%22Fri_Ocean%22%2C_Medina_Wharf%2C_Cowes%2C_Isle_of_Wight%2C_England.jpg/1280px-Cargo_ship_%22Fri_Ocean%22%2C_Medina_Wharf%2C_Cowes%2C_Isle_of_Wight%2C_England.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: ITookSomePhotos · CC BY 4.0 · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:Cargo_ship_%22Fri_Ocean%22,_Medina_Wharf,_Cowes,_Isle_of_Wight,_England.jpg
-    query: cargo ship ocean
-- title: Andy Burnham propone sustituir la Cámara de los Lores por un Senado electo
+    url: https://live.staticflickr.com/7180/13381875195_39c269ab5c_b.jpg
+    credit: tomscy2000 · CC BY 2.0 · Flickr
+    page: https://www.flickr.com/photos/9118511@N04/13381875195
+    query: police riot gear
+- title: Muere un alto comandante de Hizbulá en un ataque israelí al sur de Beirut
+  source: CNA
+  url: https://www.channelnewsasia.com/watch/middle-east-conflict-senior-hezbollah-commander-killed-in-israeli-strike-south-beirut-6738266
+  good: false
+  trending: false
+  why: ''
+  cat: CONFLICT
+  visual:
+    type: map
+    country: Lebanon
+    place: Beirut
+    lat: 33.8938
+    lon: 35.5018
+    span: 3
+  photo:
+    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Smoke_over_Cebu_City_2025-12-22_003.jpg/1280px-Smoke_over_Cebu_City_2025-12-22_003.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+    credit: Martin Michlmayr · CC BY-SA 4.0 · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:Smoke_over_Cebu_City_2025-12-22_003.jpg
+    query: smoke over city
+- title: Los precios del combustible suben casi un 50 por ciento en Tayikistán mientras el conflicto en Oriente Medio golpea los bolsillos familiares
+  source: Devdiscourse
+  url: https://www.devdiscourse.com/article/other/4025856-fuel-prices-surge-nearly-50-in-tajikistan-as-middle-east-conflict-strains-household-budgets
+  good: false
+  trending: false
+  why: Los mayores costos del combustible aumentan directamente los gastos de transporte y alimentación de los hogares.
+  cat: ECONOMY
+  visual:
+    type: map
+    country: Tajikistan
+    place: Tayikistán
+    lat: 38.861
+    lon: 71.2761
+    span: 25
+  photo:
+    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/Former_gas_station_Sapulpa_OK_2026-09-15_09-32-42.jpg/1280px-Former_gas_station_Sapulpa_OK_2026-09-15_09-32-42.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+    credit: G. Edward Johnson · CC BY 4.0 · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:Former_gas_station_Sapulpa_OK_2026-09-15_09-32-42.jpg
+    query: gas station pump
+  chart_check:
+    result: 'not used: the headline says 50% but the chart doesn''t'
+- title: Irán amenaza las instalaciones de inteligencia artificial y el suministro energético de EE. UU. en Oriente Medio si se reanuda la lucha
   source: Lokmat Times
-  url: https://www.lokmattimes.com/international/andy-burnham-proposes-replacing-house-of-lords-with-elected-senate-a001-w01/
+  url: https://www.lokmattimes.com/international/iran-threatens-to-attack-us-ai-facilities-and-energy-supplies-in-middle-east-if-conflict-resumes-a001-w02/
+  good: false
+  trending: false
+  why: Las amenazas al suministro de energía implican un riesgo directo de mayores costos de servicios públicos y combustibles.
+  cat: CONFLICT
+  visual:
+    type: map
+    country: United States of America
+    place: Estados Unidos
+    lat: 37.0902
+    lon: -95.7129
+    span: 25
+  photo:
+    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/BalticServers_data_center.jpg/1280px-BalticServers_data_center.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+    credit: BalticServers.com · CC BY-SA 3.0 · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:BalticServers_data_center.jpg
+    query: data center servers
+- title: India y el Reino Unido acuerdan reforzar los lazos educativos y poner en marcha un nuevo diálogo ministerial
+  source: Lokmat Times
+  url: https://www.lokmattimes.com/international/india-uk-agree-to-strengthen-education-ties-plan-inaugural-ministerial-education-dialogue-a001-w02/
   good: false
   trending: false
   why: ''
   cat: POLITICS
   visual:
     type: map
-    country: United Kingdom
-    place: Londres
-    lat: 51.5074
-    lon: -0.1278
-    span: 6
+    country: India
+    place: Nueva Delhi
+    lat: 28.6139
+    lon: 77.209
+    span: 25
+    country2: United Kingdom
+    place2: Londres
+    lat2: 51.5074
+    lon2: -0.1278
   photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Palace_of_Westminster%2C_London_-_Feb_2007.jpg/1280px-Palace_of_Westminster%2C_London_-_Feb_2007.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: Diliff · CC BY-SA 2.5 · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:Palace_of_Westminster,_London_-_Feb_2007.jpg
-    query: Palace of Westminster
+    url: https://upload.wikimedia.org/wikipedia/commons/4/49/Langston_University_-_Campus_Building.jpg
+    credit: 2C2K Photography · CC BY 2.0 · Wikimedia
+    page: https://commons.wikimedia.org/w/index.php?curid=97271731
+    query: university campus building
