@@ -33,6 +33,12 @@ MAX_EDITS = 2
 FB_ONLY = ("import sys, upload_instagram as U\nv, c, l = sys.argv[1:4]\nt = U.build_caption(c, l)\nt = t[0] if isinstance(t, tuple) else t\ni = U.post_to_facebook(v, t, l)\n"
            "if i: U.push_record(U.build_record('facebook', i, f'https://www.facebook.com/reel/{i}', c, l, title=t.split('\\n')[0][:150]))\nsys.exit(0 if i else 1)")
 IG_MAX_S = 180                                   # Instagram reels take up to 3 min; quick explainers can be 3 min
+IG_MAX_MB = 38                                   # GitHub refuses the temporary copy of a bigger file (422 "too large", 29 Dec 2026: 107 s = 48 MB)
+
+
+def ig_kbps(dur):
+    """the picture's bitrate for Instagram: 3500, less when a long video would be over IG_MAX_MB"""
+    return int(min(3500, IG_MAX_MB * 8000 / min(max(float(dur or IG_MAX_S), 1), IG_MAX_S) - 160))
 
 
 # ── the flow (bot job) ────────────────────────────────────────────────────────────────────────────────────────
@@ -344,10 +350,11 @@ def post_all(st, jid, m, logf, kind=KIND, meta_extra=None, only=None):
         vlog = os.path.abspath(f"logs/quick_{jid}_{ck}_{lang}_{ver}.log")
         rv, rc = os.path.relpath(vid, cwd), os.path.relpath(cap, cwd)
         ig_file = os.path.join(os.path.dirname(rv), f"reel_{lang}_instagram.mp4")
+        kbps = ig_kbps(v.get("dur"))
         enc = A.sh(["ffmpeg", "-y", "-loglevel", "error", "-i", rv, "-vf",
                     "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=30", "-c:v", "libx264",
-                    "-profile:v", "baseline", "-level", "3.0", "-pix_fmt", "yuv420p", "-b:v", "3500k", "-maxrate", "3500k",
-                    "-bufsize", "7000k", "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-ac", "2", "-movflags", "+faststart",
+                    "-profile:v", "baseline", "-level", "3.0", "-pix_fmt", "yuv420p", "-b:v", f"{kbps}k", "-maxrate", f"{kbps}k",
+                    "-bufsize", f"{2 * kbps}k", "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-ac", "2", "-movflags", "+faststart",
                     "-t", str(IG_MAX_S), ig_file], vlog, cwd=cwd)
         env = D.post_env(ck, lang)
         if ver == "trial":
