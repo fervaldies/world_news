@@ -2,8 +2,10 @@
 Body = manifest JSON, assets = the video (+ cover). The What If poster only reads "ig-…", so they don't mix.
 status: new → shown (in Telegram) → approved → posting → posted | held | failed | change | skipped
 The same file is used by the bot (alerts/), the poster and the laptop. Only ids and statuses are printed: the logs are public."""
+import base64
 import json
 import os
+import time
 import urllib.error
 import urllib.request
 from datetime import datetime, timezone
@@ -85,3 +87,39 @@ class Queue:
                 self.call("POST", up, h.read(), "application/octet-stream")
         self.call("PATCH", f"/repos/{REPO}/releases/{r['id']}", {"name": f"bo-{m['id']}"})     # visible only when complete
         return r["id"]
+
+    # ---- the ideas: one private file, boadilla_ideas.json {"seen": {address: day}, "news": [...], "ideas": [{id, title, urls, format, lang, status, t}]}
+    # status: new → shown → making → done | failed (told = Fer knows) | skipped
+    def ideas(self):
+        try:
+            d = self.call("GET", f"/repos/{REPO}/contents/boadilla_ideas.json")
+            return json.loads(base64.b64decode(d["content"])), d["sha"]
+        except urllib.error.HTTPError as e:
+            if e.code != 404:
+                raise
+            return {"seen": {}, "news": [], "ideas": []}, None
+
+    def change_ideas(self, f):
+        """f(list) changes it; done again on the newest copy if somebody else wrote in between"""
+        for n in range(6):
+            d, sha = self.ideas()
+            r = f(d)
+            d["seen"] = dict(sorted(d["seen"].items(), key=lambda q: q[1])[-600:])
+            d["news"], d["ideas"] = d["news"][-80:], d["ideas"][-120:]
+            body = {"message": "[skip ci] boadilla ideas", "content": base64.b64encode(json.dumps(d, ensure_ascii=False, indent=0).encode()).decode()}
+            try:
+                self.call("PUT", f"/repos/{REPO}/contents/boadilla_ideas.json", {**body, **({"sha": sha} if sha else {})})
+                return r
+            except urllib.error.HTTPError as e:
+                if e.code not in (409, 422) or n == 5:
+                    raise
+                time.sleep(2 + 2 * n)
+
+    def set_idea(self, i, status, **extra):
+        """→ the idea as it is now, or None"""
+        def f(d):
+            q = next((x for x in d["ideas"] if x["id"] == i), None)
+            if q:
+                q.update(status=status, at=now().strftime("%Y-%m-%dT%H:%M:%SZ"), **extra)
+            return q
+        return self.change_ideas(f)
