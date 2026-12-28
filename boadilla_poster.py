@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Posts the Hola Boadilla videos Fer approved in Telegram (boadilla_poster.yml).
 list → due=<n> for the workflow · post → posts what is approved and due, with world-news-reels' upload_instagram.py,
-and then on YouTube (boadilla_youtube.py). A YouTube problem never touches the other posts.
-youtube <id> → only YouTube, for a video that is already posted and isn't there yet.
+and then on YouTube (boadilla_youtube.py) and TikTok (boadilla_tiktok.py). A problem there never touches the other posts.
+extra <id> → only YouTube and TikTok, where a video that is already posted isn't yet.
 Never twice: "posting" is saved first; if a run dies after that, or the uploader fails once it may have published, it is
 never tried again by itself. Same-day check: a changed or cancelled source page stops the post and asks Fer."""
 import html
@@ -116,6 +116,31 @@ def youtube(q, m, video, td):
     return False, f"\n⚠️ Not on YouTube: {why}."
 
 
+def tiktok(q, m, video, td):
+    """the same rules as youtube()"""
+    if not os.environ.get("BUFFER_API_KEY") or m.get("tiktok"):
+        return False, ""
+    q.save(m, tiktok="sending")
+    job = os.path.join(td, "tt.json")
+    with open(job, "w", encoding="utf-8") as f:
+        json.dump({"video_path": video, "caption": m["caption"]}, f)
+    env = {k: v for k, v in os.environ.items() if k in ("PATH", "HOME", "LANG", "BUFFER_API_KEY")}
+    try:
+        out = subprocess.run([sys.executable, os.path.join(HERE, "boadilla_tiktok.py"), job], cwd=os.path.abspath(os.environ.get("BUFFER_DIR", "wq")),
+                             env={**env, "PYTHONDONTWRITEBYTECODE": "1"}, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=900).stdout
+    except subprocess.TimeoutExpired:
+        out = "SENDING"
+    i, link, waits = (re.search(rx, out, re.M) for rx in (r"^TIKTOK ID (\S+)", r"^LINK (\S+)", r"^WAITS (.+)"))
+    if i and "REFUSED" not in out:
+        q.save(m, tiktok=i.group(1))
+        return bool(link), f"\n🎵 {link.group(1)}" if link else f"\n🎵 TikTok had a video today: this one goes out {waits.group(1)} (Madrid)." if waits else "\n🎵 TikTok is still working on it: look in a few minutes."
+    why = ("connect holaboadilla again in Buffer" if "RECONNECT" in out else "Buffer's 10 places are full" if "FULL" in out
+           else "TikTok refused it: " + out.split("REFUSED", 1)[1].strip()[:200] if "REFUSED" in out
+           else "the answer wasn't clear, look at the account first" if "SENDING" in out else "Buffer didn't take the video")
+    q.save(m, tiktok="failed" if "SENDING" in out else "")
+    return False, f"\n⚠️ Not on TikTok: {why}."
+
+
 def post(q, m):
     m = q.fresh(m)
     if m["status"] == "posting":                             # an earlier run died half way: it may be online
@@ -143,8 +168,8 @@ def post(q, m):
     fb = "✅ Facebook Reel submitted" in out
     if ig:
         q.save(m, "posted", instagram=ig.group(1), facebook=fb)
-        yt, line = only_youtube(q, m)
-        on = ["Instagram"] + ["Facebook"] * fb + ["YouTube"] * yt
+        more, line = extras(q, m)
+        on = ["Instagram"] + ["Facebook"] * fb + more
         return tell(f"🏰 Posted on {' and '.join([', '.join(on[:-1]), on[-1]]) if len(on) > 1 else on[0]}: «{m['title']}»" + line
                     + ("" if fb else "\n⚠️ Facebook did NOT take it: share it there by hand."))
     if "🚀 Publishing to Instagram" in out:                   # it asked Instagram to publish: maybe online
@@ -155,22 +180,33 @@ def post(q, m):
     tell(f"⚠️ «{m['title']}» is not posted yet (try {n} of {TRIES})." + (" I'll try again soon." if n < TRIES else " I've stopped trying."))
 
 
-def only_youtube(q, m):
+def extras(q, m):
+    """→ ([where it is now], sentences for Telegram). Never an error for the posts that are already out"""
+    on, say = [], ""
     try:
         with tempfile.TemporaryDirectory() as td:
-            return youtube(q, m, q.download(m, m["video"], td), td)
-    except Exception as e:                                   # never an error for the posts that are already out
-        print(f"YouTube: {type(e).__name__}")
-        return False, "\n⚠️ Not on YouTube: something broke. Look at the channel first."
+            video = q.download(m, m["video"], td)
+            for name, f in (("YouTube", youtube), ("TikTok", tiktok)):
+                try:
+                    ok, line = f(q, m, video, td)
+                except Exception as e:
+                    print(f"{name}: {type(e).__name__}")
+                    ok, line = False, f"\n⚠️ Not on {name}: something broke. Look at the account first."
+                on, say = on + [name] * ok, say + line
+    except Exception as e:
+        print(f"extras: {type(e).__name__}")
+        say += "\n⚠️ Not on YouTube or TikTok: the video couldn't be fetched."
+    return on, say
 
 
 def main():
     q = Queue(os.environ["GH_PAT"])
-    if sys.argv[1:2] == ["youtube"]:
+    if sys.argv[1:2] == ["extra"]:
         m = next((m for m in q.items() if m["id"] == sys.argv[2]), None)
-        if not m or m["status"] != "posted" or m.get("youtube"):
-            sys.exit("not a posted video, or already on YouTube")
-        return tell(f"🏰 «{m['title']}»: " + (lambda ok, line: ("now also on YouTube" if ok else "") + line)(*only_youtube(q, m)))
+        if not m or m["status"] != "posted" or (m.get("youtube") and m.get("tiktok")):
+            sys.exit("not a posted video, or already everywhere")
+        on, say = extras(q, m)
+        return tell(f"🏰 «{m['title']}»: " + (f"now also on {' and '.join(on)}" if on else "") + say)
     due = [m for m in q.items() if m["status"] in ("approved", "posting") and when(m["when"]) <= now()]
     print(f"{len(due)} due")
     if sys.argv[1:] == ["list"]:

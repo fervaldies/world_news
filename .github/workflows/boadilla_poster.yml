@@ -7,7 +7,7 @@ on:
     - cron: "41 * * * *"
   workflow_dispatch:
     inputs:
-      youtube: { type: string, default: "", description: "Only YouTube, for this video that is already posted (its id)" }
+      extra: { type: string, default: "", description: "Only YouTube and TikTok, for this video that is already posted (its id)" }
 
 concurrency:
   group: boadilla-poster
@@ -26,6 +26,7 @@ jobs:
           sparse-checkout: |
             boadilla_poster.py
             boadilla_youtube.py
+            boadilla_tiktok.py
             alerts/boadilla_queue.py
           sparse-checkout-cone-mode: false
 
@@ -33,8 +34,8 @@ jobs:
         id: due
         env:
           GH_PAT: ${{ secrets.GH_PAT }}
-          YT: ${{ inputs.youtube }}
-        run: if [ -n "$YT" ]; then echo "due=1" >> "$GITHUB_OUTPUT"; else python3 boadilla_poster.py list; fi
+          EXTRA: ${{ inputs.extra }}
+        run: if [ -n "$EXTRA" ]; then echo "due=1" >> "$GITHUB_OUTPUT"; else python3 boadilla_poster.py list; fi
 
       - name: Get the uploader (world-news-reels)
         if: steps.due.outputs.due != '0'
@@ -46,6 +47,18 @@ jobs:
           sparse-checkout: |
             upload_instagram.py
             yt_limit.py
+          sparse-checkout-cone-mode: false
+
+      - name: Get Buffer's code (whatif-queue)
+        if: steps.due.outputs.due != '0'
+        continue-on-error: true
+        uses: actions/checkout@v4
+        with:
+          repository: fervaldies/whatif-queue
+          token: ${{ secrets.GH_PAT }}
+          path: wq
+          sparse-checkout: |
+            buffer_api.py
           sparse-checkout-cone-mode: false
 
       - name: ffmpeg
@@ -69,11 +82,13 @@ jobs:
           TELEGRAM_ALERTS_BOT_TOKEN: ${{ secrets.TELEGRAM_ALERTS_BOT_TOKEN }}
           TELEGRAM_ALERTS_CHAT_ID: ${{ secrets.TELEGRAM_ALERTS_CHAT_ID }}
           UPLOADER_DIR: wnr
+          BUFFER_DIR: wq
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_NEWSDESK_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_NEWSDESK_CLIENT_SECRET }}
           BOADILLA_YOUTUBE_REFRESH_TOKEN: ${{ secrets.BOADILLA_YOUTUBE_REFRESH_TOKEN }}
           BOADILLA_YOUTUBE_CHANNEL_ID: ${{ secrets.BOADILLA_YOUTUBE_CHANNEL_ID }}
-          YT: ${{ inputs.youtube }}
+          EXTRA: ${{ inputs.extra }}
         run: |
           P="$RUNNER_TEMP/v/bin/python"; [ -x "$P" ] || P=python3
-          if [ -n "$YT" ]; then "$P" boadilla_poster.py youtube "$YT"; else "$P" boadilla_poster.py post; fi
+          if [ -n "$EXTRA" ]; then "$P" boadilla_poster.py extra "$EXTRA"; else "$P" boadilla_poster.py post; fi
