@@ -18,6 +18,9 @@ from datetime import datetime, timedelta, timezone
 
 import yaml
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "alerts"))
+import pt_id                                     # noqa: E402  which PT / ID accounts may post
+
 CHANNELS = ("australia", "world", "europe")
 LANGS = ("en", "es", "pt", "id")
 CATEGORIES = ["POLITICS", "ECONOMY", "BUSINESS", "TECH", "CLIMATE", "ENERGY", "HEALTH", "JUSTICE", "TRANSPORT",
@@ -101,7 +104,7 @@ def build(d, today):
             continue
         stories = stories[:5]
         day = {}
-        for lang in langs:
+        for lang in [l for l in langs if pt_id.any_allowed(ch, l)]:      # paused PT / ID accounts are left out
             heads = [loc(s, "title", lang) for s in stories]
             if not all(heads):
                 if lang in ("en", "es") or any(heads):

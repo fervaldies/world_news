@@ -22,6 +22,8 @@ OWNER = "fervaldies"
 REPOS = {"australia": "australia-news-reels", "world": "world-news-reels", "europe": "europe-news-reels"}
 DEFAULT = {"australia": "es", "world": "es", "europe": ""}      # what the workflows assume when the variable isn't set
 LANGS = ["en", "es", "pt", "id"]
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "alerts"))
+import pt_id                                     # noqa: E402  paused PT / ID accounts never get trials
 NAMES = {"australia": "🇦🇺 Australia", "world": "🌍 World", "europe": "🇪🇺 Europe"}
 MIN = int(os.environ.get("TRIAL_MIN_FOLLOWERS") or 1000)
 DRY = (os.environ.get("DRY_RUN") or "").lower() == "true"
@@ -78,7 +80,7 @@ def main():
             f = (accounts.get(f"instagram:{ch}:{lang}") or {}).get("followers")
             if f is None:
                 continue
-            if lang in current:
+            if lang in current or not pt_id.allowed("instagram", ch, lang, trial=True):
                 continue
             if f >= MIN:
                 new.append(lang)

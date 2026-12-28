@@ -135,7 +135,7 @@ def _retitle(y, extra):
 def make(st, e, ck, day, extra):
     """Write the texts and queue the desk job. → job id or None."""
     topic = str(e["topic"])
-    langs = [l for l in e.get("langs") or ["en", "es"] if l in ("en", "es", "pt", "id")]
+    langs = [l for l in e.get("langs") or ["en", "es"] if l in A.langs_on(ck)]
     fmt = e.get("format") or "special"
     n = fresh_count(topic, ck) if fmt == "special" else 0
     if fmt == "special" and 0 <= n < MIN_FRESH:

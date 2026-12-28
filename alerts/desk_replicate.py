@@ -480,7 +480,7 @@ def run_job(st, jid):
         return OG.check(sc, src_text, our_hook=None, source_hook=src_hook)
     before = ai.USAGE["gemini_calls"]
     try:
-        m = QR.run(q["topic"], None, q["secs"], [l for l in D.AUTO.LANGS if l in ("en", "es", "pt", "id")],
+        m = QR.run(q["topic"], None, q["secs"], [l for l in D.AUTO.langs_for() if l in ("en", "es", "pt", "id")],
                    q["channels"], trial=True, review=True, quality="standard", out=out, jobs=1,
                    logo_for=D.QUICK._logo, log=plog, brief=it.get("brief"), guard=guard)
     except Exception as e:

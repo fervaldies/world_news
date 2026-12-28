@@ -575,6 +575,11 @@ def begin(st, name):
     return None
 
 
+def _on(ck, lang, kind="daily"):
+    """PT / ID accounts can be paused (pt_id_accounts.yml); EN and ES are always on."""
+    return A.pt_id.any_allowed(ck, lang, "weekly" if kind == "weekly" else "daily")
+
+
 def lang_options(f):
     if f["flow"] in ("explainer", "claim"):
         return [("en", "EN"), ("es", "ES")]                      # scene videos: English and Spanish only
@@ -582,8 +587,9 @@ def lang_options(f):
         ok = set(A.LANGS)
         for sp in f.get("picked") or []:
             ok &= {l for l in A.LANGS if l == "en" or sp.get(f"title_{l}")}
-        return [(l, l.upper()) for l in A.LANGS if l in ok]
-    return [(l, l.upper()) for l in A.LANGS]
+        return [(l, l.upper()) for l in A.LANGS if l in ok and any(_on(c, l) for c in f["channels"])]
+    chans = f.get("channels") or list(CH)
+    return [(l, l.upper()) for l in A.LANGS if any(_on(c, l, f["flow"]) for c in chans)]      # paused PT / ID left out
 
 
 def pick_channel(st, f, k, mid, msg):
@@ -799,6 +805,7 @@ def go(st, f, k, msg):
 
 
 def new_job(st, tasks, label):
+    tasks = [t for t in tasks if _on(t.get("channel"), t.get("lang"))]      # paused PT / ID accounts: never made
     jid = uuid.uuid4().hex[:6]
     st.setdefault("jobs", {})[jid] = {"t": A.iso(), "label": label, "tasks": tasks, "status": "queued"}
     return jid
@@ -816,7 +823,7 @@ def dispatch(kind, channels, langs):
     reels = {"australia": "australia-news-reels", "world": "world-news-reels", "europe": "europe-news-reels"}
     out = []
     for ck in channels:
-        for l in langs:
+        for l in [x for x in langs if _on(ck, x, kind)]:
             repo = reels[ck] if l in ("en", "es") else NEWS_REPO[ck]
             wf = f"{kind}_{l}.yml"
             try:

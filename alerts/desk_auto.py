@@ -26,6 +26,13 @@ KINDS = {"breaking": "🚨 Breaking news", "special": "🔴 Special edition", "e
 CAP = int(os.environ.get("AUTO_DAILY_CAP") or 10)            # stage 60: 10 a day unless the AUTO_DAILY_CAP variable says
 LANGS = [l.strip() for l in (os.environ.get("AUTO_LANGS") or "en,es,pt,id").split(",") if l.strip()]   # 14 Dec: + PT, ID
 DELETE_MIN = 30
+
+
+def langs_for(*channels):
+    """LANGS without the paused PT / ID accounts of these channels (none given: any of the three)."""
+    return [l for l in LANGS if any(A.pt_id.any_allowed(c, l) for c in (channels or ("australia", "world", "europe")))]
+
+
 HEDGE = ("\n\n(AUTOMATIC POST — nobody checks this before it is published. Use only facts that your sources confirm; "
          "for anything not confirmed by two sources write \"reports say\" / \"según informes\". No guesses, no numbers "
          "you can't source.)")
@@ -58,7 +65,7 @@ def start(st, kind, msg, writer="gemini"):
         if not acc:
             D.menu(D.LIMITS.trials_full(full))
             return None
-        D.start_flow(st, "auto", kind=kind, step="count", channels=[], langs=list(LANGS), writer=writer)
+        D.start_flow(st, "auto", kind=kind, step="count", channels=[], langs=langs_for(), writer=writer)
         D.ask_buttons(f"⚡ 🧪 Trials — Auto post, written by {'Claude' if writer == 'claude' else 'Gemini'}\n"
                       f"How many trial reels per account? ({len(acc)} account{'s' if len(acc) > 1 else ''}: "
                       f"{', '.join(D.TRIALS.label(c, l) for c, l in acc)})\nEach one gets its own colour, background and "
@@ -66,9 +73,9 @@ def start(st, kind, msg, writer="gemini"):
                       [[(f"{k}×", f"auc:{k}") for k in range(1, MAX_TRIALS + 1)],
                        [("✖ Cancel", "x:cancel")]])
         return None
-    D.start_flow(st, "auto", kind=kind, step="topic", channels=[], langs=list(LANGS), writer=writer)
+    D.start_flow(st, "auto", kind=kind, step="topic", channels=[], langs=langs_for(), writer=writer)
     A.say(f"⚡ {KINDS[kind]} — Auto Post All, written by {'Claude' if writer == 'claude' else 'Gemini'}\nType the topic (a few words). I'll pick the channel, write it, make the "
-          f"videos and post them in {' + '.join(l.upper() for l in LANGS)} without asking.\n"
+          f"videos and post them in {' + '.join(l.upper() for l in langs_for())} without asking.\n"
           f"Today: {n} of {CAP} used. ✖ Cancel stops it.")
     return None
 
@@ -181,6 +188,7 @@ def got_topic(st, f, topic):
     if kind == "trials":
         return trials_topic(st, topic, f.get("n") or D.TRIALS.AUTO_N, f.get("writer", "gemini"))
     ck = pick_channel(topic)
+    langs = [l for l in langs if l in langs_for(ck)]
     A.say(f"⚡ {D.CH[ck]} · {KINDS[kind]} · {' + '.join(l.upper() for l in langs)}\n✍️ Writing… (about a minute)")
     try:
         y, who = write(kind, ck, topic, langs, writer=f.get("writer", "gemini"))
@@ -221,14 +229,14 @@ def alert_all(st, items, writer="gemini"):
     if n >= CAP:
         D.menu(f"⚡ Today's Auto Post All limit is reached ({n} of {CAP}). Use 📝 Draft all instead (with review).")
         return None
-    langs = list(LANGS)
+    langs = langs_for(*[it["channel"] for it in items])
     A.say(f"⚡ Auto posting {len(items)} stor{'y' if len(items) == 1 else 'ies'} in {' + '.join(l.upper() for l in langs)}, "
           f"no review.\n✍️ Writing… (about a minute each)")
     tasks, done, failed = [], [], []
     for i, it in enumerate(items):
         ck = it["channel"]
         try:
-            y, who = write("breaking", ck, it["topic"], langs, it.get("headline"), writer=writer)
+            y, who = write("breaking", ck, it["topic"], langs_for(ck), it.get("headline"), writer=writer)
         except Exception as e:
             failed.append(f"{D.CH[ck].split()[0]} {it['topic']} ({str(e)[:60]})")
             continue

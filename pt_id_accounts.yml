@@ -1,0 +1,29 @@
+# Portuguese and Indonesian accounts: what each one may post. Change a word, commit: it counts within ~10 minutes.
+#
+#   off     nothing is posted
+#   weekly  only the weekly video (the 5 most important stories of the week)
+#   daily   everything: daily, weekly, special editions, breaking news, explainers, trials
+#
+# English and Spanish are not in this file: nothing here changes them.
+# If this file can't be read, or a line is missing or misspelled, that account posts nothing.
+
+youtube australia id: weekly
+youtube world id: weekly
+youtube europe id: off
+youtube australia pt: off
+youtube world pt: off
+youtube europe pt: off
+
+instagram australia pt: weekly
+instagram world pt: off
+instagram europe pt: off
+instagram australia id: off
+instagram world id: off
+instagram europe id: off
+
+facebook australia pt: off
+facebook world pt: off
+facebook europe pt: off
+facebook australia id: off
+facebook world id: off
+facebook europe id: off

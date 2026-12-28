@@ -31,6 +31,8 @@ from zoneinfo import ZoneInfo
 
 import yaml
 
+import pt_id                                             # which PT / ID accounts may post
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 OWNER = "fervaldies"
 STATE_REPO, STATE_BRANCH, STATE_FILE = f"{OWNER}/news-metrics", "alerts-state", "alerts/state.json"
@@ -429,6 +431,11 @@ def write_special(ck, topic, headline, prefer="gemini"):
     return {"title_en": y["title_en"], "title_es": y["title_es"], "news_en": y["news_en"], "news_es": y["news_es"]}, who
 
 
+def langs_on(ck):
+    """The languages whose accounts on this channel take specials (EN and ES always; PT / ID: pt_id_accounts.yml)."""
+    return [l for l in LANGS if pt_id.any_allowed(ck, l)]
+
+
 def add_extra(ck, y, prefer="gemini"):
     """Adds title_pt/news_pt and title_id/news_id (translated from English). Returns the languages that failed."""
     lines = [l.strip() for l in str(y["title_en"]).split("\n") if l.strip()]
@@ -438,6 +445,8 @@ def add_extra(ck, y, prefer="gemini"):
     failed = []
     other = "claude" if prefer == "gemini" else "gemini"
     for l, x in EXTRA.items():
+        if l not in langs_on(ck):                      # paused: not translated
+            continue
         err = None
         for who in (prefer, prefer, other):            # 14 Dec 2026: a broken answer (bad JSON) is asked again, then
             try:                                        # the other AI: one bad reply no longer loses PT / ID
@@ -473,7 +482,7 @@ def preview(draft, langs=None):
     c = CHANNELS[draft["channel"]]
     t = lambda s: " · ".join(x for x in str(s).split("\n") if x.strip())
     blocks = []
-    for l in [x for x in LANGS if not langs or x in langs]:
+    for l in [x for x in langs_on(draft["channel"]) if not langs or x in langs]:
         if y.get(f"news_{l}"):
             blocks.append(f"{FLAGS[l]} {t(y[f'title_{l}'])}\n" + "\n".join(f"{i + 1}. {h}" for i, h in enumerate(y[f"news_{l}"])))
         else:

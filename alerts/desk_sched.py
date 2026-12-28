@@ -11,6 +11,7 @@ The jobs keep their own GitHub schedules as a backup: they skip what's already p
 today's file is there. BOT_SCHEDULE=off (repo variable) turns this off. Public log: short lines, no titles.
 """
 import os
+import re
 import urllib.parse
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
@@ -51,6 +52,12 @@ def _avatar(now):
     return out
 
 
+def _on(job):
+    """False for a PT / ID daily or weekly whose accounts are all paused (world_news/pt_id_accounts.yml)."""
+    m = re.fullmatch(r"(daily|weekly)_(pt|id)\.yml", job[2])
+    return not m or A.pt_id.any_allowed(job[0].split()[0].lower(), m.group(2), m.group(1))
+
+
 def _iso(t):
     return t.strftime("%Y-%m-%dT%H:%M:%SZ")
 
@@ -72,7 +79,7 @@ def tick(st, now=None):
     book = st.setdefault("sched", {})
     for k in [k for k, v in book.items() if v.get("day", "") < (now - timedelta(days=3)).strftime("%Y-%m-%d")]:
         book.pop(k, None)                                            # forget after 3 days
-    for label, repo, wf, hm, wd, *more in JOBS + _avatar(now):
+    for label, repo, wf, hm, wd, *more in [j for j in JOBS if _on(j)] + _avatar(now):
         videos = more[0] if more else None
         h, m = map(int, hm.split(":"))
         at = now.replace(hour=h, minute=m, second=0, microsecond=0)

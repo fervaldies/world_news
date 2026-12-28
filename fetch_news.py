@@ -482,7 +482,17 @@ EXTRA_LANGS = {
 def write_extra_languages(en_news, day_name, date_str):
     """Translate today's 5 English headlines into PT and ID and write {Day}NewsPT/ID.yml."""
     headlines_text = "\n".join(f"- {n['title']}" for n in en_news)
+    try:                                              # only the languages with an account on "daily" (pt_id_accounts.yml)
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "alerts"))
+        import pt_id
+        on = [c for c in EXTRA_LANGS if pt_id.any_allowed("world", c.lower())]
+    except Exception as e:
+        print(f"⚠️ PT / ID setting not read ({e})")
+        on = []
     for code, style in EXTRA_LANGS.items():
+        if code not in on:
+            print(f"⏸️ {code}: no account on daily, not translated")
+            continue
         try:
             print(f"🌐 Translating to {code}...")
             data = ai_json((

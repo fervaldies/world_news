@@ -88,7 +88,10 @@ jobs:
           d = yaml.safe_load(open("pub/special_all.yml", encoding="utf-8")) or {}
           langs = d.get("langs") or ["en", "es", "pt", "id"]
           sec = d.get(ch) or {}
-          ok = lang in langs and isinstance(sec.get(f"title_{lang}"), str) and len(sec.get(f"news_{lang}") or []) >= 5
+          import sys
+          sys.path.insert(0, "pub/alerts")
+          import pt_id
+          ok = lang in langs and pt_id.any_allowed(ch, lang) and isinstance(sec.get(f"title_{lang}"), str) and len(sec.get(f"news_{lang}") or []) >= 5
 
           # The video maker always reads title_en/news_en/title_es/news_es too.
           if ok:

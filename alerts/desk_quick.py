@@ -187,7 +187,7 @@ def run_job(st, jid):
     import quick.run as QR
     import quick.review as QRV
     out = os.path.abspath(f"quick_{jid}")
-    langs = [l for l in D.AUTO.LANGS if l in ("en", "es", "pt", "id")]
+    langs = [l for l in D.AUTO.langs_for() if l in ("en", "es", "pt", "id")]
     for ck in ("australia", "world", "europe"):
         ensure_reels(ck, logf)
     A.log("Quick: researching and making the videos")
@@ -320,6 +320,8 @@ def post_all(st, jid, m, logf, kind=KIND, meta_extra=None, only=None):
         if ck not in A.CHANNELS:
             skipped.append(f"{label} (no logins for this channel here)")
             continue
+        if not A.pt_id.any_allowed(ck, lang):
+            continue                                            # paused PT / ID account
         if ver == "trial" and (ck, lang) not in trial_ok:
             continue                                            # trials only where the account allows them
         if ver == "normal" and _dup(st, ck, lang, m["topic"]):
