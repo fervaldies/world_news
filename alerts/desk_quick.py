@@ -365,7 +365,7 @@ def post_all(st, jid, m, logf, kind=KIND, meta_extra=None, only=None):
             (done if yt or fb else failed).append(f"{label} YouTube {'✓' if yt else '✗'} Facebook {'✓' if fb else '✗'}")
             continue
         env["YT_TITLE"] = (v.get("title") or m["topic"])[:95] + " #Shorts"
-        yt = A.sh(["python", "upload_youtube.py", rv, rc, lang], vlog, env, cwd=cwd)
+        yt = bool(v.get("skip_youtube")) or A.sh(["python", "upload_youtube.py", rv, rc, lang], vlog, env, cwd=cwd)      # skip_youtube: YouTube has it already
         ig = enc and A.sh(["python", "upload_instagram.py", ig_file, rc, lang], vlog, env, cwd=cwd)
         if yt and ig:
             done.append(label)

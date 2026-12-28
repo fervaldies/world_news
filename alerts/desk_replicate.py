@@ -813,6 +813,8 @@ def post_job(st, jid):
                             "description": t.get("description") or v.get("description", "")})
     meta = {"source_link": it["link"], "replicate_id": rid, "source_platform": it.get("platform"),
             "replicate_where": it.get("where")}
+    if it.get("skip_youtube"):                            # a post that failed only on Instagram/Facebook: never a second copy on YouTube
+        m["videos"] = [{**v, "skip_youtube": True} for v in m["videos"]]
     if it.get("went_viral"):                              # 🎭 an avatar trial that went viral: YouTube + Facebook
         m["videos"] = [{**v, "version": "normal", "viral": True} for v in m["videos"]]
     done, failed, skipped = D.QUICK.post_all(st, jid, m, logf, kind=KIND, meta_extra=meta)
