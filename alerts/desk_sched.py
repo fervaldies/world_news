@@ -79,6 +79,40 @@ def _on(job):
     return not m or A.pt_id.any_allowed(job[0].split()[0].lower(), m.group(2), m.group(1))
 
 
+# Paused for some days (29 Dec 2026, to save the private repos' minutes): (from, until, the workflows), in UTC. The bot switches them off on
+# GitHub, so their own backup schedule stays quiet too, and on again at "until". Old lines can be deleted 3 days after that.
+_REELS = ("world-news-reels", "australia-news-reels", "europe-news-reels")
+PAUSE = [("2026-12-29T04:00:00Z", "2027-01-01T00:00:00Z", [("news-metrics", "compile.yml")] + [(r, "collect_metrics.yml") for r in _REELS]),
+         ("2026-12-30T00:00:00Z", "2027-01-01T00:00:00Z", [(r, f"daily_{lang}.yml") for r in _REELS for lang in ("en", "es")])]
+
+
+def _paused(repo, wf, now):
+    return any(a <= _iso(now) < b and (repo, wf) in jobs for a, b, jobs in PAUSE)
+
+
+def _pause(book, now):
+    """each workflow off once and on once; a failure is tried again on every run and told once"""
+    for a, b, jobs in PAUSE:
+        end = datetime.fromisoformat(b.replace("Z", "+00:00"))
+        if _iso(now) < a or now >= end + timedelta(days=2):
+            continue
+        do = "disable" if now < end else "enable"
+        for repo, wf in jobs:
+            rec = book.setdefault(f"{do}/{repo}/{wf}/{b[:10]}", {"n": 0, "state": "trying"})
+            rec["day"] = f"{now:%Y-%m-%d}"                           # not forgotten while the pause lasts
+            if rec["state"] == "done":
+                continue
+            try:
+                A.gh("PUT", f"/repos/{A.OWNER}/{repo}/actions/workflows/{wf}/{do}", {})
+                rec["state"] = "done"
+                A.log(f"Schedule: {do}d {repo} {wf}")
+            except Exception as e:
+                rec["n"] += 1
+                A.log(f"Schedule: {do} {repo} {wf} — {type(e).__name__} {getattr(e, 'code', '')}")
+                if rec["n"] == 3:
+                    A.say(f"⚠️ I couldn't {do} {wf} in {repo} on GitHub. I keep trying; you can also do it there: Actions → the workflow → ⋯.")
+
+
 def _iso(t):
     return t.strftime("%Y-%m-%dT%H:%M:%SZ")
 
@@ -100,8 +134,11 @@ def tick(st, now=None):
     book = st.setdefault("sched", {})
     for k in [k for k, v in book.items() if v.get("day", "") < (now - timedelta(days=3)).strftime("%Y-%m-%d")]:
         book.pop(k, None)                                            # forget after 3 days
+    _pause(book, now)
     for label, repo, wf, hm, wd, *more in [j for j in JOBS + _weekly_x(now) if _on(j)] + _avatar(now):
         videos = more[0] if more else None
+        if _paused(repo, wf, now):
+            continue
         h, m = map(int, hm.split(":"))
         at = now.replace(hour=h, minute=m, second=0, microsecond=0)
         if (wd is not None and at.weekday() != wd) or not at <= now < at + timedelta(hours=WINDOW_H):
