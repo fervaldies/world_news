@@ -103,7 +103,9 @@ def _pause(book, now):
             if rec["state"] == "done":
                 continue
             try:
-                A.gh("PUT", f"/repos/{A.OWNER}/{repo}/actions/workflows/{wf}/{do}", {})
+                w = f"/repos/{A.OWNER}/{repo}/actions/workflows/{wf}"     # GitHub answers 403 when it is off already
+                if ((A.gh("GET", w) or {}).get("state") == "active") != (do == "enable"):
+                    A.gh("PUT", f"{w}/{do}", {})
                 rec["state"] = "done"
                 A.log(f"Schedule: {do}d {repo} {wf}")
             except Exception as e:
