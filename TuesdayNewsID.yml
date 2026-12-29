@@ -2,12 +2,12 @@ date: 2026-12-22
 day: Tuesday
 news:
 - title: Dua kapal tanker minyak kembali terkena ledakan di Selat Hormuz
-  source: The Star
-  url: https://www.thestar.com.my/aseanplus/aseanplus-news/2026/12/20/the-middle-east-conflict---two-more-oil-tankers-hit-by-explosions-in-the-strait-of-hormuz-says-irgc
+  source: Lokmat Times
+  url: https://www.lokmattimes.com/international/tanker-struck-by-projectile-in-strait-of-hormuz-crew-reported-safe-a001-w01/
   good: false
   trending: false
-  why: Gangguan ini secara langsung mengancam pasokan minyak global dan meningkatkan biaya bahan bakar rumah tangga.
-  cat: ENERGY
+  why: Gangguan di sini dapat melonjakkan harga bahan bakar global dan biaya transportasi sehari-hari.
+  cat: CONFLICT
   visual:
     type: map
     country: Oman
@@ -16,88 +16,91 @@ news:
     lon: 56.25
     span: 12
   photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Anna_Chemical_Oil_tanker_-_IMO_7384986_on_De%C3%BBle_%283%29.jpg/1280px-Anna_Chemical_Oil_tanker_-_IMO_7384986_on_De%C3%BBle_%283%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: Pierre André Leclercq · CC BY 4.0 · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:Anna_Chemical_Oil_tanker_-_IMO_7384986_on_De%C3%BBle_(3).jpg
-    query: oil tanker
+    url: https://upload.wikimedia.org/wikipedia/commons/c/ce/Oil_Tanker_ship.jpg
+    credit: Shipspotter Stahl · CC BY-SA 4.0 · Wikimedia
+    page: https://commons.wikimedia.org/w/index.php?curid=91697739
+    query: oil tanker ship
   chart_check:
     result: 'not used: 4 isn''t in the article; 0 isn''t in the article'
 - title: ECB kembali naikkan suku bunga di tengah ketidakpastian ekonomi
-  source: The Economic Times
-  url: https://economictimes.indiatimes.com/markets/us-stocks/news/ecb-raises-interest-rates-again-under-cloud-of-uncertainty/articleshow/136837019.cms
+  source: India.com
+  url: https://www.india.com/sports/cricket/bad-news-for-australia-ahead-of-border-gavaskar-trophy-steve-smith-may-retire-from-test-cricket-8557477/
   good: false
-  trending: false
-  why: Suku bunga yang lebih tinggi meningkatkan pembayaran hipotek dan pinjaman bagi konsumen sehari-hari.
-  cat: ECONOMY
-  visual:
-    type: map
-    country: Germany
-    place: Frankfurt
-    lat: 50.1109
-    lon: 8.6821
-    span: 3
-  photo:
-    url: https://live.staticflickr.com/8679/16114265110_d3a8af12d3_b.jpg
-    credit: Dinu Dominic Manns · CC BY 2.0 · Flickr
-    page: https://www.flickr.com/photos/64159156@N00/16114265110
-    query: European Central Bank
-  chart_check:
-    result: 'not used: 0 isn''t in the article'
-- title: Kebangkitan berorientasi reformasi Nigeria hadapi ujian pemilu besar
-  source: U.S. News & World Report
-  url: https://www.usnews.com/news/world/articles/2026-12-21/nigerias-reform-driven-revival-faces-election-test
-  good: false
-  trending: false
+  trending: true
   why: ''
-  cat: POLITICS
-  visual:
-    type: map
-    country: Nigeria
-    place: Abuja
-    lat: 9.0765
-    lon: 7.3986
-    span: 25
-  photo:
-    url: https://upload.wikimedia.org/wikipedia/commons/4/42/Nigerian_flag_standing_tall.jpg
-    credit: Livingstone Imonitie · CC BY-SA 4.0 · Wikimedia
-    page: https://commons.wikimedia.org/w/index.php?curid=83782314
-    query: Nigerian flag
-- title: Bill Gates, Sam Altman dan para pemimpin dunia hadapi pembobolan data paspor di enam negara
-  source: Hindustan Times
-  url: https://www.hindustantimes.com/world-news/bill-gates-sam-altman-meghan-markle-prince-harry-world-leaders-passport-data-exposed-in-major-security-breach-across-6-countries-report-101796962439627.html
-  good: false
-  trending: false
-  why: ''
-  cat: TECH
+  cat: SPORT
   visual:
     type: icon
   photo:
-    url: https://live.staticflickr.com/24/65675213_de819df88d_b.jpg
-    credit: zdw · CC BY-SA 2.0 · Flickr
-    page: https://www.flickr.com/photos/75783104@N00/65675213
-    query: server rack
+    url: https://live.staticflickr.com/2215/2263239125_2d661d5efc_b.jpg
+    credit: osde8info · CC BY-SA 2.0 · Flickr
+    page: https://www.flickr.com/photos/8764442@N07/2263239125
+    query: cricket bat
   chart_check:
-    result: 'not used: 1.5e+06 isn''t in the article; 1.3e+06 isn''t in the article'
-- title: Kesepakatan dagang India-AS tandai terobosan besar diplomasi
-  source: The Economic Times
-  url: https://economictimes.indiatimes.com/opinion/et-commentary/the-indiaus-trade-deal-a-diplomatic-breakthrough-with-global-implications/articleshow/136810577.cms
+    result: 'not used: a size comparison needs 2–4 amounts'
+- title: Kebangkitan berorientasi reformasi Nigeria hadapi ujian pemilu besar
+  source: Proto Thema
+  url: https://en.protothema.gr/2026/12/28/keep-a-little-cash-at-home-for-emergencies-amid-cyberattack-fears-bank-of-greece-governor-urges/
   good: false
   trending: false
-  why: ''
+  why: Ancaman siber sistemik dapat mengganggu sementara perbankan sehari-hari dan akses ATM.
   cat: ECONOMY
   visual:
     type: map
-    country: India
-    place: New Delhi
-    lat: 28.6139
-    lon: 77.209
-    span: 25
-    country2: United States of America
-    place2: Washington
-    lat2: 38.9072
-    lon2: -77.0369
+    country: Greece
+    place: Athena
+    lat: 37.9838
+    lon: 23.7275
+    span: 12
   photo:
-    url: https://live.staticflickr.com/1646/25379306163_7438e79938_b.jpg
-    credit: chumlee10 · CC BY-SA 2.0 · Flickr
-    page: https://www.flickr.com/photos/39819915@N05/25379306163
-    query: cargo ship
+    url: https://upload.wikimedia.org/wikipedia/commons/2/27/10_-_hands_shaking_with_euro_bank_notes_inside_handshake_-_royalty_free%2C_without_copyright%2C_public_domain_photo_image_01.JPG
+    credit: Kiwiev · CC0 · Wikimedia
+    page: https://commons.wikimedia.org/w/index.php?curid=36791013
+    query: euro bank notes
+- title: Bill Gates, Sam Altman dan para pemimpin dunia hadapi pembobolan data paspor di enam negara
+  source: The Indian Express
+  url: https://indianexpress.com/article/world/united-states-attacks-cuba-russia-violates-international-law-yuri-ushakov-pete-hegseth-11024444/
+  good: false
+  trending: false
+  why: ''
+  cat: WORLD
+  visual:
+    type: map
+    country: Cuba
+    place: Kuba
+    lat: 21.5218
+    lon: -77.7812
+    span: 25
+  photo:
+    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/National-Capitol-and-classic-cars-in-Havana-Cuba-225-031-061A.jpg/1280px-National-Capitol-and-classic-cars-in-Havana-Cuba-225-031-061A.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+    credit: Fraganda · CC BY-SA 4.0 · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:National-Capitol-and-classic-cars-in-Havana-Cuba-225-031-061A.jpg
+    query: Havana capitol building
+  chart_check:
+    result: 'not used: 1.5e+06 isn''t in the article; 1.3e+06 isn''t in the article'
+- title: Kesepakatan dagang India-AS tandai terobosan besar diplomasi
+  source: Outlook India
+  url: https://www.outlookindia.com/international/ukraine-homegrown-missiles-russia-zelensky-bryansk-strike
+  good: false
+  trending: false
+  why: ''
+  cat: CONFLICT
+  visual:
+    type: map
+    country: Ukraine
+    place: Ukraina
+    lat: 48.3794
+    lon: 31.1656
+    span: 25
+    country2: Russia
+    place2: Rusia
+    lat2: 61.524
+    lon2: 105.3188
+    span2: 25
+  photo:
+    url: https://live.staticflickr.com/7297/9450182075_d04e96699c_b.jpg
+    credit: DVIDSHUB · CC BY 2.0 · Flickr
+    page: https://www.flickr.com/photos/28650594@N03/9450182075
+    query: military missile launch
+  chart_check:
+    result: 'not used: a size comparison needs 2–4 amounts'
