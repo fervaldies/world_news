@@ -2,122 +2,128 @@ date: 2026-12-23
 day: Wednesday
 news:
 - title: Eropa harus penuhi tuntutan keamanan Rusia sebelum AS bisa lindungi Ukraina, kata utusan perdamaian
-  source: The Independent
-  url: https://www.independent.co.uk/news/world/europe/security-demands-europe-russia-b3106857.html
+  source: Lokmat Times
+  url: https://www.lokmattimes.com/international/canada-brazil-and-mexico-oppose-further-military-action-against-cuba-a001-w02/
   good: false
-  trending: false
-  why: Perjanjian keamanan Eropa secara langsung memengaruhi perang yang sedang berlangsung di Ukraina.
-  cat: CONFLICT
-  visual:
-    type: map
-    country: Ukraine
-    place: Ukraine
-    lat: 48.3794
-    lon: 31.1656
-    span: 25
-  photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/Pentagon_Press_Briefing_Room_audio_console.jpg/1280px-Pentagon_Press_Briefing_Room_audio_console.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: DoD/Lisa Ferdinando · Public domain · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:Pentagon_Press_Briefing_Room_audio_console.jpg
-    query: military briefing room
-- title: India bangun hubungan pertahanan untuk bendung politik kekuatan koersif
-  source: Daily Excelsior
-  url: https://www.dailyexcelsior.com/eu-foreign-policy-chief-kallas-calls-for-deeper-eu-india-defence-ties-to-counter-coercive-power-politics/
-  good: false
-  trending: false
-  why: ''
+  trending: true
+  why: Intervensi militer asing berdampak pada stabilitas regional dan perdagangan internasional bagi warga negara.
   cat: POLITICS
   visual:
     type: map
-    country: India
-    place: India
-    lat: 20.5937
-    lon: 78.9629
+    country: Cuba
+    place: Cuba
+    lat: 21.521757
+    lon: -77.781167
     span: 25
-  photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Parlament_Wien_abends.jpg/1280px-Parlament_Wien_abends.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: Thomas Wolf , www.foto-tw.de · CC BY-SA 3.0 de · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:Parlament_Wien_abends.jpg
-    query: parliament building
+- title: India bangun hubungan pertahanan untuk bendung politik kekuatan koersif
+  source: NewsBytes
+  url: https://www.newsbytesapp.com/news/business/bill-gates-launches-new-102-billion-nonprofit-with-political-reach/tldr
+  good: false
+  trending: false
+  why: Inisiatif filantropi besar sering kali memengaruhi kesehatan masyarakat global dan keputusan kebijakan.
+  cat: BUSINESS
+  visual:
+    type: icon
   chart_check:
     result: 'not used: bars need 2–8 values (got 1); 150 isn''t in the article'
 - title: Intel raup kesepakatan cip AI China di tengah kesulitan Nvidia
-  source: Bnn Bloomberg
-  url: https://www.bnnbloomberg.ca/business/artificial-intelligence/2026/12/22/intel-wins-major-china-ai-chip-commitments-as-nvidia-falters-reuters-exclusive/
+  source: Hindustan Times
+  url: https://www.hindustantimes.com/world-news/41-killed-71-injured-as-truck-carrying-112-passengers-crashes-on-highway-in-nigerias-niger-state-101798536291603.html
   good: false
   trending: false
   why: ''
-  cat: BUSINESS
+  cat: TRANSPORT
   visual:
     type: map
-    country: China
-    place: China
-    lat: 35.8617
-    lon: 104.1954
+    country: Nigeria
+    place: Jalan Raya Nigeria
+    lat: 9.082
+    lon: 8.6753
     span: 25
   photo:
-    url: https://live.staticflickr.com/2301/2389301870_13334fbb9f_b.jpg
-    credit: BotheredByBees · CC BY 2.0 · Flickr
-    page: https://www.flickr.com/photos/87273935@N00/2389301870
-    query: computer microchip
+    url: https://live.staticflickr.com/8066/8192490143_be94bcbdd4_b.jpg
+    credit: kevin dooley · CC BY 2.0 · Flickr
+    page: https://www.flickr.com/photos/12836528@N00/8192490143
+    query: burnt truck highway
   chart:
     type: chart
     chart: scale
-    unit: '%'
+    unit: ''
     prefix: ''
-    decimals: 1
-    source: UBS
+    decimals: 0
+    source: FRSC
     hedge: false
-    title_en: Intel server CPU market share
+    title_en: Nigeria road crashes and deaths
     items:
-    - label_en: 2025 share
-      value: 60
-      label_id: pangsa 2025
-    - label_en: 2019 share
-      value: 90
-      label_id: pangsa 2019
-    highlight: 60
-    title_id: pangsa pasar CPU server Intel
+    - label_en: 2025 Crashes
+      value: 10446
+      label_id: 2025 Crashes
+    - label_en: 2025 Deaths
+      value: 5289
+      label_id: 2025 Deaths
+    - label_en: 2026 Crashes
+      value: 7156
+      label_id: 2026 Crashes
+    - label_en: 2026 Deaths
+      value: 3915
+      label_id: 2026 Deaths
+    highlight: 41
+    title_id: Kecelakaan dan kematian di jalan raya Nigeria
   chart_check:
     result: ok
     template: scale
 - title: Carney hadapi kecaman iklim saat berupaya lindungi ekonomi Kanada
-  source: The Japan Times
-  url: https://www.japantimes.co.jp/environment/2026/12/22/climate-change/carney-climate-canada-economy/
+  source: Times Now
+  url: https://www.timesnownews.com/world/nigeria-christmas-tragedy-20-killed-in-second-crowd-crush-in-two-days-several-injured-article-156728029
   good: false
   trending: false
   why: ''
-  cat: ECONOMY
+  cat: SOCIETY
   visual:
     type: map
-    country: Canada
-    place: Canada
-    lat: 56.1304
-    lon: -106.3468
+    country: Nigeria
+    place: Nigeria
+    lat: 9.082
+    lon: 8.6753
     span: 25
-  photo:
-    url: https://live.staticflickr.com/1405/540743514_de37ddcf2a_b.jpg
-    credit: jpctalbot · CC BY 2.0 · Flickr
-    page: https://www.flickr.com/photos/20683202@N00/540743514
-    query: parliament hill
   chart_check:
-    result: 'not used: a ranking needs 3+ places, each with a value (got 1); 4 isn''t in the article'
+    result: ok
+    template: bars
+  chart:
+    type: chart
+    chart: bars
+    unit: ''
+    prefix: ''
+    decimals: 0
+    source: Times Now
+    hedge: false
+    title_en: Crowd crush fatalities in Nigeria
+    labels_en:
+    - Bauchi state event
+    - Calabar incident
+    values:
+    - 20
+    - 19
+    title_id: Korban tewas akibat desak-desakan massa di Nigeria
+    labels_id:
+    - Acara negara bagian Bauchi
+    - Insiden Calabar
 - title: Liga Primer Afghanistan bentrok dengan SA20 setelah perubahan jadwal
-  source: Lokmat Times
-  url: https://www.lokmattimes.com/other-sports/afghanistan-premier-league-to-clash-with-sa20-after-schedule-pushed-back-by-11-days-a001-w02/
+  source: Hindustan Times
+  url: https://www.hindustantimes.com/india-news/antidoping-amendment-bill-passed-in-lok-sabha-facilitators-to-face-up-to-5-years-in-jail-101798552311635.html
   good: false
   trending: false
   why: ''
-  cat: SPORT
+  cat: JUSTICE
   visual:
     type: map
-    country: Afghanistan
-    place: Afghanistan
-    lat: 33.9391
-    lon: 67.71
+    country: India
+    place: India
+    lat: 20.593684
+    lon: 78.96288
     span: 25
   photo:
-    url: https://upload.wikimedia.org/wikipedia/commons/6/6b/Headingley_Cricket_Stadium.jpg
-    credit: JohnSeb · CC BY-SA 2.0 · Wikimedia
-    page: https://commons.wikimedia.org/w/index.php?curid=10566393
-    query: cricket stadium
+    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Barack_Obama_at_Parliament_of_India_in_New_Delhi_addressing_Joint_session_of_both_houses_2010.jpg/1280px-Barack_Obama_at_Parliament_of_India_in_New_Delhi_addressing_Joint_session_of_both_houses_2010.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+    credit: The White House · Public domain · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:Barack_Obama_at_Parliament_of_India_in_New_Delhi_addressing_Joint_session_of_both_houses_2010.jpg
+    query: parliament building india
