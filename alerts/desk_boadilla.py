@@ -1,8 +1,9 @@
 """🏰 Boadilla: a finished Hola Boadilla video arrives here; nothing is posted without Fer's tap.
 tick() (every bot run): new videos → the chat with buttons; approved and due → starts boadilla_poster.yml.
 bo:p:<id> post at the planned time · bo:n now · bo:t new text · bo:v change the video · bo:x skip
-Ideas (found by news-runner/boadilla_ideas.yml, started from here three times a day): bo:im:<id> make it · bo:ic change · bo:is skip · bo:ia:- my own idea.
-"Make it" starts news-runner/boadilla_video.yml; the finished video comes back here for the OK. The laptop isn't needed."""
+Ideas (found by news-runner/boadilla_ideas.yml, started from here three times a day): bo:im:<id> make it · bo:iu make it auto · bo:ic change · bo:is skip · bo:ia:- my own idea.
+"Make it" starts news-runner/boadilla_video.yml; the finished video comes back here for the OK. The laptop isn't needed.
+"Make it auto" (Fer, 30 Dec 2026): the finished video is shown already approved, with "Don't post it". Never for urgent ideas."""
 import hashlib
 import os
 import re
@@ -43,13 +44,24 @@ def rows(m):
     return [first, [("✍️ New text", f"bo:t:{i}"), ("🔧 Change video", f"bo:v:{i}"), ("✖ Skip", f"bo:x:{i}")]]
 
 
+def stop_rows(m):
+    return [[("✖ Don't post it", f"bo:x:{m['id']}")]]
+
+
 def card(m):
     src = "\n".join(f"· {s}" for s in m.get("sources") or [])
     return (f"🏰 {m['title']}\n🕒 Planned: {at(m)}\n📲 Instagram (reel + story), Facebook, YouTube and TikTok\n\n{m['caption']}"
             + (f"\n\n💬 First comment: {m['comment']}" if m.get("comment") else "") + (f"\n\nSources:\n{src}" if src else ""))
 
 
+def is_auto(m, queue):
+    """Fer tapped "Make it auto" for this one, it isn't urgent, and there is at least an hour left to stop it"""
+    x = next((x for x in queue.ideas()[0]["ideas"] if x["id"] == m.get("idea")), None) if m.get("idea") else None
+    return bool(x and x.get("auto") and not x.get("urgent") and BQ.when(m["when"]) - BQ.now() >= timedelta(hours=1))
+
+
 def show(m, queue):
+    """→ the new status when Telegram took it, or None"""
     with tempfile.TemporaryDirectory() as td:
         v = queue.download(m, m["video"], td)
         ok = os.path.getsize(v) < 49e6 and A.tg_file("sendVideo", "video", v, chat_id=A.CHAT, supports_streaming="true",
@@ -59,15 +71,21 @@ def show(m, queue):
         text = "⚠️ Telegram didn't take the video: look at it on the laptop before you approve.\n\n" + text
     for i in range(0, len(text), 3900):
         A.say(text[i:i + 3900])
-    return D.ask_buttons(f"Post «{m['title'][:80]}»?", rows(m))
+    if ok and is_auto(m, queue):                   # a video Telegram couldn't show always waits for the OK
+        return D.ask_buttons(f"⚡ Auto: it goes out {at(m)}: «{m['title'][:80]}»", stop_rows(m)) and "approved"
+    return D.ask_buttons(f"Post «{m['title'][:80]}»?", rows(m)) and "shown"
 
 
 def run(wf, **inputs):
     A.gh("POST", f"/repos/{A.OWNER}/news-runner/actions/workflows/{wf}/dispatches", {"ref": "main", **({"inputs": inputs} if inputs else {})})
 
 
-def idea_rows(i, again=False):
-    return [[("🔁 Try again" if again else "🎬 Make it", f"bo:im:{i}"), ("✍️ Change", f"bo:ic:{i}"), ("✖ Skip", f"bo:is:{i}")]]
+def idea_rows(x, again=False):
+    i = x["id"]
+    first = [("🔁 Try again" if again else "🎬 Make it", f"bo:im:{i}")]
+    if not x.get("urgent"):                        # an emergency is never posted without Fer's OK
+        first.append(("⚡ Try again, auto" if again else "⚡ Make it auto", f"bo:iu:{i}"))
+    return [first, [("✍️ Change", f"bo:ic:{i}"), ("✖ Skip", f"bo:is:{i}")]]
 
 
 def idea_card(x):
@@ -82,27 +100,28 @@ def tick_ideas(st, queue):
         run("boadilla_ideas.yml")
     told = {}
     for x in queue.ideas()[0]["ideas"]:
-        if x["status"] == "new" and D.ask_buttons(idea_card(x), idea_rows(x["id"])):
+        if x["status"] == "new" and D.ask_buttons(idea_card(x), idea_rows(x)):
             told[x["id"]] = {"status": "shown"}
         elif x["status"] == "making" and BQ.now() - BQ.when(x["at"]) > timedelta(hours=5):
             x.update(status="failed", why="GitHub never finished it")
             told[x["id"]] = {"status": "failed", "why": x["why"]}
         if x["status"] == "failed" and not x.get("told") and D.ask_buttons(
-                f"✋ This video couldn't be made: «{x['title']}»\n{x.get('why') or ''}"[:3900], idea_rows(x["id"], True)):
+                f"✋ This video couldn't be made: «{x['title']}»\n{x.get('why') or ''}"[:3900], idea_rows(x, True)):
             told.setdefault(x["id"], {}).update(told=True)
     if told:
         queue.change_ideas(lambda d: [x.update(told[x["id"]]) for x in d["ideas"] if x["id"] in told and x["status"] in ("new", "making", "failed")])
 
 
-def make(queue, i, **extra):
-    x = queue.set_idea(i, "making", told=False, **extra)
+def make(queue, i, auto=False, **extra):
+    x = queue.set_idea(i, "making", told=False, auto=auto, **extra)      # auto is written every time: a video made again asks again
     try:
         run("boadilla_video.yml", id=i)
     except Exception as e:
         queue.set_idea(i, "failed", why=f"GitHub didn't start it ({type(e).__name__})", told=True)
-        D.ask_buttons("⚠️ GitHub didn't start the video.", idea_rows(i, True))
+        D.ask_buttons("⚠️ GitHub didn't start the video.", idea_rows(x, True))
         return
-    A.say(f"🎬 Making it on GitHub, about 45 minutes: «{x['title']}»\nIt comes here for your OK before anything is posted.")
+    A.say(f"🎬 Making it on GitHub, about 45 minutes: «{x['title']}»\n"
+          + ("⚡ Auto: it comes here already approved, with a button to stop it." if auto else "It comes here for your OK before anything is posted."))
 
 
 def tap_idea(st, act, i, msg):
@@ -124,8 +143,8 @@ def tap_idea(st, act, i, msg):
     if act == "is":
         queue.set_idea(i, "skipped")
         A.say(f"✖ Skipped: «{x['title']}»")
-    elif act == "im":
-        make(queue, i, **({"note": "Last time it failed because: " + x["why"][:400]} if x["status"] == "failed" and x.get("why") else {}))
+    elif act in ("im", "iu"):
+        make(queue, i, auto=act == "iu" and not x.get("urgent"), **({"note": "Last time it failed because: " + x["why"][:400]} if x["status"] == "failed" and x.get("why") else {}))
     return None
 
 
@@ -153,8 +172,10 @@ def tick(st):
     items = queue.items()
     for m in items:
         try:
-            if m["status"] == "new" and show(m, queue):
-                queue.save(m, "shown")
+            if m["status"] == "new":
+                s = show(m, queue)
+                if s:
+                    queue.save(m, s)
             elif m["status"] == "held" and not m.get("told") and D.ask_buttons(
                     f"✋ NOT posted: «{m['title']}»\n{m.get('why', '')}\nCheck the source. Post it anyway?",
                     [[("🚀 Post anyway", f"bo:n:{m['id']}"), ("✖ Skip", f"bo:x:{m['id']}")]]):
@@ -178,7 +199,7 @@ def begin(st):
     items = [m for m in queue.items() if m["status"] in OPEN + ("approved", "change")]
     L = queue.ideas()[0]["ideas"]
     for x in [x for x in L if x["status"] == "shown"][-5:]:
-        D.ask_buttons(idea_card(x), idea_rows(x["id"]))
+        D.ask_buttons(idea_card(x), idea_rows(x))
     for x in [x for x in L if x["status"] == "making"]:
         A.say(f"🎬 Being made on GitHub: «{x['title']}»")
     D.ask_buttons("🏰 Your own idea or a neighbour's question?", [[("💡 My idea", "bo:ia:-")]])
@@ -188,7 +209,7 @@ def begin(st):
         if m["status"] in OPEN:
             D.ask_buttons(f"⏳ Waiting for you: «{m['title']}» · {at(m)}", rows(m))
         elif m["status"] == "approved":
-            D.ask_buttons(f"✅ Goes out {at(m)}: «{m['title']}»", [[("✖ Don't post it", f"bo:x:{m['id']}")]])
+            D.ask_buttons(f"✅ Goes out {at(m)}: «{m['title']}»", stop_rows(m))
         else:
             A.say(f"🔧 To change: «{m['title']}»\n{m.get('note', '')}")
     return None
@@ -196,7 +217,7 @@ def begin(st):
 
 def tap(st, parts, msg):
     act, i = parts[1], parts[2]
-    if act in ("im", "ic", "is", "ia"):
+    if act in ("im", "iu", "ic", "is", "ia"):
         return tap_idea(st, act, i, msg)
     queue = q()
     m = next((x for x in queue.items() if x["id"] == i), None)
