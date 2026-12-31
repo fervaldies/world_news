@@ -1,124 +1,94 @@
-date: 2026-12-24
+date: 2026-12-31
 day: Thursday
 news:
-- title: SpaceX atrapa con éxito por primera vez la Starship y su propulsor
-  source: Times of India
-  url: https://timesofindia.indiatimes.com/technology/tech-news/elon-musks-spacex-makes-history-recovers-both-starship-and-booster-for-first-time-in-single-mission/articleshow/136978542.cms
+- title: Sudamérica combate mortíferas inundaciones mientras El Niño amenaza con más lluvias intensas
+  source: U.S. News & World Report
+  url: https://www.usnews.com/news/world/articles/2026-12-23/south-america-battles-deadly-floods-as-el-nino-threatens-more-heavy-rain
+  good: false
+  trending: false
+  why: Inundaciones mortales destruyen hogares y amenazan a comunidades en toda Sudamérica.
+  cat: WEATHER
+  visual:
+    type: map
+    country: Brazil
+    place: Sudamérica
+    lat: -15.7975
+    lon: -47.8919
+    span: 25
+- title: Los líderes del Mercosur se reúnen en Sudamérica en medio de disputas comerciales y tensiones políticas
+  source: U.S. News & World Report
+  url: https://www.usnews.com/news/world/articles/2026-12-04/south-americas-mercosur-leaders-gather-amid-milei-lula-tensions-trade-disputes
   good: false
   trending: false
   why: ''
-  cat: TECH
+  cat: ECONOMY
   visual:
-    type: icon
-  photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Space_Shuttle_Columbia_launching.jpg/1280px-Space_Shuttle_Columbia_launching.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: NASA · Public domain · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:Space_Shuttle_Columbia_launching.jpg
-    query: space rocket launch
-- title: Corea del Sur busca la ayuda de la ISRO para sus próximos alunizajes y seguimiento espacial
-  source: Times of India
-  url: https://timesofindia.indiatimes.com/science/south-korea-eyes-isro-support-for-lunar-landing-deep-space-tracking/articleshow/136972046.cms
+    type: map
+    country: Brazil
+    place: Mercosur
+    lat: -23.5505
+    lon: -46.6333
+    span: 12
+- title: India va camino de superar a el Reino Unido y Japón en las clasificaciones económicas para 2027
+  source: Lokmat Times
+  url: https://www.lokmattimes.com/international/india-to-surpass-uk-and-japan-in-global-economic-rankings-by-2027-report-says-a001-w02/
   good: false
   trending: false
   why: ''
-  cat: SCIENCE
+  cat: ECONOMY
   visual:
     type: map
-    country: South Korea
-    place: Seúl
-    lat: 37.5665
-    lon: 126.978
+    country: India
+    place: India
+    lat: 20.5937
+    lon: 78.9629
     span: 25
-    country2: India
-    place2: Bengaluru
-    lat2: 12.9716
-    lon2: 77.5946
   photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Earthrise_over_Compton_crater_-LRO_full_res.jpg/1280px-Earthrise_over_Compton_crater_-LRO_full_res.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: NASA / Goddard Space Flight Center / Arizona State · Public domain · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:Earthrise_over_Compton_crater_-LRO_full_res.jpg
-    query: moon crater surface
-- title: China amenaza con tomar represalias si EE. UU. sigue adelante con nuevos controles a la exportación de inteligencia artificial
-  source: PBS News
-  url: https://www.pbs.org/newshour/world/china-warns-of-countermeasures-if-u-s-proceeds-with-ai-export-controls
+    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Stock_market_charts_illustration.jpg/1280px-Stock_market_charts_illustration.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+    credit: Unknown author Unknown author · CC0 · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:Stock_market_charts_illustration.jpg
+    query: stock market chart
+  chart_check:
+    result: 'not used: the shares add up to 68%, not 100%'
+- title: El imperio militar detrás de la economía de Cuba se desmorona bajo la presión de EE. UU.
+  source: Hindustan Times
+  url: https://www.hindustantimes.com/world-news/the-military-empire-behind-cuba-s-economy-is-unraveling-under-u-s-pressure-101798612406672.html
   good: false
   trending: false
-  why: Nuevas restricciones comerciales podrían perturbar las cadenas de suministro tecnológico global y subir los precios.
-  cat: TECH
-  visual:
-    type: map
-    country: United States of America
-    place: Washington
-    lat: 38.8951
-    lon: -77.0364
-    span: 25
-    country2: China
-    place2: Pekín
-    lat2: 39.9042
-    lon2: 116.4074
-- title: Nvidia invierte 70.000 millones de dólares en empresas de IA y se convierte en el banco central de la industria
-  source: TechStartups.com
-  url: https://techstartups.com/2026/12/23/nvidia-invests-70-billion-in-ai-companies-in-2026-becoming-the-central-bank-of-ai-and-deepening-their-reliance-on-its-chips/
-  good: false
-  trending: false
-  why: Masivas inversiones corporativas moldean el futuro de las herramientas de inteligencia artificial que usamos.
+  why: ''
   cat: BUSINESS
   visual:
-    type: icon
+    type: map
+    country: Cuba
+    place: Cuba
+    lat: 21.5218
+    lon: -77.7812
+    span: 12
+  photo:
+    url: https://upload.wikimedia.org/wikipedia/commons/3/30/Havana_-_Obispo_Street_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled
+    credit: American Photo Studios, Havana · Public domain · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:Havana_-_Obispo_Street_1.jpg
+    query: havana street
   chart_check:
-    result: 'not used: bars need 2–8 values (got 9); 122 isn''t in the article; 30 isn''t in the article'
-- title: Datos gubernamentales muestran que sijs e hinduistas sufren más discriminación en Canadá que los musulmanes
-  source: Hindustan Times
-  url: https://www.hindustantimes.com/world-news/sikhs-and-hindus-report-more-discrimination-in-canada-than-muslims-govt-data-101798008288344.html
+    result: 'not used: a quoted sentence isn''t in the article'
+- title: Una persona muere y se teme que varias estén atrapadas tras el derrumbe de un edificio de apartamentos en Alemania
+  source: Times Now
+  url: https://www.timesnownews.com/world/germany-apartment-building-collapses-after-explosion-1-dead-several-feared-trapped-article-156734439
   good: false
   trending: false
-  why: La discriminación afecta la seguridad comunitaria, las oportunidades laborales y la inclusión social diaria.
-  cat: SOCIETY
+  why: ''
+  cat: DISASTER
   visual:
     type: map
-    country: Canada
-    place: Ottawa
-    lat: 45.4215
-    lon: -75.6972
-    span: 25
+    country: Germany
+    place: Alemania
+    lat: 51.1657
+    lon: 10.4515
+    span: 12
   photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/British_Columbia_Parliament_Building_in_Victoria%2C_British_Columbia%2C_Canada_07.jpg/1280px-British_Columbia_Parliament_Building_in_Victoria%2C_British_Columbia%2C_Canada_07.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: Michal Klajban · CC BY-SA 4.0 · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:British_Columbia_Parliament_Building_in_Victoria,_British_Columbia,_Canada_07.jpg
-    query: canadian parliament building
-  chart:
-    type: chart
-    chart: ladder
-    unit: '%'
-    prefix: ''
-    decimals: 1
-    source: Statistics Canada
-    hedge: false
-    title_en: Religious Discrimination in Canada
-    labels_en:
-    - Jewish
-    - Sikhs
-    - Hindus
-    - Buddhists
-    - Muslims
-    - Population in general
-    values:
-    - 45.9
-    - 31.0
-    - 28.0
-    - 27.5
-    - 25.9
-    - 18.9
-    highlight: 1
-    ascending: false
-    title_es: Discriminación religiosa en Canadá
-    labels_es:
-    - Judíos
-    - Sijs
-    - Hindúes
-    - Budistas
-    - Musulmanes
-    - Población en general
+    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/2020_Aegean_Sea_earthquake_collapsed_building.jpg/1280px-2020_Aegean_Sea_earthquake_collapsed_building.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+    credit: Oğulcan Bakiler (VOA) · Public domain · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:2020_Aegean_Sea_earthquake_collapsed_building.jpg
+    query: collapsed building rubble
   chart_check:
-    result: ok
-    template: ladder
+    result: 'not used: a size comparison needs 2–4 amounts'
