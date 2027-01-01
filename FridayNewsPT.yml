@@ -2,89 +2,119 @@ date: 2026-12-25
 day: Friday
 news:
 - title: O mercado global de petróleo ruma para um excedente de oferta em 2027.
-  source: The Star
-  url: https://www.thestar.com.my/business/business-news/2026/12/23/surplus-forecast-for-global-oil-market-in-2027
+  source: Deccan Chronicle
+  url: https://www.deccanchronicle.com/southern-states/andhra-pradesh/vikram-i-makes-history-as-isro-navigates-a-challenging-year-2018491
   good: false
   trending: false
-  why: O excesso de oferta pode reduzir significativamente os custos de combustível e energia para as famílias.
-  cat: ENERGY
+  why: ''
+  cat: TECH
   visual:
     type: icon
   photo:
-    url: https://live.staticflickr.com/8679/16049787117_e6be638ca6_b.jpg
-    credit: Bernard Spragg · CC0 · Flickr
-    page: https://www.flickr.com/photos/88123769@N02/16049787117
-    query: oil tanker
+    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Saturn_V_Rocket_--_Johnson_Space_Center.jpg/1280px-Saturn_V_Rocket_--_Johnson_Space_Center.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
+    credit: Jim Evans · CC BY-SA 4.0 · Wikimedia Commons
+    page: https://commons.wikimedia.org/wiki/File:Saturn_V_Rocket_--_Johnson_Space_Center.jpg
+    query: space rocket
 - title: Navios em ancoradouro nos EAU sofreram danos menores após queda de destroços.
   source: Lokmat Times
-  url: https://www.lokmattimes.com/international/vessels-sustain-minor-damage-after-projectile-debris-falls-at-uaes-fujairah-anchorage-ukmto-a001-w01/
+  url: https://www.lokmattimes.com/international/france-facing-wave-of-cyberattacks-of-unprecedented-intensity-says-pm-sebastien-lecornu-a001-w01/
   good: false
   trending: false
-  why: ''
-  cat: CONFLICT
+  why: Os ataques cibernéticos podem perturbar serviços públicos essenciais e a segurança de dados pessoais.
+  cat: TECH
   visual:
     type: map
-    country: United Arab Emirates
-    place: costa dos Emirados Árabes Unidos
-    lat: 24.4539
-    lon: 54.3773
+    country: France
+    place: Paris
+    lat: 48.8566
+    lon: 2.3522
     span: 6
   photo:
-    url: https://live.staticflickr.com/1646/25379306163_7438e79938_b.jpg
-    credit: chumlee10 · CC BY-SA 2.0 · Flickr
-    page: https://www.flickr.com/photos/39819915@N05/25379306163
-    query: cargo ship
-- title: Ações da Nissan saltam 15 por cento após conversas sobre parceria com a Toyota.
-  source: The Economic Times
-  url: https://economictimes.indiatimes.com/markets/us-stocks/wall-street-guide/nissan-shares-surge-15-on-toyota-tie-up-talks-5-things-to-know/slideshow/137003572.cms
-  good: false
-  trending: false
-  why: ''
-  cat: BUSINESS
-  visual:
-    type: icon
-  photo:
-    url: https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/003_Car_dashboard_manufacturing_process_-_Opel_car_factory_in_Gliwice%2C_Poland.jpg/1280px-003_Car_dashboard_manufacturing_process_-_Opel_car_factory_in_Gliwice%2C_Poland.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail
-    credit: Marek Ślusarczyk ( Tupungato ) Photo portfolio · CC BY 3.0 · Wikimedia Commons
-    page: https://commons.wikimedia.org/wiki/File:003_Car_dashboard_manufacturing_process_-_Opel_car_factory_in_Gliwice,_Poland.jpg
-    query: car factory
+    url: https://live.staticflickr.com/1472/26775281455_74b4dfdb86_b.jpg
+    credit: Operate, Defend, Attack, Influence! · Public domain · Flickr
+    page: https://www.flickr.com/photos/131622585@N06/26775281455
+    query: cybersecurity digital shield
+  chart:
+    type: chart
+    chart: bignum
+    unit: ''
+    prefix: ''
+    decimals: 1
+    source: Anadolu Agency
+    hedge: false
+    title_en: Q4 cyberattacks in Europe
+    value: 1530
+    label_en: cyberattacks recorded
+    change_unit: '%'
+    change: 207
+    title_pt: Ciberataques no 4T na Europa
+    label_pt: ciberataques registrados
   chart_check:
-    result: 'not used: the headline says 15% but the chart doesn''t'
-- title: Enviado de paz diz que Europa deve atender a demandas de segurança russas antes que os EUA possam proteger a Ucrânia.
-  source: The Independent
-  url: https://www.independent.co.uk/news/world/europe/security-demands-europe-russia-b3106857.html
+    result: ok
+    template: bignum
+- title: Ações da Nissan saltam 15 por cento após conversas sobre parceria com a Toyota.
+  source: Hindustan Times
+  url: https://www.hindustantimes.com/world-news/france-uk-refuse-to-back-trumps-cuba-strikes-in-rare-disagreement-with-nato-ally-at-un-meeting-101798576637108.html
   good: false
   trending: false
   why: ''
   cat: POLITICS
   visual:
     type: map
-    country: Ukraine
-    place: Europa
-    lat: 50.4501
-    lon: 30.5234
-    span: 25
+    country: United States of America
+    place: Nações Unidas
+    lat: 40.7489
+    lon: -73.968
+    span: 3
+    country2: Cuba
+    place2: Cuba
+    lat2: 21.5218
+    lon2: -77.7812
+    span2: 12
   photo:
-    url: https://live.staticflickr.com/7319/13571319903_021690894c_b.jpg
+    url: https://live.staticflickr.com/65535/48775744956_cc9e17f4c3_b.jpg
+    credit: Diplomatic Security Service · Public domain · Flickr
+    page: https://www.flickr.com/photos/149152339@N04/48775744956
+    query: United Nations building
+  chart_check:
+    result: 'not used: the headline says 15% but the chart doesn''t'
+- title: Enviado de paz diz que Europa deve atender a demandas de segurança russas antes que os EUA possam proteger a Ucrânia.
+  source: Lokmat Times
+  url: https://www.lokmattimes.com/international/israeli-drone-strikes-bus-in-lebanon-israel-says-targeted-hezbollah-arms-shipment-a001-w02/
+  good: false
+  trending: false
+  why: ''
+  cat: CONFLICT
+  visual:
+    type: map
+    country: Lebanon
+    place: Líbano
+    lat: 33.8547
+    lon: 35.8623
+    span: 3
+  photo:
+    url: https://live.staticflickr.com/4483/23752588388_b34874fd0b_b.jpg
     credit: D-Stanley · CC BY 2.0 · Flickr
-    page: https://www.flickr.com/photos/79721788@N00/13571319903
-    query: parliament building
+    page: https://www.flickr.com/photos/79721788@N00/23752588388
+    query: military drone
 - title: Novo teste de DNA em saliva pode facilitar muito o rastreio de câncer de intestino para australianos.
-  source: Medical Xpress
-  url: https://medicalxpress.com/news/2026-12-australians-poo-saliva-dna.html
+  source: Northern Echo
+  url: https://www.thenorthernecho.co.uk/news/26857835.dog-rescued-horror-house-finds-new-home-chester-le-street/
   good: true
   trending: false
   why: ''
   cat: GOOD NEWS
   visual:
     type: map
-    country: Australia
-    place: Austrália
-    lat: -25.2744
-    lon: 133.7751
-    span: 25
+    country: United Kingdom
+    place: Chester-le-Street
+    lat: 54.8533
+    lon: -1.5746
+    span: 3
   photo:
-    url: https://live.staticflickr.com/65535/49501365313_97476713ea_b.jpg
-    credit: ben.dracup · CC BY 2.0 · Flickr
-    page: https://www.flickr.com/photos/186856158@N06/49501365313
-    query: medical laboratory
+    url: https://live.staticflickr.com/7049/8691660734_ca62134d11_b.jpg
+    credit: tedmurphy · CC BY 2.0 · Flickr
+    page: https://www.flickr.com/photos/25182329@N02/8691660734
+    query: happy dog
+  chart_check:
+    result: 'not used: a size comparison needs 2–4 amounts'
