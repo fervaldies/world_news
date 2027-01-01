@@ -75,7 +75,7 @@ def rows(f):
     left = f.get("left") or {}
     r = [[(("✅ " if f"{c}:{l}" in f["pick"] else "⬜ ") + label(c, l)
            + (f" ({left[f'{c}:{l}']} left)" if f"{c}:{l}" in left else ""), f"tr:{c}:{l}")] for c, l in f["acc"]]
-    r.append([(f"{n}×", f"tr:n{n}") for n in range(1, D.LIMITS.TRIALS_DAY + 1)])
+    r.append([(f"{n}×", f"tr:n{n}") for n in range(1, D.LIMITS.TAP_MAX + 1)])
     r.append([("🎨 Design test (today's looks)", "tr:design")])       # the 6 looks take turns: another start each day
     r.append([("📋 Trial batches status", "tr:status")])
     r.append(D.AUTO.button("trials") if hasattr(D, "AUTO") else [])
@@ -94,13 +94,13 @@ def tap(st, parts, msg):
         A.say("⌛ That choice has expired — start again with 🧪 Trials.")
         return None
     if parts[1] == "design":                                     # same story, one per look: today's of the 6 looks
-        parts = [parts[0], f"n{D.LIMITS.TRIALS_DAY}"]
+        parts = [parts[0], f"n{D.LIMITS.TAP_MAX}"]
         f["design"] = True
     if parts[1].startswith("n") and parts[1][1:].isdigit():
         if not f["pick"]:
             A.tg("sendMessage", chat_id=A.CHAT, text="Tick at least one account.")
             return None
-        f["n"], f["step"] = max(1, min(D.LIMITS.TRIALS_DAY, int(parts[1][1:]))), "topic"
+        f["n"], f["step"] = max(1, min(D.LIMITS.TAP_MAX, int(parts[1][1:]))), "topic"
         A.drop_buttons(msg)
         if f.get("design"):
             A.say("🎨 Design test: the same story in today's looks: "
@@ -262,7 +262,7 @@ def pick_assets(c, cwd):
 def post_trial(task, vid, cap, logf, cwd, jid, st):
     """Instagram trial reel only, never promoted. Returns True when posted."""
     env = {k: v for k, v in D.post_env(task["channel"], task["lang"]).items() if not k.startswith("FACEBOOK_")}
-    env.update({"IG_TRIAL_GRADUATION": "MANUAL", "IG_STORY": "0"})
+    env.update({"IG_TRIAL_GRADUATION": task.get("graduation") or "MANUAL", "IG_STORY": "0"})
     rv, rc = os.path.relpath(vid, cwd), os.path.relpath(cap, cwd)
     ig_file = os.path.join(os.path.dirname(rv), f"reel_{task['lang']}_instagram.mp4")
     enc = A.sh(["ffmpeg", "-y", "-loglevel", "error", "-i", rv, "-vf",
@@ -385,6 +385,13 @@ def tick(st):
         age_h = (A.now() - A.parse_iso(p["t"])).total_seconds() / 3600
         if p.get("final") or age_h < 1:
             continue
+        brk = str(p.get("batch", "")).startswith("brk-")     # many a day: looked at less often, Instagram's hourly limit is shared
+        if p["media"] in (st.get("trial_deleted") or []):
+            p["final"] = True
+            continue
+        if brk and age_h < WATCH_H and p.get("looked") and A.now() - A.parse_iso(p["looked"]) < timedelta(hours=3 if age_h < 24 else 8):
+            continue
+        p["looked"] = A.iso()
         v = views(p["media"])
         if v is not None:
             p["views"] = v
@@ -394,7 +401,7 @@ def tick(st):
         if v is not None and base and not p.get("viral") and v >= max(VIRAL_MIN, VIRAL_X * base):
             p["viral"] = A.iso()
             A.say(f"🔥 A trial went viral: {v:,} views in {age_h:.0f} h (usual {base:,.0f})\n"
-                  f"Topic: {p['topic']}\n{settings_text(p)}")
+                  f"Topic: {p['topic']}\n{settings_text(p)}", D.BRK.viral_buttons(p))
             if p.get("rid"):
                 D.REPL.A, D.REPL.D = A, D
                 D.REPL.went_viral(st, p["rid"])
@@ -403,7 +410,10 @@ def tick(st):
             if p.get("rid") and not p.get("viral"):               # not viral: its video isn't kept any longer
                 D.REPL.A, D.REPL.D = A, D
                 D.REPL.forget(p["rid"])
-            batches.setdefault(p["batch"], []).append(p)
+            if not p.get("viral"):
+                p.pop("yaml", None)
+            if not brk:                                       # no 48 h message per breaking story: only the viral ones are told
+                batches.setdefault(p["batch"], []).append(p)
     for bid, ps in batches.items():                       # 48 h: a short ranking of the batch
         allp = [p for p in st.get("trial_posts", []) if p["batch"] == bid]
         if not all(p.get("final") for p in allp):

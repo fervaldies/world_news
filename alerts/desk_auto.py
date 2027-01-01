@@ -145,7 +145,7 @@ def write(kind, ck, topic, langs, headline=None, writer="gemini"):
     raise Exception(f"the text didn't pass the checks ({last})")
 
 
-MAX_TRIALS = LIMITS.TRIALS_DAY                   # 23 Dec 2026: per account and day (was 10)
+MAX_TRIALS = LIMITS.TAP_MAX                   # 23 Dec 2026: per account and day (was 10)
 MAX_TRIAL_VIDEOS = 40                            # all accounts together (the post job has 150 min)
 
 

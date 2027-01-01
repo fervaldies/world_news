@@ -1,0 +1,113 @@
+name: 🧪 Breaking news as trial reels
+
+# The bot starts it after each breaking alert (alerts/desk_breaking.py): every story becomes an Instagram trial reel, nothing else.
+# Runs in this PUBLIC repo (no Actions minutes). The log only shows counts; texts, captions and error logs go to Fer's Telegram.
+# No paid Claude key on purpose: when Gemini fails, Claude Code writes on Fer's Pro plan. Only manual / bot starts: never add pull_request, push or issue triggers.
+on:
+  workflow_dispatch:
+    inputs:
+      alert: { type: string, default: "", description: "Alert id (empty = the newest)" }
+      test: { type: boolean, default: false, description: "Test: make them and send them to Telegram, post nothing" }
+
+concurrency:
+  group: breaking-trials
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  ALERT_ID: ${{ inputs.alert }}
+  TEST: ${{ inputs.test }}
+  TELEGRAM_ALERTS_CHAT_ID: ${{ secrets.TELEGRAM_ALERTS_CHAT_ID }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      go: ${{ steps.c.outputs.go }}
+      alert: ${{ steps.c.outputs.alert }}
+      need_australia: ${{ steps.c.outputs.need_australia }}
+      need_world: ${{ steps.c.outputs.need_world }}
+      need_europe: ${{ steps.c.outputs.need_europe }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: alerts, persist-credentials: false }
+      - name: What is there to make?
+        id: c
+        env:
+          GH_PAT: ${{ secrets.GH_PAT }}
+        run: |
+          pip install -q pyyaml
+          python3 alerts/desk_breaking.py check
+
+  make:
+    needs: check
+    if: needs.check.outputs.go == 'true'
+    runs-on: ubuntu-latest
+    environment: claude            # only the Claude Code login of Fer's Pro plan; only the main branch may use it
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: alerts, persist-credentials: false }
+      - name: Check out australia (videos, music, scripts — private repo)
+        if: needs.check.outputs.need_australia == 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: fervaldies/australia-news-reels
+          token: ${{ secrets.GH_PAT }}
+          persist-credentials: false
+          path: reels_australia
+      - name: Check out world (videos, music, scripts — private repo)
+        if: needs.check.outputs.need_world == 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: fervaldies/world-news-reels
+          token: ${{ secrets.GH_PAT }}
+          persist-credentials: false
+          path: reels_world
+      - name: Check out europe (videos, music, scripts — private repo)
+        if: needs.check.outputs.need_europe == 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: fervaldies/europe-news-reels
+          token: ${{ secrets.GH_PAT }}
+          persist-credentials: false
+          path: reels_europe
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install ffmpeg
+        timeout-minutes: 5
+        run: |
+          CURL="curl -fsSL --connect-timeout 20 --max-time 180 --retry 3 --retry-delay 5 --retry-all-errors"
+          if $CURL https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-linux64-gpl.tar.xz -o ffmpeg.tar.xz && tar -xf ffmpeg.tar.xz; then
+            sudo mv ffmpeg-master-latest-linux64-gpl/bin/ffmpeg ffmpeg-master-latest-linux64-gpl/bin/ffprobe /usr/local/bin/
+          elif $CURL https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.tar.xz -o ffmpeg2.tar.xz && tar -xf ffmpeg2.tar.xz; then
+            sudo mv ffmpeg-*-amd64-static/ffmpeg ffmpeg-*-amd64-static/ffprobe /usr/local/bin/
+          else
+            sudo apt-get update && sudo apt-get install -y ffmpeg
+          fi
+          rm -rf ffmpeg*.tar.xz ffmpeg-master-latest-linux64-gpl ffmpeg-*-amd64-static
+      - name: Install dependencies
+        run: |
+          python -m pip install -q --upgrade pip
+          for d in reels_*; do [ -f "$d/requirements.txt" ] && pip install -q -r "$d/requirements.txt"; done
+          pip install -q pyyaml google-auth-oauthlib google-api-python-client edge-tts
+      - name: Write, check, make and post them
+        env:
+          ALERT_ID: ${{ needs.check.outputs.alert }}
+          TELEGRAM_ALERTS_BOT_TOKEN: ${{ secrets.TELEGRAM_ALERTS_BOT_TOKEN }}
+          GH_PAT: ${{ secrets.GH_PAT }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GNEWS_API_KEY: ${{ secrets.GNEWS_API_KEY }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          INSTAGRAM_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
+          IG_AUSTRALIA_EN: ${{ secrets.AUSTRALIA_INSTAGRAM_EN_USER_ID }}
+          IG_AUSTRALIA_ES: ${{ secrets.AUSTRALIA_INSTAGRAM_ES_USER_ID }}
+          IG_WORLD_EN: ${{ secrets.WORLD_INSTAGRAM_EN_USER_ID }}
+          IG_WORLD_ES: ${{ secrets.WORLD_INSTAGRAM_ES_USER_ID }}
+          IG_EUROPE_EN: ${{ secrets.EUROPE_INSTAGRAM_EN_USER_ID }}
+          IG_EUROPE_ES: ${{ secrets.EUROPE_INSTAGRAM_ES_USER_ID }}
+        run: python3 alerts/desk_breaking.py make

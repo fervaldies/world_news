@@ -36,6 +36,7 @@ import desk_engage as ENGAGE                   # 🤝 Engage: comments for the d
 import desk_quick as QUICK                     # ⚡ Quick explainer: research → checked script → HyperFrames reels
 import desk_limits as LIMITS                    # 23 Dec 2026: suggested posts a day, 2 trials a day
 import desk_avatar as AVA                      # 🎙️ Avatar video: a topic typed here → made on GitHub
+import desk_breaking as BRK                    # 🧪 breaking news also as trial reels
 import desk_boadilla as BOA                    # 🏰 Hola Boadilla: approve a finished video
 import desk_replicate as REPL                  # 🔁 Replicate a reel I like (our own video) + 🔥 Viral digest
 
@@ -426,6 +427,7 @@ def route(st, kind, data, obj):
     LIMITS.A, LIMITS.D = A, sys.modules[__name__]
     BOA.A, BOA.D = A, sys.modules[__name__]
     AVA.A, AVA.D = A, sys.modules[__name__]
+    BRK.A, BRK.D = A, sys.modules[__name__]
     msg = (obj.get("message") or {}) if kind == "tap" else {}
     if kind == "text" and RECORD.media_of(obj or {}):             # 🎥 a video sent to the chat
         return RECORD.got_media(st, obj)
@@ -437,6 +439,8 @@ def route(st, kind, data, obj):
         t = data.strip()
         t = SHORT.get(t, t)                                       # stage 67: short menu labels
         low = t.lower()
+        if low.split()[:1] == ["/breakingtrials"]:                # 🧪 breaking news as trial reels: on / off
+            return BRK.switch(st, (low.split() + [""])[1])
         if low in ("/start", "menu", "/menu", "help", "/help"):
             menu("🤖 Newsdesk on Telegram — pick an option below.")
             return None
@@ -529,6 +533,8 @@ def route(st, kind, data, obj):
         return ENGAGE.tap(st, parts, msg)
     if parts[0] == "cx" and len(parts) == 2:                     # 📈 Create chart: toggles / rewrite
         return CHART.tap(st, parts, msg)
+    if parts[0] in ("bd", "bn"):                                 # 🧪 breaking trials: delete / post as a normal video
+        return (BRK.delete_tap if parts[0] == "bd" else BRK.normal_tap)(st, parts, msg)
     if parts[0] == "dl" and len(parts) == 4:                     # 🗑 delete an auto post
         return AUTO.delete_tap(st, parts, msg)
     if parts[0] == "tr" and len(parts) in (2, 3):                # 🧪 Trials: accounts / how many / status

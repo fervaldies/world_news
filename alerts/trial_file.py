@@ -22,6 +22,7 @@ import sys
 import time
 import urllib.error
 import uuid
+from datetime import timedelta
 
 import yaml
 
@@ -136,6 +137,8 @@ def save_posts(A, posts, tries=4):
         except urllib.error.HTTPError as e:
             if e.code != 404:
                 raise
+        cut = A.iso(A.now() - timedelta(hours=50))                  # the texts of old breaking trials aren't needed any more
+        old = [{k_: v for k_, v in p.items() if k_ != "yaml" or p.get("t", "") > cut} for p in old]
         body = {"message": "[skip ci] trial_all_post.yml trials", "branch": A.STATE_BRANCH,
                 "content": base64.b64encode(json.dumps((old + posts)[-200:], ensure_ascii=False, indent=1)
                                             .encode()).decode(), **({"sha": sha} if sha else {})}
@@ -162,7 +165,7 @@ def post():
         return
     photo_ideas(secs)
     drafts = {ck: {k: v for k, v in y.items() if not k.startswith("_")} for ck, y in secs.items()}
-    tasks = D.TRIALS.make_tasks(drafts, [f"{c}:{l}" for c, l in acc], 6, design=True)   # today's looks: 2 a day at most
+    tasks = D.TRIALS.make_tasks(drafts, [f"{c}:{l}" for c, l in acc], D.LIMITS.TAP_MAX, design=True)   # today's looks: 2 a day at most
     if not tasks:
         A.log("Today's trials are used up: nothing to post")          # make_tasks told Telegram
         return

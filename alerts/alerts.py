@@ -31,6 +31,7 @@ from zoneinfo import ZoneInfo
 
 import yaml
 
+import claude_pro
 import pt_id                                             # which PT / ID accounts may post
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -276,6 +277,8 @@ def gemini(prompt, system=None, search=False, max_tokens=2500):
 
 
 def claude(prompt, system=None, search=False, max_tokens=2500):
+    if claude_pro.on():                                     # Claude Code on the Pro plan; then never the paid API
+        return claude_pro.ask(prompt, system, search, max_tokens)
     key = os.environ.get("ANTHROPIC_API_KEY")
     if not key:
         raise Exception("no Anthropic key")
@@ -397,8 +400,11 @@ def send_alert(st, items):
     rows.append([(f"⚡ Auto post all {len(items)} with Claude" if len(items) > 1 else "⚡ Auto post it with Claude",
                   f"bc:{aid}")])                               # stage 39: Claude writes them
     rows.append([("✖️ Dismiss", f"d:{aid}")])
+    if DESK.BRK.on(st):
+        text += "\n\n🧪 They also go out as Instagram trial reels now; each one comes here when it's posted."
     say(text, rows)
     log(f"Alert sent ({len(items)} stories)")
+    return aid
 
 
 # ── special edition writer ───────────────────────────────────────────────────
@@ -732,12 +738,14 @@ def run_bot():
         if due(st, force or st.pop("_force_check", False)):
             force = False
             asked = st.pop("_asked_check", False)                  # you pressed the button / sent CHECK
+            aid = None
+            DESK.BRK.A, DESK.BRK.D = sys.modules[__name__], DESK
             st["last_check"] = iso()
             try:
                 items = breaking_check(st)
                 log(f"Breaking check: {len(items)} new big stor{'y' if len(items) == 1 else 'ies'}")
                 if items:
-                    send_alert(st, items)
+                    aid = send_alert(st, items)
                     listen_until = time.time() + 60 * LISTEN_MIN
                 elif asked:
                     say("✅ Breaking check done — no big new stories right now.")
@@ -750,6 +758,7 @@ def run_bot():
             except Exception as e:
                 log(f"Trend check failed ({type(e).__name__})")
             save_state(st)
+            DESK.BRK.start(st, aid)                                # 🧪 the same stories as trial reels (its own job reads the saved alert)
         waiting = time.time() < listen_until and time.time() - start < 60 * MAX_JOB_MIN
         ups = updates(st, 25 if waiting else 0)
         for u in ups:
