@@ -844,6 +844,8 @@ def dispatch(kind, channels, langs):
         for l in [x for x in langs if _on(ck, x, kind)]:
             repo = reels[ck] if l in ("en", "es") else NEWS_REPO[ck]
             wf = f"{kind}_{l}.yml"
+            if kind == "daily" and l in ("en", "es"):            # in world_news since 2 Jan 2027 (free minutes)
+                repo, wf = "world_news", f"daily_{ck}_{l}.yml"
             try:
                 A.gh("POST", f"/repos/{A.OWNER}/{repo}/actions/workflows/{wf}/dispatches", {"ref": "main"})
                 out.append(f"✅ {CH[ck]} {l.upper()}")

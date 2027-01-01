@@ -30,7 +30,8 @@ for ch, news, reels, fetch, en, es, wen, wes, pt, idn in (
         ("Australia", "aus_news", "australia-news-reels", "02:00", "07:30", "16:00", "04:00", "11:00", "14:00", "11:00"),
         ("Europe", "europe_news", "europe-news-reels", "05:00", "09:00", "17:00", "08:30", "16:30", "14:40", "11:40")):
     JOBS += [(f"{ch} news fetch", news, "daily-news.yml", fetch, None),
-             (f"{ch} daily EN", reels, "daily_en.yml", en, None), (f"{ch} daily ES", reels, "daily_es.yml", es, None),
+             # EN / ES daily: in world_news since 2 Jan 2027 (public repo = free minutes); the old ones in the reels repos are switched off
+             (f"{ch} daily EN", "world_news", f"daily_{ch.lower()}_en.yml", en, None), (f"{ch} daily ES", "world_news", f"daily_{ch.lower()}_es.yml", es, None),
              (f"{ch} daily PT", news, "daily_pt.yml", pt, None), (f"{ch} daily ID", news, "daily_id.yml", idn, None),
              (f"{ch} weekly EN", reels, "weekly_en.yml", wen, SUN), (f"{ch} weekly ES", reels, "weekly_es.yml", wes, SUN)]
 
@@ -82,8 +83,7 @@ def _on(job):
 # Paused for some days (29 Dec 2026, to save the private repos' minutes): (from, until, the workflows), in UTC. The bot switches them off on
 # GitHub, so their own backup schedule stays quiet too, and on again at "until". Old lines can be deleted 3 days after that.
 _REELS = ("world-news-reels", "australia-news-reels", "europe-news-reels")
-PAUSE = [("2026-12-29T04:00:00Z", "2027-01-01T00:00:00Z", [("news-metrics", "compile.yml")] + [(r, "collect_metrics.yml") for r in _REELS]),
-         ("2026-12-30T00:00:00Z", "2027-01-01T00:00:00Z", [(r, f"daily_{lang}.yml") for r in _REELS for lang in ("en", "es")])]
+PAUSE = []
 
 
 def _paused(repo, wf, now):

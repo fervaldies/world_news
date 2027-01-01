@@ -1,0 +1,277 @@
+name: Daily news video (shared)
+
+# One daily video (English or Spanish) of one channel; started by daily_<channel>_<lang>.yml. It runs here because a public repo has free
+# minutes; the scripts, backgrounds and music stay in the private reels repo and are only borrowed while it runs.
+# THE LOGS OF THIS REPO ARE PUBLIC. So:
+#   - everything the private scripts, git, Telegram, Instagram, Facebook and YouTube answer goes to $LOG, never to the page ("q" does that);
+#   - if something fails, that log goes to Fer's private Telegram chat;
+#   - no artifacts, no cache, nothing committed here by this job; each step gets only the keys it needs.
+# Never add a pull_request, issue or comment trigger.
+
+on:
+  workflow_call:
+    inputs:
+      channel: { type: string, required: true }
+      lang: { type: string, required: true }
+      trial: { type: boolean, default: false }
+      force: { type: boolean, default: false }
+      test: { type: boolean, default: false }
+
+permissions:
+  contents: read
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency: { group: "daily-${{ inputs.channel }}-${{ inputs.lang }}", cancel-in-progress: false }
+    defaults:
+      run:
+        shell: bash
+        working-directory: reels
+    env:
+      CHANNEL: ${{ inputs.channel }}
+      LANG_CODE: ${{ inputs.lang }}
+      HAS_TRIAL: ${{ inputs.trial }}
+      TEST: ${{ inputs.test }}
+    steps:
+      - name: Names and the private log
+        working-directory: .
+        run: |
+          case "$CHANNEL-$LANG_CODE" in australia-en|australia-es|world-en|world-es|europe-en|europe-es) ;; *) echo "unknown channel"; exit 1;; esac
+          case "$CHANNEL" in
+            australia) V=DailyNewsVideo; NV=34; M=daily_music; NM=32; T="🇦🇺 Daily ${LANG_CODE^^}";;
+            world) V=worldvideo; NV=32; M=worldmusic; NM=32; T="🌍 World News ${LANG_CODE^^}";;
+            europe) V=eurovideo; NV=31; M=euromusic; NM=10; T="🇪🇺 Europe News ${LANG_CODE^^}";;
+          esac
+          LOG="$RUNNER_TEMP/private.log"; (umask 077; : > "$LOG")
+          printf 'q() { "$@" >> "%s" 2>&1; }\n' "$LOG" > "$RUNNER_TEMP/quiet.sh"
+          cat > "$RUNNER_TEMP/clean.sh" <<'SH'
+          #!/bin/bash
+          sed -Ei 's/((access_token|refresh_token|client_secret|client_id|key)"?[=:] *"?)[^"& ]+/\1***/g; s#x-access-token:[^@]+@#x-access-token:***@#g; s#/bot[0-9]+:[A-Za-z0-9_-]+#/bot***#g; s/(EAA|ya29\.|gh[pousr]_|github_pat_)[A-Za-z0-9_.-]+/***/g' "$1"
+          SH
+          chmod +x "$RUNNER_TEMP/clean.sh"
+          printf '%s\n' "V=$V" "NV=$NV" "M=$M" "NM=$NM" "TITLE=$T" "LOG=$LOG" "BASH_ENV=$RUNNER_TEMP/quiet.sh" >> "$GITHUB_ENV"
+
+      - name: Borrow the scripts, backgrounds and music (private repo)
+        uses: actions/checkout@v4
+        with:
+          repository: fervaldies/${{ inputs.channel }}-news-reels
+          token: ${{ secrets.GH_PAT }}
+          path: reels
+          persist-credentials: false
+
+      - name: Are all the keys here? (yes or no, never the key)
+        env:
+          K1: ${{ inputs.channel == 'australia' && secrets.AUSTRALIA_YOUTUBE_REFRESH_TOKEN || secrets[format('{0}_YOUTUBE_{1}_REFRESH_TOKEN', inputs.channel, inputs.lang)] }}
+          K2: ${{ secrets.INSTAGRAM_TOKEN }}
+          K3: ${{ secrets[format('{0}_INSTAGRAM_{1}_USER_ID', inputs.channel, inputs.lang)] }}
+          K4: ${{ secrets[format('{0}_FACEBOOK_{1}_PAGE_ID', inputs.channel, inputs.lang)] }}
+          K5: ${{ secrets.YOUTUBE_NEWSDESK_CLIENT_ID }}
+          K6: ${{ secrets.YOUTUBE_NEWSDESK_CLIENT_SECRET }}
+          K7: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          K8: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          n=0; for k in "$K1" "$K2" "$K3" "$K4" "$K5" "$K6" "$K7" "$K8"; do n=$((n + 1)); [ -n "$k" ] || { echo "key $n is missing"; exit 1; }; done; echo yes
+
+      # Looks in news-metrics for this channel + language in the last 20 hours. If it can't be read, the job posts normally (as before).
+      - name: Already posted?
+        if: ${{ !inputs.force && !inputs.test }}
+        env:
+          GH_PAT: ${{ secrets.GH_PAT }}
+          KIND: daily
+          WINDOW_HOURS: "20"
+        run: |
+          M1=$(date -u +%Y-%m)
+          M0=$(date -u -d "$(date -u +%Y-%m-01) -1 day" +%Y-%m)
+          if q git clone -q --depth 1 --filter=blob:none --sparse "https://x-access-token:${GH_PAT}@github.com/fervaldies/news-metrics.git" nm \
+             && q git -C nm sparse-checkout set "posts/$M1" "posts/$M0"; then
+            q python3 - <<'PY'
+          import glob, json, os
+          from datetime import datetime, timedelta, timezone
+
+          ch, lang, kind = os.environ["CHANNEL"], os.environ["LANG_CODE"], os.environ["KIND"]
+          has_trial = os.environ.get("HAS_TRIAL") == "true"
+          cutoff = datetime.now(timezone.utc) - timedelta(hours=float(os.environ["WINDOW_HOURS"]))
+          done, trial_done = set(), False
+          for path in glob.glob("nm/posts/*/*.json"):
+              name = os.path.basename(path)
+              if f"_{ch}_{lang}_" not in name or (f"_{kind}_" not in name and "_trial_" not in name):
+                  continue
+              try:
+                  r = json.load(open(path))
+              except Exception:
+                  continue
+              in_batch = bool(r.get("trial") and r.get("platform") == "instagram" and (r.get("variant") or {}).get("batch"))
+              if r.get("channel") != ch or r.get("lang") != lang or (r.get("kind") != kind and not in_batch):
+                  continue
+              ts = r.get("posted_at") or r.get("created_at") or ""
+              try:
+                  t = datetime.fromisoformat(ts.replace("Z", "+00:00"))
+              except ValueError:
+                  continue
+              if t < cutoff:
+                  continue
+              if r.get("trial"):
+                  if r.get("platform") == "instagram":
+                      trial_done = True
+                      print(f"Found: trial {r.get('post_id')} posted {ts}")
+              else:
+                  done.add(r.get("platform"))
+                  print(f"Found: {r.get('platform')} {r.get('post_id')} posted {ts}")
+
+          yt, ig = "youtube" in done, "instagram" in done
+          trial = trial_done if has_trial else True
+          main = yt and ig
+          b = lambda x: str(x).lower()
+          with open(os.environ["GITHUB_ENV"], "a") as f:
+              f.write(f"YT_DONE={b(yt)}\nIG_DONE={b(ig)}\nTRIAL_DONE={b(trial)}\n"
+                      f"MAIN_DONE={b(main)}\nALL_DONE={b(main and trial)}\n")
+          print(f"YouTube done: {yt} · Instagram done: {ig}" + (f" · Trial done: {trial_done}" if has_trial else ""))
+          PY
+          else
+            echo "the list of posts can't be read: posting normally"
+          fi
+          rm -rf nm
+
+      - name: Tell Telegram it was skipped
+        if: env.ALL_DONE == 'true'
+        env:
+          BOT: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: q curl -s -X POST "https://api.telegram.org/bot${BOT}/sendMessage" -d chat_id="${CHAT}" --data-urlencode text="⏭️ $TITLE already posted — GitHub run skipped" || true
+
+      - name: Set up Python
+        if: env.ALL_DONE != 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install ffmpeg
+        if: env.ALL_DONE != 'true'
+        timeout-minutes: 5
+        run: |
+          CURL="curl -fsSL --connect-timeout 20 --max-time 180 --retry 3 --retry-delay 5 --retry-all-errors"
+
+          if $CURL https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-linux64-gpl.tar.xz -o ffmpeg.tar.xz \
+             && tar -xf ffmpeg.tar.xz; then
+            echo "✅ ffmpeg from GitHub (BtbN builds)"
+            sudo mv ffmpeg-master-latest-linux64-gpl/bin/ffmpeg ffmpeg-master-latest-linux64-gpl/bin/ffprobe /usr/local/bin/
+          elif $CURL https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.tar.xz -o ffmpeg2.tar.xz \
+             && tar -xf ffmpeg2.tar.xz; then
+            echo "✅ ffmpeg from johnvansickle.com"
+            sudo mv ffmpeg-*-amd64-static/ffmpeg ffmpeg-*-amd64-static/ffprobe /usr/local/bin/
+          else
+            echo "⚠️ Both downloads failed — falling back to apt-get"
+            sudo apt-get update && sudo apt-get install -y ffmpeg
+          fi
+
+          rm -rf ffmpeg*.tar.xz ffmpeg-master-latest-linux64-gpl ffmpeg-*-amd64-static
+
+      - name: Install dependencies
+        if: env.ALL_DONE != 'true'
+        run: |
+          q python -m pip install --upgrade pip
+          q pip install -r requirements.txt
+          q pip install google-auth-oauthlib google-api-python-client edge-tts
+
+      - name: Pick backgrounds and music
+        if: env.ALL_DONE != 'true'
+        run: |
+          pick() { local n=$((RANDOM % $2 + 1)); [ "$n" -eq 1 ] && echo "$1.$3" || echo "$1$n.$3"; }
+          A=$(pick "$V" "$NV" mp4); B=$(pick "$M" "$NM" mp3)
+          for i in 1 2 3 4 5 6 7 8 9 10; do A2=$(pick "$V" "$NV" mp4); [ "$A2" != "$A" ] && break; done
+          for i in 1 2 3 4 5 6 7 8 9 10; do B2=$(pick "$M" "$NM" mp3); [ "$B2" != "$B" ] && break; done
+          printf '%s\n' "BACK=$A" "MUSIC=$B" "BACK2=$A2" "MUSIC2=$B2" >> "$GITHUB_ENV"
+
+      - name: Today's news
+        if: env.ALL_DONE != 'true'
+        run: q python make_daily_reels.py
+
+      - name: Make the video
+        if: env.MAIN_DONE != 'true'
+        run: |
+          q python make_reels_es_en.py --yml weeks/daily_temp.yml --video "$BACK" --music "$MUSIC" --lang "$LANG_CODE" --output-dir daily_output --no-week-label
+          F=$(ls daily_output/reel_${LANG_CODE}_*.mp4 | head -n 1); C=$(ls daily_output/caption_${LANG_CODE}_*.txt | head -n 1)
+          [ -s "$F" ] && [ -s "$C" ]
+          printf '%s\n' "FINAL=$F" "CAP=$C" >> "$GITHUB_ENV"
+
+      - name: YouTube
+        if: env.YT_DONE != 'true' && !inputs.test
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_NEWSDESK_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_NEWSDESK_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ inputs.channel == 'australia' && secrets.AUSTRALIA_YOUTUBE_REFRESH_TOKEN || secrets[format('{0}_YOUTUBE_{1}_REFRESH_TOKEN', inputs.channel, inputs.lang)] }}
+          GITHUB_TOKEN: ${{ secrets.GH_PAT }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        # 75 = YouTube's daily limit: Instagram and Facebook still go out
+        run: q python upload_youtube.py "$FINAL" "$CAP" "$LANG_CODE" || [ $? -eq 75 ]
+
+      - name: Copy for Instagram
+        if: env.MAIN_DONE != 'true'
+        run: |
+          q ffmpeg -nostdin -i "$FINAL" -vf "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=30" -c:v libx264 -profile:v baseline -level 3.0 -pix_fmt yuv420p -b:v 3500k -maxrate 3500k -bufsize 7000k -c:a aac -b:a 128k -ar 44100 -ac 2 -movflags +faststart -t 90 "daily_output/reel_${LANG_CODE}_instagram.mp4"
+          echo "FINAL=daily_output/reel_${LANG_CODE}_instagram.mp4" >> "$GITHUB_ENV"
+
+      - name: Instagram and Facebook
+        if: env.IG_DONE != 'true' && !inputs.test
+        env: &ig
+          INSTAGRAM_EN_TOKEN: ${{ inputs.lang == 'en' && secrets.INSTAGRAM_TOKEN || '' }}
+          INSTAGRAM_ES_TOKEN: ${{ inputs.lang == 'es' && secrets.INSTAGRAM_TOKEN || '' }}
+          INSTAGRAM_EN_USER_ID: ${{ inputs.lang == 'en' && secrets[format('{0}_INSTAGRAM_EN_USER_ID', inputs.channel)] || '' }}
+          INSTAGRAM_ES_USER_ID: ${{ inputs.lang == 'es' && secrets[format('{0}_INSTAGRAM_ES_USER_ID', inputs.channel)] || '' }}
+          FACEBOOK_EN_PAGE_ID: ${{ inputs.lang == 'en' && secrets[format('{0}_FACEBOOK_EN_PAGE_ID', inputs.channel)] || '' }}
+          FACEBOOK_ES_PAGE_ID: ${{ inputs.lang == 'es' && secrets[format('{0}_FACEBOOK_ES_PAGE_ID', inputs.channel)] || '' }}
+          GITHUB_TOKEN: ${{ secrets.GH_PAT }}
+        run: q python upload_instagram.py "$FINAL" "$CAP" "$LANG_CODE"
+
+      - name: Send it to Telegram
+        if: env.MAIN_DONE != 'true'
+        env: &tg
+          BOT: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          W="✅"; [ "$TEST" = true ] && W="— TEST, not posted"
+          q curl -s -X POST "https://api.telegram.org/bot${BOT}/sendDocument" -F chat_id="${CHAT}" -F document=@"${FINAL}" -F caption="$TITLE $W"
+          q curl -s -X POST "https://api.telegram.org/bot${BOT}/sendMessage" -d chat_id="${CHAT}" --data-urlencode text="$(cat "$CAP")"
+
+      # ── Trial reel (Instagram only): another lead story, colours, voice, background and music. If it fails, the post above is unaffected.
+      - name: Second version
+        id: second
+        if: env.TRIAL_DONE != 'true' && env.ALL_DONE != 'true' && inputs.trial
+        continue-on-error: true
+        run: |
+          q python make_reels_es_en.py --yml weeks/daily_temp.yml --video "$BACK2" --music "$MUSIC2" --lang "$LANG_CODE" --output-dir trial_output --no-week-label --variant
+          F=$(ls trial_output/reel_${LANG_CODE}_*.mp4 | head -n 1)
+          q ffmpeg -nostdin -i "$F" -vf "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=30" -c:v libx264 -profile:v baseline -level 3.0 -pix_fmt yuv420p -b:v 3500k -maxrate 3500k -bufsize 7000k -c:a aac -b:a 128k -ar 44100 -ac 2 -movflags +faststart -t 90 "trial_output/reel_${LANG_CODE}_trial_instagram.mp4"
+          printf '%s\n' "FINAL2=trial_output/reel_${LANG_CODE}_trial_instagram.mp4" "CAP2=$(ls trial_output/caption_${LANG_CODE}_*.txt | head -n 1)" >> "$GITHUB_ENV"
+
+      - name: Second version to Instagram
+        id: second_up
+        if: steps.second.outcome == 'success' && !inputs.test
+        continue-on-error: true
+        env: *ig
+        run: FACEBOOK_EN_PAGE_ID= FACEBOOK_ES_PAGE_ID= q python upload_instagram.py "$FINAL2" "$CAP2" "$LANG_CODE" --trial
+
+      - name: Second version to Telegram
+        if: ${{ !cancelled() && steps.second.outcome != 'skipped' && steps.second.outcome != '' }}
+        continue-on-error: true
+        env: *tg
+        run: |
+          if [ "${{ steps.second_up.outcome }}" = success ] || { [ "$TEST" = true ] && [ "${{ steps.second.outcome }}" = success ]; }; then
+            W="posted ✅"; [ "$TEST" = true ] && W="— TEST, not posted"
+            q curl -s -X POST "https://api.telegram.org/bot${BOT}/sendDocument" -F chat_id="${CHAT}" -F document=@"${FINAL2}" -F caption="🧪 $TITLE: trial reel $W"
+          else
+            "$RUNNER_TEMP/clean.sh" "$LOG"
+            q curl -s -X POST "https://api.telegram.org/bot${BOT}/sendDocument" -F chat_id="${CHAT}" -F document=@"$LOG" -F caption="⚠️ $TITLE: the trial reel failed, the normal post is unaffected. This is its log."
+          fi
+
+      - name: If it failed, the log goes to the private chat
+        if: failure()
+        working-directory: .
+        env: *tg
+        run: |
+          echo "failed: the details are in the private Telegram chat"
+          "$RUNNER_TEMP/clean.sh" "$LOG"
+          [ -s "$LOG" ] && curl -s -o /dev/null -X POST "https://api.telegram.org/bot${BOT}/sendDocument" -F chat_id="${CHAT}" -F document=@"$LOG" -F caption="⚠️ $TITLE: the daily video failed. This is its log." || true

@@ -1,0 +1,19 @@
+name: Daily World ES
+
+# The bot starts it on time (alerts/desk_sched.py); the schedule below is the reserve. Nothing is posted twice: it looks first.
+on:
+  workflow_dispatch:
+    inputs:
+      force: { type: boolean, default: false, description: "Post even if it was already posted" }
+      test: { type: boolean, default: false, description: "Test: make it and send it to Telegram, post nothing" }
+  schedule:
+    - cron: "15 15 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  daily:
+    uses: ./.github/workflows/daily_post.yml
+    with: { channel: world, lang: es, trial: true, force: "${{ inputs.force || false }}", test: "${{ inputs.test || false }}" }
+    secrets: inherit
