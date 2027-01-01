@@ -320,6 +320,8 @@ def json_from(text):
 # ── breaking check ───────────────────────────────────────────────────────────
 def gnews(endpoint, **params):
     key = os.environ.get("GNEWS_API_KEY")
+    if params.get("q"):                                        # "US-Canada", "Mar-a-Lago", "$5": GNews refuses signs in a search (400)
+        params["q"] = " ".join(re.sub(r"[^\w\s]|_", " ", str(params["q"])).split())
     q = urllib.parse.urlencode({"lang": "en", "max": 10, "apikey": key, **params})
     for wait in (4, 8, 0):                                     # a short "too many" or a server error: twice more
         try:

@@ -8,6 +8,7 @@ Keys come from the environment (GitHub secrets on GitHub, ~/.config/newsdesk/sec
 """
 import json
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -219,6 +220,7 @@ def gnews(q, n=10, lang="en"):
     key = os.environ.get("GNEWS_API_KEY")
     if not key:
         return []
+    q = " ".join(re.sub(r"[^\w\s]|_", " ", str(q)).split())     # GNews refuses signs such as "-" in a search (400)
     url = "https://gnews.io/api/v4/search?" + urllib.parse.urlencode({"q": q, "lang": lang, "max": n, "sortby": "publishedAt", "apikey": key})
     try:
         with urllib.request.urlopen(url, timeout=30) as r:
