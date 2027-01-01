@@ -321,7 +321,14 @@ def json_from(text):
 def gnews(endpoint, **params):
     key = os.environ.get("GNEWS_API_KEY")
     q = urllib.parse.urlencode({"lang": "en", "max": 10, "apikey": key, **params})
-    return http_json("GET", f"https://gnews.io/api/v4/{endpoint}?{q}", timeout=30).get("articles", [])
+    for wait in (4, 8, 0):                                     # a short "too many" or a server error: twice more
+        try:
+            return http_json("GET", f"https://gnews.io/api/v4/{endpoint}?{q}", timeout=30).get("articles", [])
+        except urllib.error.HTTPError as e:
+            log(f"GNews answered {e.code}")
+            if not wait or (e.code != 429 and e.code < 500):
+                raise
+            time.sleep(wait)
 
 
 def words(t):
