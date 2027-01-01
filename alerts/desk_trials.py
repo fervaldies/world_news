@@ -426,6 +426,7 @@ def tick(st):
             + (f" · order {p['order']}" if p.get("order") else "")
             + (" 🔥" if p.get("viral") else "") for i, p in enumerate(allp, 1)))
     try:
+        D.BRK.A, D.BRK.D = A, D
         D.BRK.daily_summary(st)                           # breaking trials: one message a day for all of them
     except Exception as e:
         A.log(f"Breaking summary not sent ({type(e).__name__})")
