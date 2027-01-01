@@ -46,15 +46,15 @@ A = None                                          # alerts module (set by alerts
 # 21 Dec 2026: + 🔁 Replicate and 🔥 Viral; FOUR per row (4 rows instead of 5) so the menu covers less of the chat.
 # ✖ Cancel left the keyboard: every flow has its own ✖ Cancel button, and "cancel" / /cancel still work if typed.
 # (Telegram doesn't let a bot set the button font or height — only how many rows there are.)
-# 1 Jan 2027: seven buttons Fer doesn't use left the keyboard (3 rows now). Their features still work: type the command in SHORT,
+# 1 Jan 2027: eight buttons Fer doesn't use left the keyboard (3 rows now). Their features still work: type the command in SHORT,
 # or the old label; the daily/weekly jobs and the breaking alerts run by themselves as before.
-MENU = [["🔴 Special", "📚 Explainer", "📊 Week charts", "💬 Comments"],
-        ["🧪 Trials", "🎥 Record", "📅 Plan", "🔁 Replicate"],
-        ["🔥 Viral", "🏰 Boadilla", "🎙️ Avatar video"]]
-HIDDEN = ["🚨 Breaking", "📈 Chart", "📰 Daily", "🗓️ Weekly", "🗣️ Your take", "ℹ️ Status", "🤝 Engage"]
+MENU = [["🔴 Special", "📚 Explainer", "💬 Comments", "🧪 Trials"],
+        ["🎥 Record", "📅 Plan", "🔁 Replicate", "🔥 Viral"],
+        ["🏰 Boadilla", "🎙️ Avatar video"]]
+HIDDEN = ["🚨 Breaking", "📈 Chart", "📊 Week charts", "📰 Daily", "🗓️ Weekly", "🗣️ Your take", "ℹ️ Status", "🤝 Engage"]
 SHORT = {"🚨 Breaking": "🚨 Breaking check", "🔴 Special": "🔴 Special edition", "📈 Chart": "📈 Create chart",
          "📊 Week charts": "📊 Charts of the Week",
-         "/chart": "📈 Create chart", "/daily": "📰 Daily", "/weekly": "🗓️ Weekly"}      # /breaking /status /engage /yourtake: below
+         "/chart": "📈 Create chart", "/weekcharts": "📊 Charts of the Week", "/daily": "📰 Daily", "/weekly": "🗓️ Weekly"}      # /breaking /status /engage /yourtake: below
 LABELS = [x for r in MENU for x in r] + HIDDEN + list(SHORT.values())      # a button, never a typed topic
 FLOW_OF = {"🔴 Special edition": "special", "📚 Explainer": "explainer", "🔎 Fact check": "claim",
            "📈 Create chart": "chartx",
