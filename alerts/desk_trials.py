@@ -376,10 +376,10 @@ def merge_file_posts(st):
 
 
 def tick(st):
-    last = st.get("_trial_tick")
+    last = st.get("trial_tick")
     if last and A.now() - A.parse_iso(last) < timedelta(minutes=55):
         return
-    st["_trial_tick"] = A.iso()
+    st["trial_tick"] = A.iso()
     merge_file_posts(st)
     batches = {}
     for p in st.get("trial_posts", []):
