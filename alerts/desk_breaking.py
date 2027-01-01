@@ -19,6 +19,7 @@ import os
 import random
 import re
 import sys
+import time
 import unicodedata
 from datetime import timedelta
 
@@ -28,6 +29,7 @@ WF = "breaking_trials.yml"
 OWN = 2                                        # the daily trial and the avatar trial go out by themselves
 OWN_KINDS = ("daily", "replicate")
 DELETE_MIN = 30
+PAUSE = 1.5
 ORDER = ("australia", "world", "europe")       # the account that gains most from trials first
 
 
@@ -142,6 +144,7 @@ def articles(item):
             A.log(f"GNews (check): {type(e).__name__}")
         if len(out) >= 3:
             break
+        time.sleep(PAUSE)
     return out
 
 
@@ -172,6 +175,7 @@ def write(item):
         raise Exception("no articles to check it with")
     note = D.AUTO.HEDGE
     for k, first in ((1, "gemini"), (2, "claude")):               # the other one writes when the first can't
+        time.sleep(PAUSE)                                          # GNews: one search a second
         y, who = A.write_special(item["channel"], item["topic"], item["headline"] + note, first)
         bad = D.AUTO.check_special(y, ["en", "es"])
         bad = [bad] if bad else check(y, item, arts)
