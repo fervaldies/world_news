@@ -16,6 +16,7 @@ Button codes: bd:<channel>:<lang>:<media>:<minute> (delete), bn:<media> (post as
 """
 import json
 import os
+import statistics
 import random
 import re
 import sys
@@ -26,6 +27,7 @@ from datetime import timedelta
 A = None                                       # alerts module
 D = None                                       # desk module
 WF = "breaking_trials.yml"
+SUM_H = 9                                      # Sydney hour of the daily summary
 OWN = 2                                        # the daily trial and the avatar trial go out by themselves
 OWN_KINDS = ("daily", "replicate")
 DELETE_MIN = 30
@@ -96,6 +98,55 @@ def normal_tap(st, parts, msg):
                           "label": f"{D.CH[ck].split()[0]} Special {l.upper()}"} for l in ("en", "es")], "breaking")
     A.say("🎬 Making the normal EN + ES videos. They come here to approve before posting.")
     return ("post", jid)
+
+
+def daily_summary(st):
+    """Once a day from SUM_H Sydney: the breaking trials whose 48 h are over. Uses the views already read: nothing is asked to Instagram."""
+    now = A.now().astimezone(A.SYD)
+    day = now.date().isoformat()
+    if now.hour < SUM_H or st.get("brk_summary") == day:
+        return
+    gone, stories = set(st.get("trial_deleted") or []), {}
+    for p in st.get("trial_posts", []):
+        if str(p.get("batch", "")).startswith("brk-") and not p.get("told") and p.get("media") not in gone:
+            stories.setdefault(p["batch"], []).append(p)
+    ready = [ps for ps in stories.values() if all(p.get("final") for p in ps)]
+    posts = [p for ps in ready for p in ps]
+    if posts:
+        A.say(summary_text(ready, posts))
+    for p in posts:
+        p["told"] = True
+    st["brk_summary"] = day
+
+
+def summary_text(ready, posts):
+    read = [p for p in posts if p.get("views") is not None]
+    viral = sum(1 for p in posts if p.get("viral"))
+    lines = [f"🧪 Breaking trials: results after 48 h\n{len(ready)} {'story' if len(ready) == 1 else 'stories'} · {len(posts)} {'trial' if len(posts) == 1 else 'trials'} · "
+             f"{sum(p['views'] for p in read):,} views · {viral} went viral" + (" 🔥" if viral else "")]
+    if len(read) < len(posts):
+        lines.append(f"({len(posts) - len(read)} without views: Instagram didn't give them)")
+    accs = sorted({(p["channel"], p["lang"]) for p in read}, key=lambda a: (ORDER.index(a[0]), a[1] != "es"))
+    if accs:
+        lines.append("\nBy account (typical views of a trial):")
+    for a in accs:
+        mine = [p for p in read if (p["channel"], p["lang"]) == a]
+        usual = next((p["usual"] for p in reversed(mine) if p.get("usual")), None)
+        lines.append(f"• {D.TRIALS.label(*a)}: {len(mine)} {'trial' if len(mine) == 1 else 'trials'}, {statistics.median(p['views'] for p in mine):,.0f} views"
+                     + (f" (usual reel: {usual:,.0f})" if usual else ""))
+    rank = sorted(([p for p in ps if p.get("views") is not None] for ps in ready), key=lambda ps: -sum(p["views"] for p in ps))
+    rank = [ps for ps in rank if ps]
+
+    def one(ps):
+        each = " · ".join(f"{A.CHANNELS[p['channel']]['flag']} {p['lang'].upper()} {p['views']:,}" for p in ps)
+        return f"{ps[0]['topic']}: {sum(p['views'] for p in ps):,} views" + (f" ({each})" if len(ps) > 1 else f" ({each.rsplit(' ', 1)[0]})") \
+            + (" 🔥" if any(p.get("viral") for p in ps) else "")
+    if rank:
+        lines.append("\nBest stories:")
+        lines += [f"{i}. {one(ps)}" for i, ps in enumerate(rank[:3], 1)]
+    if len(rank) > 3:
+        lines.append(f"\nWeakest: {one(rank[-1])}")
+    return "\n".join(lines)
 
 
 # ── in the job ───────────────────────────────────────────────────────────────

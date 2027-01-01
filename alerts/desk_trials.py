@@ -29,6 +29,7 @@ TINTS = [("blue", "#1F5FC8"), ("teal", "#007C80"), ("purple", "#7A3CC2"), ("gree
 VIRAL_X = float(os.environ.get("TRIAL_VIRAL_X") or 3)
 VIRAL_MIN = int(os.environ.get("TRIAL_VIRAL_MIN") or 300)
 WATCH_H = 48
+KEEP = 240                                     # posts remembered: 4 accounts × 10 a day × 3 days, with room
 AUTO_N = int(os.environ.get("AUTO_TRIALS_N") or 3)
 GRAPH = "https://graph.facebook.com/v21.0"
 _USED = {"bg": set(), "music": set()}
@@ -285,7 +286,7 @@ def post_trial(task, vid, cap, logf, cwd, jid, st):
             "batch": task["batch"], "slot": task["slot"], "tint": task["tint"], "tint_name": task["tint_name"],
             "order": task.get("order", ""), "look": task.get("look"), "look_name": task.get("look_name"),
             "bg": task.get("bg"), "music": task.get("music"), "job": jid})
-        st["trial_posts"] = st["trial_posts"][-120:]
+        st["trial_posts"] = st["trial_posts"][-KEEP:]
     return bool(ok and mid)
 
 
@@ -299,7 +300,7 @@ def watch(st, logf, ck, lang, topic, rid):
     if ids:
         st.setdefault("trial_posts", []).append({"media": ids[-1], "t": A.iso(), "channel": ck, "lang": lang, "topic": topic, "batch": f"avatar-{rid}",
                                                  "slot": 1, "tint": "", "tint_name": "avatar", "rid": rid})
-        st["trial_posts"] = st["trial_posts"][-120:]
+        st["trial_posts"] = st["trial_posts"][-KEEP:]
 
 
 # ── the viral watch (bot job, every hour) ────────────────────────────────────
@@ -367,7 +368,7 @@ def merge_file_posts(st):
         new = [p for p in got if p.get("media") and p["media"] not in have
                and A.now() - A.parse_iso(p.get("t", "")) < timedelta(hours=WATCH_H + 2)]
         st.setdefault("trial_posts", []).extend(new)
-        st["trial_posts"] = st["trial_posts"][-120:]
+        st["trial_posts"] = st["trial_posts"][-KEEP:]
         st["trial_file_sha"] = r.get("sha")
     except Exception as e:
         if getattr(e, "code", None) != 404:
@@ -412,7 +413,7 @@ def tick(st):
                 D.REPL.forget(p["rid"])
             if not p.get("viral"):
                 p.pop("yaml", None)
-            if not brk:                                       # no 48 h message per breaking story: only the viral ones are told
+            if not brk:                                       # no 48 h message per breaking story: the viral ones, and desk_breaking.daily_summary
                 batches.setdefault(p["batch"], []).append(p)
     for bid, ps in batches.items():                       # 48 h: a short ranking of the batch
         allp = [p for p in st.get("trial_posts", []) if p["batch"] == bid]
@@ -424,3 +425,7 @@ def tick(st):
             + (f"look {p['look_name']}" if p.get("look_name") else p['tint_name'])
             + (f" · order {p['order']}" if p.get("order") else "")
             + (" 🔥" if p.get("viral") else "") for i, p in enumerate(allp, 1)))
+    try:
+        D.BRK.daily_summary(st)                           # breaking trials: one message a day for all of them
+    except Exception as e:
+        A.log(f"Breaking summary not sent ({type(e).__name__})")
