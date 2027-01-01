@@ -8,6 +8,7 @@ on:
     inputs:
       alert: { type: string, default: "", description: "Alert id (empty = the newest)" }
       test: { type: boolean, default: false, description: "Test: make them and send them to Telegram, post nothing" }
+      reserve: { type: boolean, default: false, description: "Without Gemini: tries the reserve writer, Claude Code" }
 
 concurrency:
   group: breaking-trials
@@ -46,7 +47,7 @@ jobs:
     needs: check
     if: needs.check.outputs.go == 'true'
     runs-on: ubuntu-latest
-    environment: claude            # only the Claude Code login of Fer's Pro plan; only the main branch may use it
+    environment: { name: claude, deployment: false }
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
@@ -100,7 +101,7 @@ jobs:
           ALERT_ID: ${{ needs.check.outputs.alert }}
           TELEGRAM_ALERTS_BOT_TOKEN: ${{ secrets.TELEGRAM_ALERTS_BOT_TOKEN }}
           GH_PAT: ${{ secrets.GH_PAT }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY: ${{ !inputs.reserve && secrets.GEMINI_API_KEY || '' }}
           GNEWS_API_KEY: ${{ secrets.GNEWS_API_KEY }}
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           INSTAGRAM_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}

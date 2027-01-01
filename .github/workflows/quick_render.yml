@@ -17,7 +17,7 @@ on:
         description: "Languages"
         default: "en es pt id"
       claude:
-        description: "Claude as backup when Gemini fails (on = may cost up to $2; off = Gemini only, waits for it)"
+        description: "Claude Code (Pro plan) helps when Gemini fails; it costs nothing, so this only matters without its key"
         type: choice
         options: ["off", "on"]
         default: "off"
@@ -28,6 +28,7 @@ permissions:
 jobs:
   render:
     runs-on: ubuntu-latest
+    environment: { name: claude, deployment: false }
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -61,7 +62,7 @@ jobs:
         working-directory: alerts
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           GNEWS_API_KEY: ${{ secrets.GNEWS_API_KEY }}
           HYPERFRAMES_TELEMETRY: "0"
           DO_NOT_TRACK: "1"

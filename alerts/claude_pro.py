@@ -7,13 +7,18 @@ own Claude, so it is the reserve after Gemini. Installed only when it is needed.
 """
 import json
 import os
+import re
 import shutil
 import subprocess
 import tempfile
+import threading
 
 VERSION = "2.1.358"
 MODEL = os.environ.get("CLAUDE_PRO_MODEL") or "sonnet"
 LOCAL = "CLAUDE_PRO_LOCAL"                     # tests on the laptop: its own login
+
+
+_LOCK = threading.Lock()                       # Quick asks several things at once: one installation
 
 
 def on():
@@ -26,13 +31,19 @@ def _env():
 
 
 def ask(prompt, system=None, search=False, max_tokens=0):
+    return ask_sources(prompt, system, search)[0]
+
+
+def ask_sources(prompt, system=None, search=False, model=None):
+    """(text, [{name, url}] of the pages its web search found)"""
     if not on():
         raise RuntimeError("no Claude Code login")
-    if not shutil.which("claude"):
-        subprocess.run(["npm", "install", "-g", "--silent", "--no-audit", "--no-fund", f"@anthropic-ai/claude-code@{VERSION}"],
-                       check=True, capture_output=True, timeout=180, env=_env())
+    with _LOCK:
+        if not shutil.which("claude"):
+            subprocess.run(["npm", "install", "-g", "--silent", "--no-audit", "--no-fund", f"@anthropic-ai/claude-code@{VERSION}"],
+                           check=True, capture_output=True, timeout=180, env=_env())
     tools = "WebSearch" if search else ""
-    cmd = ["claude", "-p", "--model", MODEL, "--effort", "medium", "--tools", tools, "--setting-sources", "", "--strict-mcp-config",
+    cmd = ["claude", "-p", "--model", model or MODEL, "--effort", "medium", "--tools", tools, "--setting-sources", "", "--strict-mcp-config",
            "--system-prompt", system or "Answer exactly in the format asked, nothing else.", "--output-format", "stream-json", "--verbose"]
     if search:
         cmd += ["--allowedTools", "WebSearch"]
@@ -47,4 +58,18 @@ def ask(prompt, system=None, search=False, max_tokens=0):
         raise RuntimeError("Claude Code had other tools: stopped")
     if p.returncode or end.get("is_error") or not end.get("result"):
         raise RuntimeError("Claude Code didn't answer")
-    return end["result"]
+    return end["result"], _sources(rows)
+
+
+def _sources(rows):
+    out, seen = [], set()
+    for r in rows:
+        for b in ((r.get("message") or {}).get("content") or []) if r.get("type") == "user" else []:
+            c = b.get("content") if isinstance(b, dict) and b.get("type") == "tool_result" else None
+            text = c if isinstance(c, str) else "".join(x.get("text", "") for x in c or [] if isinstance(x, dict))
+            for m in re.finditer(r'\{"title":("(?:[^"\\]|\\.)*"),"url":("(?:[^"\\]|\\.)*")', text):
+                name, url = json.loads(m[1]), json.loads(m[2])
+                if url.startswith("http") and url not in seen:
+                    seen.add(url)
+                    out.append({"name": name, "url": url})
+    return out

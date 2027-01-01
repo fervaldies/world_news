@@ -26,6 +26,8 @@ from datetime import datetime, timedelta, timezone
 
 import yaml
 
+import claude_pro
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 MENU_TEXTS = {"🗣️ Your take": "take", "/yourtake": "take", "💬 Comments": "comments", "/comments": "comments"}
 FLOWS = ("take", "comments", "reply")
@@ -53,6 +55,8 @@ class Vault:
     def get(self, key, default=None):
         if key in self.hide:
             return default
+        if key == "ANTHROPIC_API_KEY" and claude_pro.on():
+            return "claude-code"                                  # only says "Claude can write": nd() sends it to Claude Code
         v = os.environ.get(key)
         if v:
             return v
@@ -86,6 +90,8 @@ def nd():
         for l in c["extra_langs"]:
             c.setdefault("youtube_secret", {}).setdefault(l, f"{key.upper()}_YOUTUBE_{l.upper()}_REFRESH_TOKEN")
     cfg["repos_dir"] = os.path.join(S.DATA_DIR if hasattr(S, "DATA_DIR") else "/tmp", "repos")
+    if claude_pro.on():                                       # every writer of the copied Newsdesk code: the Pro plan, not the paid API
+        S.claude = lambda vault, system, user, model=None, max_tokens=1500, web=False: claude_pro.ask(user, system, web)
     vault = Vault()
     SH.VAULT, SH.CFG = vault, (lambda: cfg)
     _ND = types.SimpleNamespace(S=S, SR=SR, IB=IB, SH=SH, cfg=cfg, vault=vault, gh=S.GitHub(vault, lambda: cfg),

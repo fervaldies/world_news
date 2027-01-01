@@ -469,7 +469,7 @@ def run_job(st, jid):
         job["status"] = "failed"
         A.save_state(st)
         return
-    os.environ["QUICK_CLAUDE"] = "off"                    # money rule: no Claude API in Replicate, ever
+    os.environ["QUICK_CLAUDE"] = "off"                    # money rule: no paid Claude API in Replicate, ever (claude_pro = the Pro plan may help)
     os.environ.pop("ANTHROPIC_API_KEY", None)
     t0 = time.time()
     job["status"] = "making"

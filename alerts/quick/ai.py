@@ -8,10 +8,14 @@ Keys come from the environment (GitHub secrets on GitHub, ~/.config/newsdesk/sec
 """
 import json
 import os
+import sys
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
+
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import claude_pro                                         # noqa: E402  Claude Code on Fer's Pro plan: no money, so no budget
 
 GEMINI_MODEL = os.environ.get("QUICK_GEMINI_MODEL") or "gemini-3.8-flash"
 GEMINI_FALLBACK = os.environ.get("ALERT_GEMINI_MODEL") or "gemini-3.5-flash-lite"
@@ -83,6 +87,8 @@ def gemini(prompt, system=None, search=False, max_tokens=8000, json_out=False, m
 def claude(prompt, system=None, search=False, max_tokens=16000, json_out=False):
     if os.environ.get("QUICK_NO_AI") == "1":
         raise RuntimeError("no-AI mode: an AI API call was blocked")
+    if claude_pro.on():                                      # QUICK_CLAUDE=off and the budget are about the paid API only
+        return claude_pro.ask_sources(prompt, system, search, model="opus")
     if os.environ.get("QUICK_CLAUDE", "").lower() in ("off", "0", "no"):
         raise RuntimeError("Claude switched off (QUICK_CLAUDE=off)")    # no Claude spend at all
     if not claude_ok():
@@ -146,6 +152,8 @@ def worst_case(steps=None):
 
 def claude_ok():
     """May Claude answer now? Only if what's spent + this step + every step still to come stays within budget."""
+    if claude_pro.on():
+        return True
     if os.environ.get("QUICK_CLAUDE", "").lower() in ("off", "0", "no"):
         return False
     return cost_usd() + STEP_COST.get(PLAN["now"], .1) + worst_case() <= BUDGET
