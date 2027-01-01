@@ -1,10 +1,7 @@
 """
 desk.py — the Telegram control desk: Newsdesk's main options from the phone, run by GitHub.
 
-A menu that stays at the bottom of the chat (see MENU):
-    🚨 Breaking · 🔴 Special · 📚 Explainer · 📈 Chart · 📊 Week charts · 📰 Daily · 🗓️ Weekly · 🗣️ Your take ·
-    💬 Comments · 🧪 Trials · 🎥 Record · ℹ️ Status · 📅 Plan · 🤝 Engage (comment suggestions, desk_engage.py) ·
-    🔁 Replicate · 🔥 Viral (desk_replicate.py)   — 4 per row since 21 Dec 2026; ✖ Cancel typed or per flow
+A menu that stays at the bottom of the chat (see MENU, and HIDDEN for the ones only typed since 1 Jan 2027).
     (⚡ Quick: /quick only, not in the menu since 18 Dec 2026)
 The daily/weekly jobs themselves are started on time by desk_sched.py (from alerts.run_bot), not by this menu.
 Each option asks only what it needs with tap buttons (channels, languages, charts), or asks you to type
@@ -49,13 +46,16 @@ A = None                                          # alerts module (set by alerts
 # 21 Dec 2026: + 🔁 Replicate and 🔥 Viral; FOUR per row (4 rows instead of 5) so the menu covers less of the chat.
 # ✖ Cancel left the keyboard: every flow has its own ✖ Cancel button, and "cancel" / /cancel still work if typed.
 # (Telegram doesn't let a bot set the button font or height — only how many rows there are.)
-MENU = [["🚨 Breaking", "🔴 Special", "📚 Explainer", "📈 Chart"],
-        ["📊 Week charts", "📰 Daily", "🗓️ Weekly", "🗣️ Your take"],
-        ["💬 Comments", "🧪 Trials", "🎥 Record", "ℹ️ Status"],
-        ["📅 Plan", "🤝 Engage", "🔁 Replicate", "🔥 Viral"],
-        ["🏰 Boadilla", "🎙️ Avatar video"]]
+# 1 Jan 2027: seven buttons Fer doesn't use left the keyboard (3 rows now). Their features still work: type the command in SHORT,
+# or the old label; the daily/weekly jobs and the breaking alerts run by themselves as before.
+MENU = [["🔴 Special", "📚 Explainer", "📊 Week charts", "💬 Comments"],
+        ["🧪 Trials", "🎥 Record", "📅 Plan", "🔁 Replicate"],
+        ["🔥 Viral", "🏰 Boadilla", "🎙️ Avatar video"]]
+HIDDEN = ["🚨 Breaking", "📈 Chart", "📰 Daily", "🗓️ Weekly", "🗣️ Your take", "ℹ️ Status", "🤝 Engage"]
 SHORT = {"🚨 Breaking": "🚨 Breaking check", "🔴 Special": "🔴 Special edition", "📈 Chart": "📈 Create chart",
-         "📊 Week charts": "📊 Charts of the Week"}
+         "📊 Week charts": "📊 Charts of the Week",
+         "/chart": "📈 Create chart", "/daily": "📰 Daily", "/weekly": "🗓️ Weekly"}      # /breaking /status /engage /yourtake: below
+LABELS = [x for r in MENU for x in r] + HIDDEN + list(SHORT.values())      # a button, never a typed topic
 FLOW_OF = {"🔴 Special edition": "special", "📚 Explainer": "explainer", "🔎 Fact check": "claim",
            "📈 Create chart": "chartx",
            "📊 Charts of the Week": "charts", "📰 Daily": "daily", "🗓️ Weekly": "weekly"}
@@ -458,9 +458,9 @@ def route(st, kind, data, obj):
         if t in (AVA.MENU_TEXT, "/avatar"):                        # 🎙️ Avatar video
             return AVA.begin(st)
         fb = flow(st)
-        if fb and fb.get("flow") == "avatar" and fb.get("step") == "topic" and t not in [x for r in MENU for x in r] and not t.startswith("/"):
+        if fb and fb.get("flow") == "avatar" and fb.get("step") == "topic" and t not in LABELS and not t.startswith("/"):
             return AVA.got_text(st, fb, t)
-        if fb and fb.get("flow") == "boadilla" and t not in [x for r in MENU for x in r] and not t.startswith("/"):
+        if fb and fb.get("flow") == "boadilla" and t not in LABELS and not t.startswith("/"):
             return BOA.got_text(st, fb, t)
         r = REPL.route_text(st, t, obj or {}, flow(st))           # 🔁 Replicate / 🔥 Viral / any reel link
         if r is not False:
