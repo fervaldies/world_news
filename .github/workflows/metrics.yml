@@ -1,0 +1,93 @@
+name: Metrics
+
+# Daily numbers of every channel: collected here (public repo = free minutes), saved only in the private news-metrics.
+# No numbers, no files and no artifacts are left in this repo. Default: the last 30 days; the whole history on the 1st.
+
+on:
+  workflow_dispatch:
+    inputs:
+      window:
+        description: "Which posts to re-read (by posting date)"
+        type: choice
+        default: "auto"
+        options: ["auto", "7 days", "14 days", "30 days", "60 days", "full history"]
+      test:
+        description: "Test: read and compare, save nothing"
+        type: boolean
+        default: false
+  schedule:
+    - cron: "40 2 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: metrics
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 1                     # one channel at a time: they share Instagram's hourly limit with the posting
+      matrix:
+        include:
+          - { channel: AUSTRALIA, repo: australia-news-reels }
+          - { channel: WORLD, repo: world-news-reels }
+          - { channel: EUROPE, repo: europe-news-reels }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: metrics, persist-credentials: false }
+      - name: The collector (private repo, two files)
+        uses: actions/checkout@v4
+        with:
+          repository: fervaldies/${{ matrix.repo }}
+          token: ${{ secrets.GH_PAT }}
+          path: reels
+          sparse-checkout: |
+            /collect_metrics.py
+            /pt_id.py
+            /pt_id_accounts.yml
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install -q pyyaml
+      - name: Collect
+        env:
+          WINDOW: ${{ inputs.window || 'auto' }}
+          TEST: ${{ inputs.test }}
+          GITHUB_TOKEN: ${{ secrets.GH_PAT }}
+          INSTAGRAM_EN_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
+          INSTAGRAM_ES_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
+          INSTAGRAM_EN_USER_ID: ${{ secrets[format('{0}_INSTAGRAM_EN_USER_ID', matrix.channel)] }}
+          INSTAGRAM_ES_USER_ID: ${{ secrets[format('{0}_INSTAGRAM_ES_USER_ID', matrix.channel)] }}
+          FACEBOOK_EN_PAGE_ID: ${{ secrets[format('{0}_FACEBOOK_EN_PAGE_ID', matrix.channel)] }}
+          FACEBOOK_ES_PAGE_ID: ${{ secrets[format('{0}_FACEBOOK_ES_PAGE_ID', matrix.channel)] }}
+          YT_REFRESH_TOKEN: ${{ secrets.BOADILLA_YOUTUBE_REFRESH_TOKEN }}
+          YT_CLIENT_ID: ${{ secrets.YOUTUBE_NEWSDESK_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YOUTUBE_NEWSDESK_CLIENT_SECRET }}
+        run: python metrics/collect.py reels
+
+  compile:
+    needs: collect
+    if: ${{ !cancelled() && !inputs.test }}               # one channel failed: the other two still count
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { repository: fervaldies/news-metrics, token: "${{ secrets.GH_PAT }}" }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: Compile and save in news-metrics
+        run: |
+          python compile.py > /dev/null 2>&1 || { echo "compile failed"; exit 1; }
+          git config user.name "metrics-bot"
+          git config user.email "metrics-bot@users.noreply.github.com"
+          git add index metrics
+          git diff --staged --quiet && { echo "nothing new"; exit 0; }
+          git commit -qm "Compile metrics $(date -u +%F)"
+          for n in 1 2 3 4 5; do git pull -q --rebase > /dev/null 2>&1 && git push -q > /dev/null 2>&1 && { echo saved; exit 0; }; sleep $((n * 5)); done
+          echo "could not save"; exit 1
