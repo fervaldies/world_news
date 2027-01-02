@@ -22,6 +22,8 @@ import re
 import sys
 import time
 import unicodedata
+
+import claude_pro
 from datetime import timedelta
 
 A = None                                       # alerts module
@@ -190,7 +192,7 @@ def articles(item):
     for q in (item["topic"], " ".join(sorted(A.words(item["headline"]), key=len, reverse=True)[:3])):
         try:
             out += [f"- {x.get('publishedAt', '')[:10]} · {(x.get('source') or {}).get('name', '')}: {x.get('title', '')} — "
-                    f"{x.get('description', '')} {str(x.get('content') or '')[:400]}" for x in A.gnews("search", q=q, sortby="publishedAt")]
+                    f"{x.get('description', '')} {str(x.get('content') or '')[:400]} [{x.get('url', '')}]" for x in A.gnews("search", q=q, sortby="publishedAt")]
         except Exception as e:
             A.log(f"GNews (check): {type(e).__name__}")
         if len(out) >= 3:
@@ -199,24 +201,55 @@ def articles(item):
     return out
 
 
-def check(y, item, arts):
-    """[] when every line holds, else what is wrong. No readable answer = not checked = wrong."""
-    lines = "\n".join(f"{i + 1}. EN: {e}\n   ES: {s}" for i, (e, s) in enumerate(zip(y["news_en"], y["news_es"])))
+def check(y, item, arts, only=None):
+    """[] when every line holds, else what is wrong. No readable answer = not checked = wrong.
+    only: the repaired lines {number: evidence} — the other lines already passed."""
+    todo = [i for i in range(len(y["news_en"])) if only is None or i + 1 in only]
+    lines = "\n".join(f"{i + 1}. EN: {y['news_en'][i]}\n   ES: {y['news_es'][i]}" + (f"\n   Evidence: {only[i + 1]}" if only else "") for i in todo)
     ask = (
         "You are a strict fact checker for a news channel. Nobody reads this before it is published. Check each numbered line against the "
         "articles below and a web search. A line is WRONG if a source contradicts it, if it states as fact what the sources only "
         "suspect, claim or plan, if it has a number, name, quote, place or date you can't find in any source, or if the Spanish says "
-        f"something else than the English. Older background that is correct is fine. Today is {A.now().astimezone(A.SYD):%d %B %Y}.\n"
+        f"something else than the English. Older background that is correct is fine, and so is a weekday that fits a date in the sources. "
+        "The articles below are only a few of those that exist: search the web for anything they don't mention before you call a line wrong. "
+        + ("Each line comes with the evidence it was written from: use it as a source too. " if only else "") +
+        f"Today is {A.now().astimezone(A.SYD):%d %B %Y}.\n"
         'Answer with JSON only: {"checked": <number of lines checked>, "wrong": [{"line": <n>, "why": "<max 15 words>"}]}\n\n'
         f"Story: {item['headline']}\n\nLines:\n{lines}\n\nArticles:\n" + ("\n".join(arts) or "(none)"))
     for who in (A.gemini, A.claude):                                # Claude Code only if Gemini gives no usable check
         try:
             d = A.json_from(who(ask, search=True, max_tokens=1500))
-            if int(d.get("checked") or 0) >= len(y["news_en"]) and isinstance(d.get("wrong"), list):
+            if int(d.get("checked") or 0) >= len(todo) and isinstance(d.get("wrong"), list):
                 return [f"line {w.get('line')}: {str(w.get('why'))[:120]}" for w in d["wrong"]]
         except Exception as e:
             A.log(f"Check by {who.__name__}: {type(e).__name__}")
     raise ValueError("nobody could check it")
+
+
+def repair(y, item, arts, wrong):
+    """Claude Code looks up the lines that failed and corrects them, or puts another proven fact there. → (new text, {line: evidence}).
+    A line counts only with a page its own search really opened, or one of the articles."""
+    ask = (
+        "You repair a short news text before it is published without anyone reading it. Lines marked FAILED didn't pass a fact check, sometimes "
+        "only because the checker found no source. Search the web for each of them. If a reliable source proves it, keep it. If not, correct it "
+        "to what the sources say, or replace it with another recent, proven fact of the same story that no other line tells. Under 18 words, "
+        "factual, no source names; claims stay claims (\"according to ...\"). The Spanish is natural Spain Spanish and says exactly the same.\n"
+        'Answer with JSON only: {"lines": [{"line": <n>, "en": "...", "es": "...", "url": "<the page that proves it>", "quote": "<the words of that '
+        'page that prove it, max 40 words>"}]} with every FAILED line and no other.\n\n'
+        f"Story: {item['headline']}\nToday: {A.now().astimezone(A.SYD):%d %B %Y}\n\n"
+        + "\n".join(f"{i + 1}. {'FAILED (' + wrong[i + 1] + ')' if i + 1 in wrong else 'ok'} EN: {e} | ES: {s}"
+                    for i, (e, s) in enumerate(zip(y["news_en"], y["news_es"]))) + "\n\nArticles:\n" + "\n".join(arts))
+    text, found = claude_pro.ask_sources(ask, search=True)
+    known = {u["url"].rstrip("/") for u in found} | {u.rstrip("/") for u in re.findall(r"\[(https?://[^\]\s]+)\]", "\n".join(arts))}
+    new, proof = {**y, "news_en": list(y["news_en"]), "news_es": list(y["news_es"])}, {}
+    for x in A.json_from(text)["lines"]:
+        n = int(x["line"])
+        if n in wrong and str(x.get("url") or "").rstrip("/") in known and all(str(x.get(k) or "").strip() for k in ("en", "es", "quote")):
+            new["news_en"][n - 1], new["news_es"][n - 1] = str(x["en"]).strip(), str(x["es"]).strip()
+            proof[n] = f"{str(x['quote'])[:400]} [{x['url']}]"
+    if set(proof) != set(wrong):
+        raise ValueError("lines without a source")
+    return new, proof
 
 
 def write(item):
@@ -229,10 +262,24 @@ def write(item):
         time.sleep(PAUSE)                                          # GNews: one search a second
         y, who = A.write_special(item["channel"], item["topic"], item["headline"] + note, first)
         bad = D.AUTO.check_special(y, ["en", "es"])
+        form = bool(bad)
         bad = [bad] if bad else check(y, item, arts)
         A.log(f"Text {k} by {who}: {len(bad)} problem(s)")
         if not bad:
             return y
+        if k == 1 and not form and claude_pro.on():             # keep the good lines, repair only the others
+            try:
+                wrong = {int(re.match(r"line (\d+)", b)[1]): b.split(": ", 1)[1] for b in bad}
+                new, proof = repair(y, item, arts, wrong)
+                worse = D.AUTO.check_special(new, ["en", "es"])
+                left = [worse] if worse else check(new, item, arts, proof)
+                A.log(f"{len(wrong)} line(s) repaired: {len(left)} problem(s)")
+                if not left:
+                    return new
+                bad = left
+                break
+            except Exception as e:
+                A.log(f"Repair: {type(e).__name__}")              # then the other writer starts again, as before
         note = D.AUTO.HEDGE + "\nAn earlier version had these mistakes, avoid them: " + "; ".join(bad)
     raise Exception("the facts didn't pass the check (" + "; ".join(bad)[:200] + ")")
 
